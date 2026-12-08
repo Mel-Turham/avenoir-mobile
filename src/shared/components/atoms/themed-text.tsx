@@ -1,7 +1,7 @@
 import { Text, type TextProps } from "react-native";
 
-import { useTheme } from "@/hooks/use-theme";
-import { type TextVariant, type } from "@/theme";
+import { useTheme } from "@/shared/hooks/use-theme";
+import { type TextVariant, type } from "@/shared/theme";
 
 type ThemedTextProps = TextProps & {
   variant?: TextVariant;

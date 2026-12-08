@@ -27,6 +27,19 @@
     "enabled": true,
     "rules": {
       "preset": "recommended",
+      "style": {
+        "noRestrictedImports": {
+          "level": "error",
+          "options": {
+            "patterns": [
+              {
+                "group": ["@/features/*/**"],
+                "message": "Importe une feature uniquement par son index.ts : @/features/<feature>."
+              }
+            ]
+          }
+        }
+      },
       "correctness": {
         "noReactNativeRawText": {
           "level": "error",
