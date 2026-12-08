@@ -1,2 +1,2 @@
-export type { OnboardingSlide } from "./types";
+export type { OnboardingStep } from "./types";
 export { OnboardingView } from "./views/onboarding-view";
