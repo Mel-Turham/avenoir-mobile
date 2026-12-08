@@ -1,6 +1,6 @@
 export { type Colors, palette, type SystemColor } from "./colors";
 export { controlHeight, fabRadius } from "./controls";
-export { motion } from "./motion";
+export { motion, spring } from "./motion";
 export { opacity } from "./opacity";
 export { radius } from "./radius";
 export { type Shadows, shadowPalette } from "./shadows";

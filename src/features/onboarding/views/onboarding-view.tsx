@@ -1,4 +1,3 @@
-import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import Animated, {
@@ -9,53 +8,53 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button } from "@/shared/components/atoms/button";
+import { IconButton } from "@/shared/components/atoms/icon-button";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { spacing } from "@/shared/theme";
-
 import { OnboardingBackdrop } from "../components/onboarding-backdrop";
-import { OnboardingSlideView } from "../components/onboarding-slide";
-import { ProgressSegments } from "../components/progress-segments";
-import { slides } from "../helpers/slides";
+import { OnboardingStepView } from "../components/onboarding-step";
+import { PageDots } from "../components/page-dots";
+import { steps } from "../helpers/steps";
 
 export function OnboardingView() {
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const router = useRouter();
   const scrollRef = useAnimatedRef<Animated.ScrollView>();
   const progress = useSharedValue(0);
   const [index, setIndex] = useState(0);
-  const isLast = index === slides.length - 1;
+  const [selectedGoals, setSelectedGoals] = useState<string[]>([]);
+  const isFirst = index === 0;
+  const isLast = index === steps.length - 1;
 
   const onScroll = useAnimatedScrollHandler((event) => {
     progress.value = event.contentOffset.x / width;
   });
 
-  function goHome() {
-    router.replace("/home");
+  function goTo(next: number) {
+    scrollRef.current?.scrollTo({ x: width * next, animated: true });
+    setIndex(next);
   }
 
-  function goNext() {
-    if (isLast) {
-      goHome();
-      return;
-    }
-    scrollRef.current?.scrollTo({ x: width * (index + 1), animated: true });
-    setIndex(index + 1);
+  function toggleGoal(key: string) {
+    setSelectedGoals((current) =>
+      current.includes(key)
+        ? current.filter((goal) => goal !== key)
+        : [...current, key],
+    );
   }
 
   return (
     <View style={[styles.screen, { paddingTop: insets.top }]}>
       <OnboardingBackdrop />
-
       <View style={styles.header}>
-        <ProgressSegments
-          steps={slides.map((slide) => slide.key)}
-          progress={progress}
-        />
+        <PageDots keys={steps.map((step) => step.key)} progress={progress} />
         <Pressable
           accessibilityRole="button"
           hitSlop={spacing[3]}
-          onPress={goHome}
+          onPress={() => goTo(steps.length - 1)}
+          disabled={isLast}
+          accessibilityElementsHidden={isLast}
+          style={{ opacity: isLast ? 0 : 1 }}
         >
           <ThemedText variant="subheadline" tone="muted">
             Passer
@@ -76,8 +75,17 @@ export function OnboardingView() {
         }
         style={styles.pager}
       >
-        {slides.map((slide) => (
-          <OnboardingSlideView key={slide.key} slide={slide} width={width} />
+        {steps.map((step, stepIndex) => (
+          <OnboardingStepView
+            key={step.key}
+            step={step}
+            index={stepIndex}
+            active={stepIndex === index}
+            width={width}
+            progress={progress}
+            selectedGoals={selectedGoals}
+            onToggleGoal={toggleGoal}
+          />
         ))}
       </Animated.ScrollView>
 
@@ -87,19 +95,19 @@ export function OnboardingView() {
           { paddingBottom: Math.max(insets.bottom, spacing[4]) },
         ]}
       >
-        <Button title={isLast ? "Commencer" : "Continuer"} onPress={goNext} />
-        <View style={styles.signIn}>
-          <ThemedText variant="subheadline" tone="muted">
-            Déjà un compte ?
-          </ThemedText>
-          <Pressable
-            accessibilityRole="link"
-            onPress={() => router.push("/sign-in")}
-          >
-            <ThemedText variant="subheadline" tone="primary">
-              Se connecter
-            </ThemedText>
-          </Pressable>
+        <View style={styles.actions}>
+          {isFirst ? null : (
+            <IconButton
+              icon={{ ios: "chevron.left", android: "arrow_back" }}
+              accessibilityLabel="Retour"
+              onPress={() => goTo(index - 1)}
+            />
+          )}
+          <Button
+            title={steps[index].action}
+            onPress={() => goTo(isLast ? 0 : index + 1)}
+            style={styles.primary}
+          />
         </View>
       </View>
     </View>
@@ -112,10 +120,10 @@ const styles = StyleSheet.create({
   },
   header: {
     flexDirection: "row",
+    justifyContent: "space-between",
     alignItems: "center",
-    gap: spacing[5],
     paddingHorizontal: spacing[6],
-    paddingVertical: spacing[4],
+    paddingVertical: spacing[3],
   },
   pager: {
     flex: 1,
@@ -124,9 +132,12 @@ const styles = StyleSheet.create({
     gap: spacing[4],
     paddingHorizontal: spacing[6],
   },
-  signIn: {
+  actions: {
     flexDirection: "row",
-    justifyContent: "center",
-    gap: spacing[1],
+    alignItems: "center",
+    gap: spacing[3],
+  },
+  primary: {
+    flex: 1,
   },
 });

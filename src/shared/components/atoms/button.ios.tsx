@@ -1,5 +1,11 @@
 import { Host } from "@expo/ui";
-import { ProgressView, Button as SwiftUIButton, Text } from "@expo/ui/swift-ui";
+import {
+  HStack,
+  Image,
+  ProgressView,
+  Button as SwiftUIButton,
+  Text,
+} from "@expo/ui/swift-ui";
 import {
   accessibilityLabel,
   buttonBorderShape,
@@ -20,10 +26,13 @@ export function Button({
   onPress,
   disabled,
   loading = false,
+  variant = "primary",
+  systemImage,
   style,
 }: ButtonProps) {
   const { colors } = useTheme();
   const fill = frame({ maxWidth: Number.POSITIVE_INFINITY });
+  const primary = variant === "primary";
 
   return (
     <Host
@@ -34,30 +43,30 @@ export function Button({
       <SwiftUIButton
         onPress={onPress}
         modifiers={[
-          buttonStyle("borderedProminent"),
+          buttonStyle(primary ? "glassProminent" : "glass"),
           buttonBorderShape("capsule"),
           controlSize("large"),
-          tint(colors.primary),
+          tint(primary ? colors.primary : colors.foreground),
           disabledModifier(disabled || loading),
         ]}
       >
         {loading ? (
           <ProgressView
             modifiers={[
-              tint(colors.primaryForeground),
+              tint(primary ? colors.primaryForeground : colors.foreground),
               accessibilityLabel(loadingLabel),
               fill,
             ]}
           />
         ) : (
-          <Text
-            modifiers={[
-              font({ textStyle: "headline", weight: "semibold" }),
-              fill,
-            ]}
-          >
-            {title}
-          </Text>
+          <HStack spacing={8} modifiers={[fill]}>
+            {systemImage ? <Image systemName={systemImage} /> : null}
+            <Text
+              modifiers={[font({ textStyle: "headline", weight: "semibold" })]}
+            >
+              {title}
+            </Text>
+          </HStack>
         )}
       </SwiftUIButton>
     </Host>
