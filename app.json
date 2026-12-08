@@ -1,0 +1,53 @@
+{
+  "expo": {
+    "name": "Avenoir",
+    "slug": "avenoir",
+    "owner": "melturham",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icons/ios-light.png",
+    "scheme": "avenoir",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "com.melturham.avenoir",
+      "icon": {
+        "light": "./assets/icons/ios-light.png",
+        "dark": "./assets/icons/ios-dark.png",
+        "tinted": "./assets/icons/ios-tinted.png"
+      }
+    },
+    "android": {
+      "package": "com.melturham.avenoir",
+      "adaptiveIcon": {
+        "backgroundColor": "#007AFF",
+        "foregroundImage": "./assets/icons/android-foreground.png",
+        "backgroundImage": "./assets/icons/android-background.png",
+        "monochromeImage": "./assets/icons/android-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "output": "server",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 100,
+          "backgroundColor": "#FFFFFF",
+          "dark": {
+            "image": "./assets/images/splash-icon.png",
+            "backgroundColor": "#161618"
+          }
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    }
+  }
+}
