@@ -1,10 +1,24 @@
+import type { SFSymbol } from "expo-symbols";
 import type { StyleProp, ViewStyle } from "react-native";
+
+import type { Glyph } from "@/shared/types/glyph";
+
+export type ButtonVariant = "primary" | "secondary";
 
 export type ButtonProps = {
   title: string;
   onPress?: () => void;
   disabled?: boolean;
   loading?: boolean;
+  variant?: ButtonVariant;
+  systemImage?: SFSymbol;
+  style?: StyleProp<ViewStyle>;
+};
+
+export type IconButtonProps = {
+  icon: Glyph;
+  accessibilityLabel: string;
+  onPress?: () => void;
   style?: StyleProp<ViewStyle>;
 };
 

@@ -22,9 +22,13 @@ export function Button({
   onPress,
   disabled,
   loading = false,
+  variant = "primary",
   style,
 }: ButtonProps) {
   const { colors } = useTheme();
+  const container = variant === "primary" ? colors.primary : colors.card;
+  const content =
+    variant === "primary" ? colors.primaryForeground : colors.foreground;
 
   return (
     <Host
@@ -36,16 +40,16 @@ export function Button({
         onClick={onPress}
         enabled={!disabled && !loading}
         colors={{
-          containerColor: colors.primary,
-          contentColor: colors.primaryForeground,
-          disabledContainerColor: withAlpha(colors.primary, opacity.disabled),
-          disabledContentColor: colors.primaryForeground,
+          containerColor: container,
+          contentColor: content,
+          disabledContainerColor: withAlpha(container, opacity.disabled),
+          disabledContentColor: content,
         }}
         modifiers={[fillMaxWidth(), height(controlHeight.lg)]}
       >
         {loading ? (
           <CircularProgressIndicator
-            color={colors.primaryForeground}
+            color={content}
             strokeWidth={2}
             modifiers={[
               size(20, 20),

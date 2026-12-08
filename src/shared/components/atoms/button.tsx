@@ -10,6 +10,7 @@ export function Button({
   onPress,
   disabled,
   loading = false,
+  variant = "primary",
   style,
 }: ButtonProps) {
   const { colors } = useTheme();
@@ -28,7 +29,7 @@ export function Button({
         style={{
           width: "100%",
           height: controlHeight.lg,
-          backgroundColor: colors.primary,
+          backgroundColor: variant === "primary" ? colors.primary : colors.card,
           borderRadius: radius.full,
           opacity: inactive ? opacity.disabled : 1,
         }}
