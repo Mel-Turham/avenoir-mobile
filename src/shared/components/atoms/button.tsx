@@ -29,7 +29,12 @@ export function Button({
         style={{
           width: "100%",
           height: controlHeight.lg,
-          backgroundColor: variant === "primary" ? colors.primary : colors.card,
+          backgroundColor:
+            variant === "primary"
+              ? colors.primary
+              : variant === "destructive"
+                ? colors.destructive
+                : colors.card,
           borderRadius: radius.full,
           opacity: inactive ? opacity.disabled : 1,
         }}

@@ -1,8 +1,9 @@
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useEffect } from "react";
-import { ActivityIndicator, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
 
+import { FadeArc } from "@/shared/components/atoms/fade-arc";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { spacing } from "@/shared/theme";
 
@@ -32,7 +33,7 @@ export function GoogleCallbackView() {
       >
         Nous finalisons votre connexion, un instant…
       </StatusMessage>
-      <ActivityIndicator
+      <FadeArc
         color={colors.mutedForeground}
         style={styles.spinner}
         accessibilityLabel="Connexion en cours"
@@ -47,6 +48,7 @@ const styles = StyleSheet.create({
     height: 30,
   },
   spinner: {
+    alignSelf: "center",
     marginTop: spacing[2],
   },
 });

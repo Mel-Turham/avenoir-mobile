@@ -1,4 +1,4 @@
-import { Host, Switch, TextInput } from "@expo/ui";
+import { Host, TextInput } from "@expo/ui";
 import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
 import { type ReactNode, useState } from "react";
@@ -15,6 +15,7 @@ import {
   toKey,
 } from "@/features/tasks";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
+import { Toggle } from "@/shared/components/atoms/toggle";
 import { DateField } from "@/shared/components/molecules/date-field";
 import { SelectMenu } from "@/shared/components/molecules/select-menu";
 import { SheetHeader } from "@/shared/components/molecules/sheet-header";
@@ -125,9 +126,11 @@ export function NewEventView({ switcher }: { switcher?: ReactNode }) {
           icon={{ ios: "sun.max", android: "wb_sunny" }}
           label="Toute la journée"
         >
-          <Host matchContents>
-            <Switch value={allDay} onValueChange={setAllDay} />
-          </Host>
+          <Toggle
+            value={allDay}
+            onChange={setAllDay}
+            accessibilityLabel="Toute la journée"
+          />
         </DetailRow>
         <DetailRow
           icon={{ ios: "calendar", android: "calendar_today" }}

@@ -1,11 +1,9 @@
-import { BottomSheet, RNHostView } from "@expo/ui";
 import { SymbolView } from "expo-symbols";
 import { Fragment, type ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { IconButton } from "@/shared/components/atoms/icon-button";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
+import { NativeSheet } from "@/shared/components/molecules/native-sheet";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { radius, spacing } from "@/shared/theme";
 
@@ -28,7 +26,6 @@ export function WorkspaceSheet({
   onClose,
 }: WorkspaceSheetProps) {
   const { colors } = useTheme();
-  const insets = useSafeAreaInsets();
   const personal = workspaces.filter((item) => item.kind === "personal");
   const teams = workspaces.filter((item) => item.kind === "team");
 
@@ -79,78 +76,53 @@ export function WorkspaceSheet({
   }
 
   return (
-    <BottomSheet isPresented={visible} onDismiss={onClose} contentPadding={0}>
-      <RNHostView matchContents={{ vertical: true }}>
-        <View
-          style={[
-            styles.sheet,
-            { paddingBottom: Math.max(insets.bottom, spacing[4]) },
+    <NativeSheet visible={visible} title="Espaces de travail" onClose={onClose}>
+      <Group label="Personnel">{personal.map(renderRow)}</Group>
+      <Group label="Équipes">{teams.map(renderRow)}</Group>
+
+      <Group>
+        <Pressable
+          accessibilityRole="button"
+          style={({ pressed }) => [
+            styles.row,
+            pressed && { backgroundColor: colors.sidebarAccent },
           ]}
         >
-          <View style={styles.header}>
-            <IconButton
-              icon={{ ios: "xmark", android: "close" }}
-              accessibilityLabel="Fermer"
-              onPress={onClose}
-            />
-            <ThemedText
-              variant="headline"
-              accessibilityRole="header"
-              style={styles.title}
-            >
-              Espaces de travail
-            </ThemedText>
-            <View style={styles.placeholder} />
-          </View>
-
-          <Group label="Personnel">{personal.map(renderRow)}</Group>
-          <Group label="Équipes">{teams.map(renderRow)}</Group>
-
-          <Group>
-            <Pressable
-              accessibilityRole="button"
-              style={({ pressed }) => [
-                styles.row,
-                pressed && { backgroundColor: colors.sidebarAccent },
-              ]}
-            >
-              <SymbolView
-                name={{ ios: "gearshape", android: "settings" }}
-                size={20}
-                tintColor={colors.foreground}
-                style={styles.icon}
-              />
-              <ThemedText variant="body" style={styles.flex}>
-                Paramètres de l’espace
-              </ThemedText>
-              <SymbolView
-                name={{ ios: "chevron.right", android: "chevron_right" }}
-                size={13}
-                weight="semibold"
-                tintColor={colors.mutedForeground}
-              />
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              style={({ pressed }) => [
-                styles.row,
-                pressed && { backgroundColor: colors.sidebarAccent },
-              ]}
-            >
-              <SymbolView
-                name={{ ios: "plus", android: "add" }}
-                size={20}
-                tintColor={colors.primary}
-                style={styles.icon}
-              />
-              <ThemedText variant="body" tone="primary">
-                Nouvel espace de travail
-              </ThemedText>
-            </Pressable>
-          </Group>
-        </View>
-      </RNHostView>
-    </BottomSheet>
+          <SymbolView
+            name={{ ios: "gearshape", android: "settings" }}
+            size={20}
+            tintColor={colors.foreground}
+            style={styles.icon}
+          />
+          <ThemedText variant="body" style={styles.flex}>
+            Paramètres de l’espace
+          </ThemedText>
+          <SymbolView
+            name={{ ios: "chevron.right", android: "chevron_right" }}
+            size={13}
+            weight="semibold"
+            tintColor={colors.mutedForeground}
+          />
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          style={({ pressed }) => [
+            styles.row,
+            pressed && { backgroundColor: colors.sidebarAccent },
+          ]}
+        >
+          <SymbolView
+            name={{ ios: "plus", android: "add" }}
+            size={20}
+            tintColor={colors.primary}
+            style={styles.icon}
+          />
+          <ThemedText variant="body" tone="primary">
+            Nouvel espace de travail
+          </ThemedText>
+        </Pressable>
+      </Group>
+    </NativeSheet>
   );
 }
 
@@ -183,22 +155,6 @@ const groupedFill = {
 } as const;
 
 const styles = StyleSheet.create({
-  sheet: {
-    gap: spacing[5],
-    paddingHorizontal: spacing[4],
-    paddingTop: spacing[4],
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  title: {
-    flex: 1,
-    textAlign: "center",
-  },
-  placeholder: {
-    width: 50,
-  },
   group: {
     gap: spacing[2],
   },
