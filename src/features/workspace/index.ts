@@ -1,0 +1,6 @@
+export { WorkspaceBadge } from "./components/workspace-badge";
+export {
+  useWorkspace,
+  WorkspaceProvider,
+} from "./providers/workspace-provider";
+export type { Workspace, WorkspaceKind } from "./types";
