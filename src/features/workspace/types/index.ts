@@ -9,4 +9,5 @@ export type Workspace = {
   initials: string;
   color: SystemColor;
   members?: number;
+  image?: string;
 };
