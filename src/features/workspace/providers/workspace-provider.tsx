@@ -1,20 +1,22 @@
 import { createContext, type ReactNode, use, useState } from "react";
 
 import { WorkspaceSheet } from "../components/workspace-sheet";
-import { workspaces } from "../helpers/workspaces";
+import { workspaces as initialWorkspaces } from "../helpers/workspaces";
 import type { Workspace } from "../types";
 
 type WorkspaceContextValue = {
   workspace: Workspace;
   workspaces: Workspace[];
   selectWorkspace: (id: string) => void;
+  updateWorkspace: (id: string, patch: Partial<Workspace>) => void;
   openSwitcher: () => void;
 };
 
 const WorkspaceContext = createContext<WorkspaceContextValue | null>(null);
 
 export function WorkspaceProvider({ children }: { children: ReactNode }) {
-  const [activeId, setActiveId] = useState(workspaces[0].id);
+  const [workspaces, setWorkspaces] = useState(initialWorkspaces);
+  const [activeId, setActiveId] = useState(initialWorkspaces[0].id);
   const [switching, setSwitching] = useState(false);
   const workspace =
     workspaces.find((item) => item.id === activeId) ?? workspaces[0];
@@ -25,6 +27,12 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         workspace,
         workspaces,
         selectWorkspace: setActiveId,
+        updateWorkspace: (id, patch) =>
+          setWorkspaces((current) =>
+            current.map((item) =>
+              item.id === id ? { ...item, ...patch } : item,
+            ),
+          ),
         openSwitcher: () => setSwitching(true),
       }}
     >

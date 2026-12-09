@@ -1,3 +1,10 @@
+export {
+  type AccentColor,
+  type AppearanceState,
+  setAppearance,
+  type ThemeMode,
+  useAppearance,
+} from "./appearance";
 export { type Colors, palette, type SystemColor } from "./colors";
 export { controlHeight, fabRadius } from "./controls";
 export { motion, spring } from "./motion";

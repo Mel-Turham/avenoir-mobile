@@ -14,7 +14,7 @@ export default function RootLayout() {
             <BlankStack.Screen name="index" />
             <BlankStack.Screen name="(onboarding)" />
             <BlankStack.Screen name="(auth)" />
-            <BlankStack.Screen name="(tabs)" />
+            <BlankStack.Screen name="(main)" />
           </BlankStack>
         </KeyboardProvider>
       </SafeAreaProvider>

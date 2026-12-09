@@ -1,22 +1,19 @@
 import { Host } from "@expo/ui";
 import {
-  CircularProgressIndicator,
   Button as ComposeButton,
   RNHostView,
   Text,
 } from "@expo/ui/jetpack-compose";
-import {
-  fillMaxWidth,
-  height,
-  semantics,
-  size,
-} from "@expo/ui/jetpack-compose/modifiers";
+import { fillMaxWidth, height } from "@expo/ui/jetpack-compose/modifiers";
+
+import { StyleSheet } from "react-native";
 
 import { useTheme } from "@/shared/hooks/use-theme";
 import { controlHeight, opacity } from "@/shared/theme";
 import { withAlpha } from "@/shared/utils/color";
 
 import { type ButtonProps, loadingLabel } from "./button.types";
+import { FadeArc } from "./fade-arc";
 
 export function Button({
   title,
@@ -28,19 +25,24 @@ export function Button({
   style,
 }: ButtonProps) {
   const { colors } = useTheme();
-  const container = variant === "primary" ? colors.primary : colors.card;
+  const container =
+    variant === "primary"
+      ? colors.primary
+      : variant === "destructive"
+        ? colors.destructive
+        : colors.card;
   const content =
-    variant === "primary" ? colors.primaryForeground : colors.foreground;
+    variant === "secondary" ? colors.foreground : colors.primaryForeground;
 
   return (
     <Host
       matchContents={{ vertical: true }}
-      style={style}
+      style={[style, loading && styles.loading]}
       accessibilityState={{ disabled: disabled || loading, busy: loading }}
     >
       <ComposeButton
-        onClick={onPress}
-        enabled={!disabled && !loading}
+        onClick={loading ? undefined : onPress}
+        enabled={!disabled}
         colors={{
           containerColor: container,
           contentColor: content,
@@ -50,14 +52,9 @@ export function Button({
         modifiers={[fillMaxWidth(), height(controlHeight.lg)]}
       >
         {loading ? (
-          <CircularProgressIndicator
-            color={content}
-            strokeWidth={2}
-            modifiers={[
-              size(20, 20),
-              semantics({ contentDescription: loadingLabel }),
-            ]}
-          />
+          <RNHostView matchContents>
+            <FadeArc color={content} accessibilityLabel={loadingLabel} />
+          </RNHostView>
         ) : (
           <>
             {leading ? <RNHostView matchContents>{leading}</RNHostView> : null}
@@ -68,3 +65,9 @@ export function Button({
     </Host>
   );
 }
+
+const styles = StyleSheet.create({
+  loading: {
+    opacity: opacity.disabled,
+  },
+});

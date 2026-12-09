@@ -4,7 +4,7 @@ import type { StyleProp, ViewStyle } from "react-native";
 
 import type { Glyph } from "@/shared/types/glyph";
 
-export type ButtonVariant = "primary" | "secondary";
+export type ButtonVariant = "primary" | "secondary" | "destructive";
 
 export type ButtonProps = {
   title: string;

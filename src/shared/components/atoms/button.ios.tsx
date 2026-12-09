@@ -2,13 +2,11 @@ import { Host } from "@expo/ui";
 import {
   HStack,
   Image,
-  ProgressView,
   RNHostView,
   Button as SwiftUIButton,
   Text,
 } from "@expo/ui/swift-ui";
 import {
-  accessibilityLabel,
   buttonBorderShape,
   buttonStyle,
   controlSize,
@@ -18,9 +16,13 @@ import {
   tint,
 } from "@expo/ui/swift-ui/modifiers";
 
+import { StyleSheet } from "react-native";
+
 import { useTheme } from "@/shared/hooks/use-theme";
+import { opacity } from "@/shared/theme";
 
 import { type ButtonProps, loadingLabel } from "./button.types";
+import { FadeArc } from "./fade-arc";
 
 export function Button({
   title,
@@ -35,32 +37,35 @@ export function Button({
 }: ButtonProps) {
   const { colors } = useTheme();
   const fill = frame({ maxWidth: Number.POSITIVE_INFINITY });
-  const primary = variant === "primary";
+  const primary = variant !== "secondary";
+  const accent =
+    variant === "destructive" ? colors.destructive : colors.primary;
 
   return (
     <Host
       matchContents={{ vertical: true }}
-      style={style}
+      style={[style, loading && styles.loading]}
       accessibilityState={{ disabled: disabled || loading, busy: loading }}
     >
       <SwiftUIButton
-        onPress={onPress}
+        onPress={loading ? undefined : onPress}
         modifiers={[
           buttonStyle(primary ? "glassProminent" : "glass"),
           buttonBorderShape("capsule"),
           controlSize("large"),
-          tint(primary ? colors.primary : colors.foreground),
-          disabledModifier(disabled || loading),
+          tint(primary ? accent : colors.foreground),
+          disabledModifier(Boolean(disabled) && !loading),
         ]}
       >
         {loading ? (
-          <ProgressView
-            modifiers={[
-              tint(primary ? colors.primaryForeground : colors.foreground),
-              accessibilityLabel(loadingLabel),
-              fill,
-            ]}
-          />
+          <HStack modifiers={[fill]}>
+            <RNHostView matchContents>
+              <FadeArc
+                color={primary ? colors.primaryForeground : colors.foreground}
+                accessibilityLabel={loadingLabel}
+              />
+            </RNHostView>
+          </HStack>
         ) : (
           <HStack spacing={8} modifiers={[fill]}>
             {leading ? (
@@ -84,3 +89,9 @@ export function Button({
     </Host>
   );
 }
+
+const styles = StyleSheet.create({
+  loading: {
+    opacity: opacity.disabled,
+  },
+});

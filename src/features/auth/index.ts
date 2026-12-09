@@ -1,3 +1,4 @@
+export { TextField } from "./components/text-field";
 export { EmailSentView } from "./views/email-sent-view";
 export { ForgotPasswordView } from "./views/forgot-password-view";
 export { GoogleCallbackView } from "./views/google-callback-view";

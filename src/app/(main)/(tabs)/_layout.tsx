@@ -1,8 +1,6 @@
 import { NativeTabs } from "expo-router/native-tabs";
 
-import { EventsProvider } from "@/features/calendar";
-import { TasksProvider } from "@/features/tasks";
-import { useWorkspace, WorkspaceProvider } from "@/features/workspace";
+import { useWorkspace } from "@/features/workspace";
 import { useTheme } from "@/shared/hooks/use-theme";
 
 function Tabs() {
@@ -48,13 +46,5 @@ function Tabs() {
 }
 
 export default function TabsLayout() {
-  return (
-    <WorkspaceProvider>
-      <TasksProvider>
-        <EventsProvider>
-          <Tabs />
-        </EventsProvider>
-      </TasksProvider>
-    </WorkspaceProvider>
-  );
+  return <Tabs />;
 }
