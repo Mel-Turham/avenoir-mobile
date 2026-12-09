@@ -1,0 +1,58 @@
+import { StyleSheet, Text, View, type ViewStyle } from "react-native";
+
+import { useTheme } from "@/shared/hooks/use-theme";
+import type { SystemColor } from "@/shared/theme";
+
+type AvatarProps = {
+  initials: string;
+  color: SystemColor;
+  size?: number;
+  ring?: boolean;
+  style?: ViewStyle;
+};
+
+export function Avatar({
+  initials,
+  color,
+  size = 26,
+  ring = false,
+  style,
+}: AvatarProps) {
+  const { colors } = useTheme();
+
+  return (
+    <View
+      accessibilityLabel={initials}
+      style={[
+        styles.avatar,
+        {
+          width: size,
+          height: size,
+          borderRadius: size / 2,
+          backgroundColor: colors.system[color],
+        },
+        ring && { borderWidth: 2, borderColor: colors.card },
+        style,
+      ]}
+    >
+      <Text
+        style={[
+          styles.initials,
+          { color: colors.primaryForeground, fontSize: size * 0.42 },
+        ]}
+      >
+        {initials}
+      </Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  avatar: {
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  initials: {
+    fontWeight: "600",
+  },
+});

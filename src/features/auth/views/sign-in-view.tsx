@@ -10,8 +10,11 @@ import { LegalText } from "../components/legal-text";
 import { OrDivider } from "../components/or-divider";
 import { TextAction } from "../components/text-action";
 import { TextField } from "../components/text-field";
+import { useSimulatedSignIn } from "../helpers/use-simulated-sign-in";
 
 export function SignInView() {
+  const { loading, signIn } = useSimulatedSignIn();
+
   return (
     <AuthScreen
       footer={
@@ -52,7 +55,7 @@ export function SignInView() {
           />
         }
       />
-      <Button title="Se connecter" />
+      <Button title="Se connecter" loading={loading} onPress={signIn} />
       <LegalText
         centered
         prefix="En continuant, vous acceptez nos "
