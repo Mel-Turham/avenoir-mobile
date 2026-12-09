@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import Animated, {
@@ -105,7 +106,9 @@ export function OnboardingView() {
           )}
           <Button
             title={steps[index].action}
-            onPress={() => goTo(isLast ? 0 : index + 1)}
+            onPress={() =>
+              isLast ? router.replace("/sign-in") : goTo(index + 1)
+            }
             style={styles.primary}
           />
         </View>
