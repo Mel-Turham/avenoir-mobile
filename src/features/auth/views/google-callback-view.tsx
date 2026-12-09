@@ -1,4 +1,6 @@
 import { Image } from "expo-image";
+import { router } from "expo-router";
+import { useEffect } from "react";
 import { ActivityIndicator, StyleSheet } from "react-native";
 
 import { useTheme } from "@/shared/hooks/use-theme";
@@ -8,9 +10,15 @@ import { AuthScreen } from "../components/auth-screen";
 import { StatusIcon } from "../components/status-icon";
 import { StatusMessage } from "../components/status-message";
 import { googleLogo } from "../helpers/assets";
+import { signInDelay } from "../helpers/use-simulated-sign-in";
 
 export function GoogleCallbackView() {
   const { colors } = useTheme();
+
+  useEffect(() => {
+    const timer = setTimeout(() => router.replace("/home"), signInDelay * 1.5);
+    return () => clearTimeout(timer);
+  }, []);
 
   return (
     <AuthScreen centered>
