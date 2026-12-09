@@ -45,7 +45,20 @@
         "noReactNativeRawText": {
           "level": "error",
           "options": {
-            "skip": ["ThemedText", "StatusMessage"]
+            "skip": [
+              "ThemedText",
+              "StatusMessage",
+              "NativeTabs.Trigger.Label",
+              "NativeTabs.Trigger.Badge"
+            ]
+          }
+        }
+      },
+      "a11y": {
+        "useValidAriaRole": {
+          "level": "error",
+          "options": {
+            "ignoreNonDom": true
           }
         }
       }
