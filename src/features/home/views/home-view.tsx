@@ -67,7 +67,15 @@ export function HomeView() {
               <AccountMenu
                 person={me}
                 email={currentUser.email}
-                onNavigate={() => {}}
+                onNavigate={(target) => {
+                  if (target === "settings") router.push("/settings");
+                  if (target === "profile") {
+                    router.push({
+                      pathname: "/settings/[section]",
+                      params: { section: "profile" },
+                    });
+                  }
+                }}
                 onSignOut={() => router.replace("/sign-in")}
               />
             }
