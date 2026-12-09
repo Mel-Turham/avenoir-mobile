@@ -3,19 +3,20 @@ import { SymbolView } from "expo-symbols";
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
+import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { spacing } from "@/shared/theme";
 
 type HomeToolbarProps = {
   profile: ReactNode;
-  unread?: boolean;
+  unread?: number;
   onNotifications?: () => void;
   onCreate?: () => void;
 };
 
 export function HomeToolbar({
   profile,
-  unread = false,
+  unread = 0,
   onNotifications,
   onCreate,
 }: HomeToolbarProps) {
@@ -37,7 +38,9 @@ export function HomeToolbar({
       >
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Notifications"
+          accessibilityLabel={
+            unread > 0 ? `Notifications, ${unread} non lues` : "Notifications"
+          }
           onPress={onNotifications}
           style={styles.action}
         >
@@ -46,16 +49,20 @@ export function HomeToolbar({
             size={20}
             tintColor={colors.foreground}
           />
-          {unread ? (
+          {unread > 0 ? (
             <View
               style={[
-                styles.dot,
+                styles.badge,
                 {
                   backgroundColor: colors.system.red,
                   borderColor: colors.background,
                 },
               ]}
-            />
+            >
+              <ThemedText variant="caption2" style={styles.count}>
+                {unread > 99 ? "99+" : unread}
+              </ThemedText>
+            </View>
           ) : null}
         </Pressable>
         <Pressable
@@ -95,13 +102,23 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  dot: {
+  badge: {
     position: "absolute",
-    top: 10,
-    right: 9,
-    width: 9,
-    height: 9,
-    borderRadius: 4.5,
+    top: 5,
+    left: 20,
+    minWidth: 18,
+    height: 18,
+    paddingHorizontal: 4,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 9,
     borderWidth: 1.5,
+  },
+  count: {
+    color: "#FFFFFF",
+    fontSize: 10,
+    lineHeight: 12,
+    fontWeight: "700",
+    fontVariant: ["tabular-nums"],
   },
 });

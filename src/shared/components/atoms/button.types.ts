@@ -12,6 +12,7 @@ export type ButtonProps = {
   disabled?: boolean;
   loading?: boolean;
   variant?: ButtonVariant;
+  size?: "medium" | "large";
   systemImage?: SFSymbol;
   leading?: ReactElement;
   style?: StyleProp<ViewStyle>;

@@ -48,6 +48,9 @@
             "skip": [
               "ThemedText",
               "StatusMessage",
+              "SectionLabel",
+              "Stack.Toolbar.Badge",
+              "Stack.Toolbar.MenuAction",
               "NativeTabs.Trigger.Label",
               "NativeTabs.Trigger.Badge"
             ]

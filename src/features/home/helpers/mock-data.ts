@@ -230,3 +230,5 @@ export const split: SplitDay[] = [
 ];
 
 export const splitSummary = { total: "18 h 30", peak: "5 h", peakDay: "mardi" };
+
+export const unreadNotifications = 3;

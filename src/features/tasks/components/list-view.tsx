@@ -1,0 +1,109 @@
+import { StyleSheet, View } from "react-native";
+
+import { Surface } from "@/shared/components/molecules/surface";
+import { useTheme } from "@/shared/hooks/use-theme";
+import { radius, spacing } from "@/shared/theme";
+
+import { columnOf, listOrder } from "../helpers/meta";
+import { useTasks } from "../providers/tasks-provider";
+import type { Task } from "../types";
+import { ListRow } from "./list-row";
+import { StatusLabel } from "./status-label";
+import { SwipeActions } from "./swipe-actions";
+
+type ListViewProps = {
+  tasks: Task[];
+  onOpen: (id: string) => void;
+  onToggle: (id: string) => void;
+  onPostpone: (id: string) => void;
+  onDelete: (id: string) => void;
+};
+
+export function ListView({
+  tasks,
+  onOpen,
+  onToggle,
+  onPostpone,
+  onDelete,
+}: ListViewProps) {
+  const { colors } = useTheme();
+  const { columns } = useTasks();
+
+  return (
+    <View style={styles.list}>
+      {listOrder(columns).map((status) => {
+        const items = tasks.filter((task) => task.status === status);
+        if (items.length === 0) return null;
+
+        return (
+          <View key={status} style={styles.section}>
+            <View style={styles.label}>
+              <StatusLabel
+                column={columnOf(columns, status)}
+                count={items.length}
+              />
+            </View>
+            <Surface radius={radius["2xl"]} style={styles.card}>
+              {items.map((task, index) => (
+                <View key={task.id}>
+                  {index > 0 ? (
+                    <View
+                      style={[
+                        styles.separator,
+                        { backgroundColor: colors.border },
+                      ]}
+                    />
+                  ) : null}
+                  <SwipeActions
+                    actions={[
+                      {
+                        key: "postpone",
+                        label: "Reporter",
+                        icon: { ios: "clock", android: "schedule" },
+                        color: colors.system.orange,
+                        onPress: () => onPostpone(task.id),
+                      },
+                      {
+                        key: "delete",
+                        label: "Supprimer",
+                        icon: { ios: "trash", android: "delete" },
+                        color: colors.system.red,
+                        onPress: () => onDelete(task.id),
+                      },
+                    ]}
+                  >
+                    <ListRow
+                      task={task}
+                      onOpen={() => onOpen(task.id)}
+                      onToggle={() => onToggle(task.id)}
+                    />
+                  </SwipeActions>
+                </View>
+              ))}
+            </Surface>
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  list: {
+    gap: spacing[5],
+    paddingHorizontal: spacing[4],
+  },
+  section: {
+    gap: spacing[2],
+  },
+  label: {
+    paddingHorizontal: spacing[1],
+  },
+  card: {
+    overflow: "hidden",
+  },
+  separator: {
+    height: StyleSheet.hairlineWidth,
+    marginLeft: 46,
+  },
+});

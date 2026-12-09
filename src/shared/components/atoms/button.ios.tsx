@@ -28,6 +28,7 @@ export function Button({
   disabled,
   loading = false,
   variant = "primary",
+  size = "large",
   systemImage,
   leading,
   style,
@@ -68,7 +69,12 @@ export function Button({
               <Image systemName={systemImage} />
             ) : null}
             <Text
-              modifiers={[font({ textStyle: "headline", weight: "semibold" })]}
+              modifiers={[
+                font({
+                  textStyle: size === "large" ? "headline" : "subheadline",
+                  weight: "semibold",
+                }),
+              ]}
             >
               {title}
             </Text>

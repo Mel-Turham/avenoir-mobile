@@ -1,32 +1,18 @@
 import type { ReactNode } from "react";
 import { ScrollView, StyleSheet } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { spacing } from "@/shared/theme";
 
-type TabScreenProps = {
-  title: string;
-  children?: ReactNode;
-};
-
-export function TabScreen({ title, children }: TabScreenProps) {
+export function TabScreen({ children }: { children?: ReactNode }) {
   const { colors } = useTheme();
-  const insets = useSafeAreaInsets();
 
   return (
     <ScrollView
       contentInsetAdjustmentBehavior="automatic"
       style={{ backgroundColor: colors.background }}
-      contentContainerStyle={[
-        styles.content,
-        { paddingTop: insets.top + spacing[4] },
-      ]}
+      contentContainerStyle={styles.content}
     >
-      <ThemedText variant="largeTitle" accessibilityRole="header">
-        {title}
-      </ThemedText>
       {children}
     </ScrollView>
   );
