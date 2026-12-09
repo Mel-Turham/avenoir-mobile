@@ -1,0 +1,174 @@
+import { Pressable, StyleSheet, Text, View } from "react-native";
+
+import { ThemedText } from "@/shared/components/atoms/themed-text";
+import { useTheme } from "@/shared/hooks/use-theme";
+import { spacing } from "@/shared/theme";
+
+import { isToday, weekdayLetters } from "../helpers/dates";
+import { eventsOn } from "../helpers/events";
+import type { CalendarEvent } from "../types";
+import { eventTone } from "./event-tone";
+
+type MonthViewProps = {
+  month: Date;
+  weeks: Date[][];
+  events: CalendarEvent[];
+  weekendDays: number[];
+  onSelectDay: (day: Date) => void;
+};
+
+const visibleChips = 4;
+
+export function MonthView({
+  month,
+  weeks,
+  events,
+  weekendDays,
+  onSelectDay,
+}: MonthViewProps) {
+  const { colors, scheme } = useTheme();
+
+  return (
+    <View style={styles.month}>
+      <View style={styles.row}>
+        {weeks[0].map((day) => (
+          <ThemedText
+            key={day.getDay()}
+            variant="caption2"
+            tone="muted"
+            style={styles.weekday}
+          >
+            {weekdayLetters[day.getDay()]}
+          </ThemedText>
+        ))}
+      </View>
+      {weeks.map((week) => (
+        <View key={week[0].toISOString()} style={styles.row}>
+          {week.map((day) => {
+            const inMonth = day.getMonth() === month.getMonth();
+            const today = isToday(day);
+            const weekend = weekendDays.includes(day.getDay());
+            const items = inMonth ? eventsOn(events, day) : [];
+            const extra = items.length - visibleChips;
+            return (
+              <Pressable
+                key={day.toISOString()}
+                accessibilityRole="button"
+                accessibilityLabel={`${day.getDate()}, ${items.length} événements`}
+                onPress={() => onSelectDay(day)}
+                style={styles.cell}
+              >
+                <View
+                  style={[
+                    styles.number,
+                    today && { backgroundColor: colors.primary },
+                  ]}
+                >
+                  <ThemedText
+                    variant="body"
+                    style={[
+                      styles.numberText,
+                      {
+                        color: today
+                          ? colors.primaryForeground
+                          : !inMonth || weekend
+                            ? colors.mutedForeground
+                            : colors.foreground,
+                      },
+                      !inMonth && styles.outside,
+                    ]}
+                  >
+                    {day.getDate()}
+                  </ThemedText>
+                </View>
+                <View style={styles.chips}>
+                  {items.slice(0, visibleChips).map((event) => {
+                    const tone = eventTone(colors, scheme, event.categoryId);
+                    return (
+                      <View
+                        key={event.id}
+                        style={[styles.chip, { backgroundColor: tone.fill }]}
+                      >
+                        <Text
+                          numberOfLines={1}
+                          style={[
+                            styles.chipText,
+                            { color: colors.foreground },
+                          ]}
+                        >
+                          {event.title}
+                        </Text>
+                      </View>
+                    );
+                  })}
+                  {extra > 0 ? (
+                    <Text
+                      style={[styles.more, { color: colors.mutedForeground }]}
+                    >
+                      +{extra}
+                    </Text>
+                  ) : null}
+                </View>
+              </Pressable>
+            );
+          })}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  month: {
+    gap: spacing[2],
+    paddingHorizontal: spacing[1],
+  },
+  row: {
+    flexDirection: "row",
+  },
+  weekday: {
+    flex: 1,
+    textAlign: "center",
+    fontWeight: "600",
+    paddingBottom: spacing[1],
+  },
+  cell: {
+    flex: 1,
+    minHeight: 122,
+    alignItems: "center",
+    gap: 4,
+    paddingHorizontal: 1.5,
+  },
+  number: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  numberText: {
+    fontWeight: "600",
+    fontVariant: ["tabular-nums"],
+  },
+  outside: {
+    opacity: 0.5,
+  },
+  chips: {
+    alignSelf: "stretch",
+    gap: 2.5,
+  },
+  chip: {
+    borderRadius: 4,
+    paddingHorizontal: 3.5,
+    paddingVertical: 2.5,
+  },
+  chipText: {
+    fontSize: 10.5,
+    fontWeight: "500",
+  },
+  more: {
+    fontSize: 10.5,
+    fontWeight: "500",
+    paddingHorizontal: 3,
+  },
+});
