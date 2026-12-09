@@ -1,12 +1,12 @@
-import { router } from "expo-router";
-import { ScrollView, StyleSheet, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { router, Stack } from "expo-router";
+import { ScrollView, StyleSheet } from "react-native";
 
+import { useEvents } from "@/features/calendar";
+import { categoryMeta, toKey } from "@/features/tasks";
 import { useWorkspace } from "@/features/workspace";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { spacing } from "@/shared/theme";
-import { withAlpha } from "@/shared/utils/color";
 
 import { AccountMenu } from "../components/account-menu";
 import { AgendaCard } from "../components/agenda-card";
@@ -28,40 +28,64 @@ import {
   splitSummary,
   taskProgress,
   team,
+  unreadNotifications,
   week,
   weekSummary,
 } from "../helpers/mock-data";
 
-const toolbarHeight = 46;
-
 export function HomeView() {
   const { colors } = useTheme();
-  const insets = useSafeAreaInsets();
   const { workspace } = useWorkspace();
   const isTeam = workspace.kind === "team";
   const me = people[currentUser.person];
+  const { events } = useEvents();
+  const today = toKey(new Date());
+  const schedule = [
+    ...agenda,
+    ...events
+      .filter((event) => event.date === today && !event.allDay)
+      .map((event) => ({
+        id: event.id,
+        title: event.title,
+        start: event.start ?? "",
+        end: event.end ?? "",
+        place: event.location ?? "",
+        color: categoryMeta[event.categoryId].color,
+        status: "upcoming" as const,
+      })),
+  ].sort((a, b) => a.start.localeCompare(b.start));
 
   return (
-    <View style={[styles.screen, { backgroundColor: colors.background }]}>
+    <>
+      <Stack.Screen options={{ title: `Bonjour, ${currentUser.firstName}` }} />
+      <Stack.Toolbar placement="right">
+        <Stack.Toolbar.View hidesSharedBackground>
+          <HomeToolbar
+            unread={unreadNotifications}
+            onCreate={() => router.push("/home/create")}
+            profile={
+              <AccountMenu
+                person={me}
+                email={currentUser.email}
+                onNavigate={() => {}}
+                onSignOut={() => router.replace("/sign-in")}
+              />
+            }
+          />
+        </Stack.Toolbar.View>
+      </Stack.Toolbar>
       <ScrollView
         contentInsetAdjustmentBehavior="automatic"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={[
-          styles.content,
-          { paddingTop: insets.top + toolbarHeight + spacing[1] },
-        ]}
+        style={{ backgroundColor: colors.background }}
+        contentContainerStyle={styles.content}
       >
-        <View style={styles.title}>
-          <ThemedText variant="footnote" tone="muted" style={styles.eyebrow}>
-            {formatToday()}
-          </ThemedText>
-          <ThemedText variant="largeTitle" accessibilityRole="header">
-            Bonjour, {currentUser.firstName}
-          </ThemedText>
-        </View>
+        <ThemedText variant="footnote" tone="muted" style={styles.eyebrow}>
+          {formatToday()}
+        </ThemedText>
         <KpiGrid items={kpis} />
         <AgendaCard
-          events={agenda}
+          events={schedule}
           onOpenCalendar={() => router.navigate("/calendar")}
         />
         <PriorityTasksCard
@@ -86,55 +110,17 @@ export function HomeView() {
           summary={splitSummary}
         />
       </ScrollView>
-      <View
-        pointerEvents="box-none"
-        style={[
-          styles.header,
-          {
-            height: insets.top + toolbarHeight + spacing[3],
-            paddingTop: insets.top,
-            backgroundImage: `linear-gradient(to bottom, ${colors.background} 55%, ${withAlpha(colors.background, 0)} 100%)`,
-          },
-        ]}
-      >
-        <HomeToolbar
-          unread
-          profile={
-            <AccountMenu
-              person={me}
-              email={currentUser.email}
-              onNavigate={() => {}}
-              onSignOut={() => router.replace("/sign-in")}
-            />
-          }
-        />
-      </View>
-    </View>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-  },
   content: {
     gap: spacing[4],
     paddingHorizontal: spacing[4],
     paddingBottom: spacing[8],
   },
-  title: {
-    gap: spacing[0.5],
-  },
   eyebrow: {
     fontWeight: "500",
-  },
-  header: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    flexDirection: "row",
-    justifyContent: "flex-end",
-    paddingHorizontal: spacing[4],
   },
 });
