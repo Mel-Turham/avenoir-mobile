@@ -1,19 +1,13 @@
 import { Host, TextInput } from "@expo/ui";
 import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
+import { SymbolView } from "expo-symbols";
 import { type ReactNode, useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import {
-  categoryOptions,
-  categoryOrder,
-  DetailGroup,
-  DetailRow,
-  type TaskCategory,
-  taskSurfaces,
-  toKey,
-} from "@/features/tasks";
+import { useSettings } from "@/features/settings";
+import { DetailGroup, DetailRow, taskSurfaces } from "@/features/tasks";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { Toggle } from "@/shared/components/atoms/toggle";
 import { DateField } from "@/shared/components/molecules/date-field";
@@ -22,16 +16,28 @@ import { SheetHeader } from "@/shared/components/molecules/sheet-header";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { radius, spacing, type } from "@/shared/theme";
 
+import { ParticipantsMenu } from "../components/participants-menu";
+import {
+  categoryOf,
+  eventCategories,
+  statusMeta,
+  statusOrder,
+} from "../helpers/categories";
+import { addMinutes, endOfDay, minute, startOfDay } from "../helpers/dates";
+import { currentMemberId, members } from "../helpers/members";
 import { useEvents } from "../providers/events-provider";
+import type { EventStatus } from "../types";
+
+type NewEventViewProps = {
+  eventId?: string;
+  initialStart?: Date;
+  switcher?: ReactNode;
+};
 
 function nextHour() {
   const date = new Date();
   date.setHours(date.getHours() + 1, 0, 0, 0);
   return date;
-}
-
-function addMinutes(date: Date, minutes: number) {
-  return new Date(date.getTime() + minutes * 60_000);
 }
 
 function withDay(day: Date, time: Date) {
@@ -40,45 +46,66 @@ function withDay(day: Date, time: Date) {
   return next;
 }
 
-function formatTime(date: Date) {
-  const hours = String(date.getHours()).padStart(2, "0");
-  const minutes = String(date.getMinutes()).padStart(2, "0");
-  return `${hours}:${minutes}`;
-}
-
-export function NewEventView({ switcher }: { switcher?: ReactNode }) {
+export function NewEventView({
+  eventId,
+  initialStart,
+  switcher,
+}: NewEventViewProps) {
   const { colors, scheme } = useTheme();
   const insets = useSafeAreaInsets();
-  const { add } = useEvents();
-  const [title, setTitle] = useState("");
-  const [allDay, setAllDay] = useState(false);
-  const [start, setStart] = useState(nextHour);
-  const [end, setEnd] = useState(() => addMinutes(nextHour(), 60));
-  const [category, setCategory] = useState<TaskCategory>(categoryOrder[0]);
-  const [location, setLocation] = useState("");
-  const [description, setDescription] = useState("");
-  const invalidRange = !allDay && end.getTime() <= start.getTime();
+  const { events, add, update } = useEvents();
+  const { settings } = useSettings();
+  const existing = eventId
+    ? events.find((event) => event.id === eventId)
+    : undefined;
+  const firstStart = existing?.start ?? initialStart ?? nextHour();
+  const [title, setTitle] = useState(existing?.title ?? "");
+  const [location, setLocation] = useState(existing?.location ?? "");
+  const [description, setDescription] = useState(existing?.description ?? "");
+  const [allDay, setAllDay] = useState(existing?.allDay ?? false);
+  const [start, setStart] = useState(firstStart);
+  const [end, setEnd] = useState(
+    () => existing?.end ?? addMinutes(firstStart, settings.defaultEventMinutes),
+  );
+  const [categoryId, setCategoryId] = useState(
+    existing?.categoryId ?? eventCategories[0].id,
+  );
+  const [status, setStatus] = useState<EventStatus>(
+    existing?.status ?? "confirmed",
+  );
+  const [attendeeIds, setAttendeeIds] = useState<string[]>(
+    existing?.attendeeIds ?? [currentMemberId],
+  );
+  const invalidRange = allDay
+    ? startOfDay(end) < startOfDay(start)
+    : end.getTime() <= start.getTime();
   const ready = title.trim().length > 0 && !invalidRange;
   const surface = taskSurfaces[scheme];
 
   function changeStart(next: Date) {
     const duration = end.getTime() - start.getTime();
     setStart(next);
-    setEnd(new Date(next.getTime() + Math.max(duration, 15 * 60_000)));
+    setEnd(new Date(next.getTime() + Math.max(duration, 15 * minute)));
   }
 
   function save() {
     if (!ready) return;
-    add({
+    const values = {
       title: title.trim(),
-      date: toKey(start),
-      allDay,
-      start: allDay ? undefined : formatTime(start),
-      end: allDay ? undefined : formatTime(end),
-      categoryId: category,
       location: location.trim() || undefined,
       description: description.trim() || undefined,
-    });
+      start: allDay ? startOfDay(start) : start,
+      end: allDay ? endOfDay(end) : end,
+      allDay,
+      categoryId,
+      status,
+      attendeeIds,
+    };
+    if (existing) {
+      update(existing.id, values);
+    } else {
+      add({ ...values, createdById: currentMemberId, source: "avenoir" });
+    }
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     router.back();
   }
@@ -98,8 +125,8 @@ export function NewEventView({ switcher }: { switcher?: ReactNode }) {
       ]}
     >
       <SheetHeader
-        title="Nouvel événement"
-        confirmLabel="Créer l’événement"
+        title={existing ? "Modifier l’événement" : "Nouvel événement"}
+        confirmLabel={existing ? "Enregistrer" : "Créer l’événement"}
         ready={ready}
         onConfirm={save}
       />
@@ -110,6 +137,7 @@ export function NewEventView({ switcher }: { switcher?: ReactNode }) {
           <TextInput
             accessibilityLabel="Titre de l’événement"
             placeholder="Ex. : Réunion produit"
+            defaultValue={title}
             {...field}
             onChangeText={setTitle}
             textStyle={{
@@ -119,6 +147,26 @@ export function NewEventView({ switcher }: { switcher?: ReactNode }) {
             }}
           />
         </Host>
+        <View style={styles.location}>
+          <SymbolView
+            name={{ ios: "video", android: "videocam" }}
+            size={14}
+            tintColor={colors.mutedForeground}
+          />
+          <Host matchContents={{ vertical: true }} style={styles.flex}>
+            <TextInput
+              accessibilityLabel="Lieu"
+              placeholder="Salle, adresse ou lien de visio"
+              defaultValue={location}
+              {...field}
+              onChangeText={setLocation}
+              textStyle={{
+                fontSize: type.subheadline.fontSize,
+                color: colors.foreground,
+              }}
+            />
+          </Host>
+        </View>
       </View>
 
       <DetailGroup>
@@ -134,40 +182,33 @@ export function NewEventView({ switcher }: { switcher?: ReactNode }) {
         </DetailRow>
         <DetailRow
           icon={{ ios: "calendar", android: "calendar_today" }}
-          label="Date"
+          label="Début"
         >
-          <DateField
-            mode="date"
-            value={start}
-            onChange={(day) => {
-              setStart(withDay(day, start));
-              setEnd(withDay(day, end));
-            }}
-          />
-        </DetailRow>
-        {allDay ? null : (
-          <>
-            <DetailRow
-              icon={{ ios: "clock", android: "schedule" }}
-              label="Début"
-            >
+          <View style={styles.when}>
+            <DateField
+              mode="date"
+              value={start}
+              onChange={(day) => changeStart(withDay(day, start))}
+            />
+            {allDay ? null : (
               <DateField mode="time" value={start} onChange={changeStart} />
-            </DetailRow>
-            <DetailRow
-              icon={{ ios: "clock.badge.checkmark", android: "update" }}
-              label="Fin"
-            >
+            )}
+          </View>
+        </DetailRow>
+        <DetailRow
+          icon={{ ios: "calendar.badge.clock", android: "event" }}
+          label="Fin"
+        >
+          <View style={styles.when}>
+            <DateField
+              mode="date"
+              value={end}
+              onChange={(day) => setEnd(withDay(day, end))}
+            />
+            {allDay ? null : (
               <DateField mode="time" value={end} onChange={setEnd} />
-            </DetailRow>
-          </>
-        )}
-        <DetailRow icon={{ ios: "tag", android: "sell" }} label="Catégorie">
-          <SelectMenu
-            accessibilityLabel="Catégorie"
-            value={category}
-            options={categoryOptions(colors)}
-            onChange={setCategory}
-          />
+            )}
+          </View>
         </DetailRow>
       </DetailGroup>
       {invalidRange ? (
@@ -179,25 +220,77 @@ export function NewEventView({ switcher }: { switcher?: ReactNode }) {
         </ThemedText>
       ) : null}
 
-      <View style={[styles.card, { backgroundColor: surface.group }]}>
-        <Host matchContents={{ vertical: true }}>
-          <TextInput
-            accessibilityLabel="Lieu"
-            placeholder="Salle, adresse ou lien de visio"
-            {...field}
-            onChangeText={setLocation}
-            textStyle={{
-              fontSize: type.subheadline.fontSize,
-              color: colors.foreground,
-            }}
+      <DetailGroup>
+        <DetailRow icon={{ ios: "tag", android: "sell" }} label="Catégorie">
+          <SelectMenu
+            accessibilityLabel="Catégorie"
+            value={categoryId}
+            options={eventCategories.map((category) => ({
+              value: category.id,
+              label: category.name,
+              icon: { ios: "circle.fill", android: "circle" },
+              iconSize: 8,
+              color: colors.system[categoryOf(category.id).color],
+            }))}
+            onChange={setCategoryId}
           />
-        </Host>
-        <View style={[styles.rule, { backgroundColor: colors.border }]} />
+        </DetailRow>
+        <DetailRow
+          icon={{ ios: "checkmark.circle", android: "check_circle" }}
+          label="Statut"
+        >
+          <SelectMenu
+            accessibilityLabel="Statut"
+            value={status}
+            options={statusOrder.map((value) => ({
+              value,
+              label: statusMeta[value].label,
+            }))}
+            onChange={setStatus}
+          />
+        </DetailRow>
+        <DetailRow
+          icon={{ ios: "person.2", android: "group" }}
+          label="Participants"
+        >
+          <ParticipantsMenu
+            members={members}
+            value={attendeeIds}
+            onChange={setAttendeeIds}
+          />
+        </DetailRow>
+        <DetailRow
+          icon={{ ios: "bell", android: "notifications" }}
+          label="Rappel"
+        >
+          <Pressable
+            accessibilityRole="button"
+            accessibilityHint="Ouvre les réglages des notifications"
+            onPress={() =>
+              router.push({
+                pathname: "/settings/[section]",
+                params: { section: "notifications" },
+              })
+            }
+          >
+            <ThemedText variant="subheadline" tone="muted">
+              {settings.reminderMinutes > 0
+                ? `${settings.reminderMinutes} min avant`
+                : "Aucun"}
+            </ThemedText>
+          </Pressable>
+        </DetailRow>
+      </DetailGroup>
+
+      <View
+        style={[styles.card, styles.notes, { backgroundColor: surface.group }]}
+      >
         <Host matchContents={{ vertical: true }}>
           <TextInput
             accessibilityLabel="Description"
             placeholder="Ordre du jour, notes…"
             multiline
+            defaultValue={description}
             {...field}
             onChangeText={setDescription}
             textStyle={{
@@ -223,8 +316,21 @@ const styles = StyleSheet.create({
     borderRadius: radius.xl,
     borderCurve: "continuous",
   },
-  rule: {
-    height: StyleSheet.hairlineWidth,
+  notes: {
+    minHeight: 96,
+  },
+  location: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing[2],
+  },
+  flex: {
+    flex: 1,
+  },
+  when: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing[1.5],
   },
   error: {
     marginTop: -spacing[2],
