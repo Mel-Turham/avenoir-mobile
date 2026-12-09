@@ -9,6 +9,7 @@ export default function RootLayout() {
       <KeyboardProvider>
         <StatusBar style="auto" />
         <BlankStack>
+          <BlankStack.Screen name="index" />
           <BlankStack.Screen name="(onboarding)" />
           <BlankStack.Screen name="(auth)" />
         </BlankStack>
