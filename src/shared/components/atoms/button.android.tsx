@@ -2,6 +2,7 @@ import { Host } from "@expo/ui";
 import {
   CircularProgressIndicator,
   Button as ComposeButton,
+  RNHostView,
   Text,
 } from "@expo/ui/jetpack-compose";
 import {
@@ -23,6 +24,7 @@ export function Button({
   disabled,
   loading = false,
   variant = "primary",
+  leading,
   style,
 }: ButtonProps) {
   const { colors } = useTheme();
@@ -57,7 +59,10 @@ export function Button({
             ]}
           />
         ) : (
-          <Text style={{ fontSize: 14, fontWeight: "500" }}>{title}</Text>
+          <>
+            {leading ? <RNHostView matchContents>{leading}</RNHostView> : null}
+            <Text style={{ fontSize: 14, fontWeight: "500" }}>{title}</Text>
+          </>
         )}
       </ComposeButton>
     </Host>

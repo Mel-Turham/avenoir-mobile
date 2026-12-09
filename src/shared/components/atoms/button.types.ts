@@ -1,4 +1,5 @@
 import type { SFSymbol } from "expo-symbols";
+import type { ReactElement } from "react";
 import type { StyleProp, ViewStyle } from "react-native";
 
 import type { Glyph } from "@/shared/types/glyph";
@@ -12,6 +13,7 @@ export type ButtonProps = {
   loading?: boolean;
   variant?: ButtonVariant;
   systemImage?: SFSymbol;
+  leading?: ReactElement;
   style?: StyleProp<ViewStyle>;
 };
 

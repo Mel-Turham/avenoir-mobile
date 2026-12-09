@@ -3,6 +3,7 @@ import {
   HStack,
   Image,
   ProgressView,
+  RNHostView,
   Button as SwiftUIButton,
   Text,
 } from "@expo/ui/swift-ui";
@@ -28,6 +29,7 @@ export function Button({
   loading = false,
   variant = "primary",
   systemImage,
+  leading,
   style,
 }: ButtonProps) {
   const { colors } = useTheme();
@@ -60,7 +62,11 @@ export function Button({
           />
         ) : (
           <HStack spacing={8} modifiers={[fill]}>
-            {systemImage ? <Image systemName={systemImage} /> : null}
+            {leading ? (
+              <RNHostView matchContents>{leading}</RNHostView>
+            ) : systemImage ? (
+              <Image systemName={systemImage} />
+            ) : null}
             <Text
               modifiers={[font({ textStyle: "headline", weight: "semibold" })]}
             >
