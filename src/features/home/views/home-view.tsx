@@ -1,8 +1,7 @@
 import { router, Stack } from "expo-router";
 import { ScrollView, StyleSheet } from "react-native";
 
-import { useEvents } from "@/features/calendar";
-import { categoryMeta, toKey } from "@/features/tasks";
+import { categoryOf, useEvents } from "@/features/calendar";
 import { useWorkspace } from "@/features/workspace";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { useTheme } from "@/shared/hooks/use-theme";
@@ -18,7 +17,6 @@ import { WeekLoadCard } from "../components/week-load-card";
 import { WeekSplitCard } from "../components/week-split-card";
 import { formatToday } from "../helpers/format";
 import {
-  agenda,
   categories,
   currentUser,
   kpis,
@@ -32,6 +30,11 @@ import {
   week,
   weekSummary,
 } from "../helpers/mock-data";
+import type { AgendaEvent } from "../types";
+
+function clock(date: Date) {
+  return `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
+}
 
 export function HomeView() {
   const { colors } = useTheme();
@@ -39,21 +42,30 @@ export function HomeView() {
   const isTeam = workspace.kind === "team";
   const me = people[currentUser.person];
   const { events } = useEvents();
-  const today = toKey(new Date());
-  const schedule = [
-    ...agenda,
-    ...events
-      .filter((event) => event.date === today && !event.allDay)
-      .map((event) => ({
+  const now = new Date();
+  const schedule: AgendaEvent[] = events
+    .filter(
+      (event) =>
+        !event.allDay && event.start.toDateString() === now.toDateString(),
+    )
+    .sort((a, b) => a.start.getTime() - b.start.getTime())
+    .map((event) => {
+      const startMs = event.start.getTime();
+      const endMs = event.end.getTime();
+      const live = startMs <= now.getTime() && now.getTime() < endMs;
+      return {
         id: event.id,
         title: event.title,
-        start: event.start ?? "",
-        end: event.end ?? "",
+        start: clock(event.start),
+        end: clock(event.end),
         place: event.location ?? "",
-        color: categoryMeta[event.categoryId].color,
-        status: "upcoming" as const,
-      })),
-  ].sort((a, b) => a.start.localeCompare(b.start));
+        color: categoryOf(event.categoryId).color,
+        status: live ? "live" : endMs <= now.getTime() ? "past" : "upcoming",
+        progress: live
+          ? (now.getTime() - startMs) / (endMs - startMs)
+          : undefined,
+      };
+    });
 
   return (
     <>
