@@ -10,6 +10,10 @@ import { Button } from "@/shared/components/atoms/button";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import type { AvatarPerson } from "@/shared/components/molecules/avatar-stack";
 import { ConfirmDialog } from "@/shared/components/molecules/confirm-dialog";
+import {
+  FocusRing,
+  useFieldFocus,
+} from "@/shared/components/molecules/focus-ring";
 import { KpiGrid } from "@/shared/components/molecules/kpi-grid";
 import { SegmentedControl } from "@/shared/components/molecules/segmented-control";
 import { SelectMenu } from "@/shared/components/molecules/select-menu";
@@ -65,6 +69,7 @@ export function CategoriesView({
   const { settings } = useSettings();
   const categories = useCategories();
   const [query, setQuery] = useState("");
+  const searchFocus = useFieldFocus();
   const [sortKey, setSortKey] = useState<CategorySortKey>("week");
   const [dir, setDir] = useState<SortDirection>("desc");
   const [layout, setLayout] = useState<Layout>("cards");
@@ -298,6 +303,7 @@ export function CategoriesView({
             <View
               style={[styles.search, { backgroundColor: groupedFill[scheme] }]}
             >
+              <FocusRing focus={searchFocus} radius={radius.full} />
               <SymbolView
                 name={{ ios: "magnifyingglass", android: "search" }}
                 size={17}
@@ -307,6 +313,8 @@ export function CategoriesView({
                 <Host matchContents={{ vertical: true }}>
                   <TextInput
                     accessibilityLabel="Rechercher une catégorie"
+                    onFocus={searchFocus.onFocus}
+                    onBlur={searchFocus.onBlur}
                     placeholder="Rechercher une catégorie…"
                     placeholderTextColor={colors.placeholder}
                     selectionColor={colors.primary}
@@ -399,7 +407,6 @@ export function CategoriesView({
           </>
         )}
       </ScrollView>
-
       <ConfirmDialog
         visible={pendingDelete !== null}
         presentation="sheet"

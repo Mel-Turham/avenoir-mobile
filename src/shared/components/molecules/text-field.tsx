@@ -2,18 +2,14 @@ import { Host, TextInput, type TextInputProps } from "@expo/ui";
 import { SymbolView } from "expo-symbols";
 import { type ReactNode, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from "react-native-reanimated";
 
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { useTheme } from "@/shared/hooks/use-theme";
-import { controlHeight, motion, radius, spacing, type } from "@/shared/theme";
-import { withAlpha } from "@/shared/utils/color";
+import { controlHeight, radius, spacing, type } from "@/shared/theme";
 
 import { fieldStyle } from "@/shared/utils/field-style";
+
+import { FocusRing, useFieldFocus } from "./focus-ring";
 
 type TextFieldProps = Pick<
   TextInputProps,
@@ -47,16 +43,8 @@ export function TextField({
 }: TextFieldProps) {
   const { colors, scheme } = useTheme();
   const [hidden, setHidden] = useState(true);
-  const focus = useSharedValue(0);
+  const focus = useFieldFocus();
   const rest = fieldStyle(colors, scheme, false);
-  const active = fieldStyle(colors, scheme, true);
-  const halo = withAlpha(colors.primary, scheme === "dark" ? 0.18 : 0.165);
-
-  const focusStyle = useAnimatedStyle(() => ({ opacity: focus.value }));
-
-  function setFocus(value: number) {
-    focus.value = withTiming(value, { duration: motion.fast });
-  }
 
   return (
     <View style={styles.field}>
@@ -76,10 +64,7 @@ export function TextField({
           },
         ]}
       >
-        <Animated.View pointerEvents="none" style={[styles.focus, focusStyle]}>
-          <View style={[styles.halo, { borderColor: halo }]} />
-          <View style={[styles.ring, { borderColor: active.borderColor }]} />
-        </Animated.View>
+        <FocusRing focus={focus} radius={radius["2xl"]} />
         <Host matchContents={{ vertical: true }} style={styles.host}>
           <TextInput
             accessibilityLabel={label}
@@ -93,10 +78,10 @@ export function TextField({
               color: colors.foreground,
             }}
             onFocus={() => {
-              setFocus(1);
+              focus.onFocus();
               onFocus?.();
             }}
-            onBlur={() => setFocus(0)}
+            onBlur={focus.onBlur}
             {...props}
           />
         </Host>
@@ -151,29 +136,6 @@ const styles = StyleSheet.create({
     height: controlHeight.lg,
     paddingLeft: spacing[4],
     paddingRight: spacing[3],
-    borderWidth: 1,
-    borderRadius: radius["2xl"],
-    borderCurve: "continuous",
-  },
-  focus: {
-    position: "absolute",
-    top: -4,
-    right: -4,
-    bottom: -4,
-    left: -4,
-  },
-  halo: {
-    ...StyleSheet.absoluteFill,
-    borderWidth: 3,
-    borderRadius: radius["2xl"] + 3,
-    borderCurve: "continuous",
-  },
-  ring: {
-    position: "absolute",
-    top: 3,
-    right: 3,
-    bottom: 3,
-    left: 3,
     borderWidth: 1,
     borderRadius: radius["2xl"],
     borderCurve: "continuous",

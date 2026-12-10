@@ -2,7 +2,8 @@ import { Host, TextInput } from "@expo/ui";
 import { router, useLocalSearchParams } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { type ReactNode, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCategories } from "@/features/categories";
 import { IconButton } from "@/shared/components/atoms/icon-button";
@@ -88,7 +89,9 @@ export function NewTaskView({ switcher }: { switcher?: ReactNode }) {
   }
 
   return (
-    <ScrollView
+    <KeyboardAwareScrollView
+      bottomOffset={spacing[2]}
+      keyboardDismissMode="interactive"
       keyboardShouldPersistTaps="handled"
       style={{ backgroundColor: surfaces[scheme].sheet }}
       contentContainerStyle={[
@@ -265,7 +268,7 @@ export function NewTaskView({ switcher }: { switcher?: ReactNode }) {
           );
         })}
       </View>
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 }
 

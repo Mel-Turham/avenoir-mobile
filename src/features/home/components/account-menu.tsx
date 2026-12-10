@@ -1,5 +1,6 @@
 import { BlurView } from "expo-blur";
 import { GlassView, isLiquidGlassAvailable } from "expo-glass-effect";
+import { router } from "expo-router";
 import { type ComponentRef, useRef, useState } from "react";
 import {
   Modal,
@@ -15,8 +16,6 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
-
-import { useWorkspace } from "@/features/workspace";
 import { Avatar } from "@/shared/components/atoms/avatar";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { radius, spacing, spring } from "@/shared/theme";
@@ -31,7 +30,6 @@ type Anchor = { x: number; y: number };
 export function AccountMenu(props: AccountMenuProps) {
   const { person, onNavigate, onSignOut } = props;
   const { colors, scheme, shadows } = useTheme();
-  const { openSwitcher } = useWorkspace();
   const { width } = useWindowDimensions();
   const trigger = useRef<ComponentRef<typeof Pressable>>(null);
   const [anchor, setAnchor] = useState<Anchor | null>(null);
@@ -143,7 +141,9 @@ export function AccountMenu(props: AccountMenuProps) {
                   {...props}
                   onNavigate={(target) => close(() => onNavigate(target))}
                   onSignOut={() => close(onSignOut)}
-                  onSwitchWorkspace={() => close(openSwitcher)}
+                  onSwitchWorkspace={() =>
+                    close(() => router.push("/home/workspaces"))
+                  }
                 />
               </GlassView>
             </Animated.View>
