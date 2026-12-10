@@ -3,14 +3,20 @@ import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { type ReactNode, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCategories } from "@/features/categories";
 import { useSettings } from "@/features/settings";
 import { DetailGroup, DetailRow, taskSurfaces } from "@/features/tasks";
+import { Divider } from "@/shared/components/atoms/divider";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { Toggle } from "@/shared/components/atoms/toggle";
 import { DateField } from "@/shared/components/molecules/date-field";
+import {
+  FocusRing,
+  useFieldFocus,
+} from "@/shared/components/molecules/focus-ring";
 import { SelectMenu } from "@/shared/components/molecules/select-menu";
 import { SheetHeader } from "@/shared/components/molecules/sheet-header";
 import { useTheme } from "@/shared/hooks/use-theme";
@@ -111,14 +117,17 @@ export function NewEventView({
     router.back();
   }
 
+  const notesFocus = useFieldFocus();
   const field = {
     placeholderTextColor: colors.placeholder,
     selectionColor: colors.primary,
   };
 
   return (
-    <ScrollView
+    <KeyboardAwareScrollView
+      bottomOffset={spacing[12]}
       keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="interactive"
       style={{ backgroundColor: surface.sheet }}
       contentContainerStyle={[
         styles.sheet,
@@ -134,25 +143,35 @@ export function NewEventView({
       {switcher}
 
       <View style={[styles.card, { backgroundColor: surface.group }]}>
-        <Host matchContents={{ vertical: true }}>
-          <TextInput
-            accessibilityLabel="Titre de l’événement"
-            placeholder="Ex. : Réunion produit"
-            defaultValue={title}
-            {...field}
-            onChangeText={setTitle}
-            textStyle={{
-              fontSize: type.title3.fontSize,
-              fontWeight: "600",
-              color: colors.foreground,
-            }}
-          />
-        </Host>
-        <View style={styles.location}>
+        <View style={styles.line}>
           <SymbolView
-            name={{ ios: "video", android: "videocam" }}
-            size={14}
+            name={{ ios: "textformat", android: "title" }}
+            size={18}
             tintColor={colors.mutedForeground}
+            style={styles.icon}
+          />
+          <Host matchContents={{ vertical: true }} style={styles.flex}>
+            <TextInput
+              accessibilityLabel="Titre de l’événement"
+              placeholder="Ex. : Réunion produit"
+              defaultValue={title}
+              {...field}
+              onChangeText={setTitle}
+              textStyle={{
+                fontSize: type.title3.fontSize,
+                fontWeight: "600",
+                color: colors.foreground,
+              }}
+            />
+          </Host>
+        </View>
+        <Divider style={styles.divider} />
+        <View style={styles.line}>
+          <SymbolView
+            name={{ ios: "mappin.and.ellipse", android: "location_on" }}
+            size={18}
+            tintColor={colors.mutedForeground}
+            style={styles.icon}
           />
           <Host matchContents={{ vertical: true }} style={styles.flex}>
             <TextInput
@@ -286,9 +305,12 @@ export function NewEventView({
       <View
         style={[styles.card, styles.notes, { backgroundColor: surface.group }]}
       >
+        <FocusRing focus={notesFocus} radius={radius.xl} />
         <Host matchContents={{ vertical: true }}>
           <TextInput
             accessibilityLabel="Description"
+            onFocus={notesFocus.onFocus}
+            onBlur={notesFocus.onBlur}
             placeholder="Ordre du jour, notes…"
             multiline
             defaultValue={description}
@@ -301,7 +323,7 @@ export function NewEventView({
           />
         </Host>
       </View>
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 }
 
@@ -312,7 +334,7 @@ const styles = StyleSheet.create({
     paddingTop: spacing[4],
   },
   card: {
-    gap: spacing[2],
+    gap: spacing[3],
     padding: spacing[3],
     borderRadius: radius.xl,
     borderCurve: "continuous",
@@ -320,10 +342,17 @@ const styles = StyleSheet.create({
   notes: {
     minHeight: 96,
   },
-  location: {
+  line: {
     flexDirection: "row",
     alignItems: "center",
-    gap: spacing[2],
+    gap: spacing[3],
+  },
+  icon: {
+    width: 22,
+    height: 22,
+  },
+  divider: {
+    marginLeft: 22 + spacing[3],
   },
   flex: {
     flex: 1,

@@ -1,7 +1,8 @@
 import { Stack } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { Children, Fragment, type ReactNode } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { Toggle } from "@/shared/components/atoms/toggle";
@@ -32,7 +33,9 @@ export function SettingsScreen({
   return (
     <>
       <Stack.Screen options={{ title }} />
-      <ScrollView
+      <KeyboardAwareScrollView
+        bottomOffset={spacing[4]}
+        keyboardDismissMode="interactive"
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
@@ -45,7 +48,7 @@ export function SettingsScreen({
           </ThemedText>
         ) : null}
         {children}
-      </ScrollView>
+      </KeyboardAwareScrollView>
     </>
   );
 }
