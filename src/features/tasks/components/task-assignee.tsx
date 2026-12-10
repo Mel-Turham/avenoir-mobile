@@ -1,7 +1,6 @@
 import { StyleSheet, View } from "react-native";
-
-import { people } from "@/features/home";
 import { Avatar } from "@/shared/components/atoms/avatar";
+import { people } from "@/shared/data/people";
 import { useTheme } from "@/shared/hooks/use-theme";
 
 export function TaskAssignee({

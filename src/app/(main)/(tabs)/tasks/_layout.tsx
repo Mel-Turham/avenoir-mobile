@@ -1,8 +1,8 @@
 import { Stack } from "expo-router";
 
-import { taskSurfaces } from "@/features/tasks";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { TabStack } from "@/shared/navigation/tab-stack";
+import { surfaces } from "@/shared/theme";
 
 export default function TasksLayout() {
   const { scheme } = useTheme();
@@ -12,7 +12,7 @@ export default function TasksLayout() {
     sheetAllowedDetents: "fitToContents",
     sheetGrabberVisible: true,
     sheetCornerRadius: 34,
-    contentStyle: { backgroundColor: taskSurfaces[scheme].sheet },
+    contentStyle: { backgroundColor: surfaces[scheme].sheet },
   } as const;
 
   return (

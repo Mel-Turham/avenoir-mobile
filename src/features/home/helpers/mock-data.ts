@@ -1,7 +1,8 @@
+import { people } from "@/shared/data/people";
+
 import type {
   AgendaEvent,
   Kpi,
-  Person,
   PriorityTask,
   SplitDay,
   TeamMember,
@@ -13,14 +14,6 @@ export const currentUser = {
   firstName: "Léa",
   person: "LM",
   email: "lea.martin@exemple.com",
-};
-
-export const people: Record<string, Person> = {
-  LM: { id: "LM", name: "Léa Martin", initials: "LM", color: "green" },
-  SA: { id: "SA", name: "Sarah Amrani", initials: "SA", color: "pink" },
-  HP: { id: "HP", name: "Hugo Petit", initials: "HP", color: "indigo" },
-  TK: { id: "TK", name: "Théo Klein", initials: "TK", color: "orange" },
-  IB: { id: "IB", name: "Inès Benali", initials: "IB", color: "purple" },
 };
 
 export const kpis: Kpi[] = [
@@ -232,3 +225,5 @@ export const split: SplitDay[] = [
 export const splitSummary = { total: "18 h 30", peak: "5 h", peakDay: "mardi" };
 
 export const unreadNotifications = 3;
+
+export { people };
