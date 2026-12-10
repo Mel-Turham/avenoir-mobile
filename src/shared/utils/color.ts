@@ -6,6 +6,24 @@ export function withAlpha(hex: string, alpha: number) {
   return `rgba(${red}, ${green}, ${blue}, ${alpha})`;
 }
 
+export function mix(hex: string, base: string, amount: number) {
+  const channels = (value: string) => {
+    const clean = value.replace("#", "");
+    return [0, 2, 4].map((start) =>
+      Number.parseInt(clean.slice(start, start + 2), 16),
+    );
+  };
+  const top = channels(hex);
+  const bottom = channels(base);
+  return `#${top
+    .map((channel, index) =>
+      Math.round(channel * amount + bottom[index] * (1 - amount))
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("")}`;
+}
+
 export const groupedFill = {
   light: "rgba(118, 118, 128, 0.12)",
   dark: "rgba(255, 255, 255, 0.1)",

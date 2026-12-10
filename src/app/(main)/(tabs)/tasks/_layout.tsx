@@ -16,7 +16,7 @@ export default function TasksLayout() {
   } as const;
 
   return (
-    <TabStack>
+    <TabStack name="tasks" sheets={["[id]", "new", "new-board"]}>
       <Stack.Screen name="index" options={{ title: "Tâches" }} />
       <Stack.Screen name="[id]" options={sheet} />
       <Stack.Screen name="new" options={sheet} />

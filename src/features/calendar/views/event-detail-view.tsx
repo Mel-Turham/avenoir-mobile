@@ -28,7 +28,12 @@ import { withAlpha } from "@/shared/utils/color";
 import { eventTone } from "../components/event-tone";
 import { categoryOf, statusMeta } from "../helpers/categories";
 import { isSameDay, longDateLabel } from "../helpers/dates";
-import { formatEventRange } from "../helpers/events";
+import {
+  canMoveEvent,
+  formatEventRange,
+  IMPORTED_SOURCE_LABEL,
+  importedSource,
+} from "../helpers/events";
 import { members } from "../helpers/members";
 import { useEvents } from "../providers/events-provider";
 import type { EventStatus } from "../types";
@@ -43,7 +48,7 @@ export function EventDetailView() {
   const { colors, scheme } = useTheme();
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { events, remove } = useEvents();
+  const { events, deleteEvent } = useEvents();
   const { settings } = useSettings();
   const [confirming, setConfirming] = useState(false);
   const event = events.find((item) => item.id === id);
@@ -58,8 +63,8 @@ export function EventDetailView() {
   const attendees = members.filter((member) =>
     current.attendeeIds.includes(member.id),
   );
-  const imported = current.source === "google" || current.source === "outlook";
-  const editable = current.canEdit !== false && !imported;
+  const imported = importedSource(current);
+  const editable = canMoveEvent(current);
   const dateLine = isSameDay(current.start, current.end)
     ? `${longDateLabel(current.start)} · ${formatEventRange(current, settings.timeFormat)}`
     : `${longDateLabel(current.start)} – ${longDateLabel(current.end)}`;
@@ -224,14 +229,13 @@ export function EventDetailView() {
 
       {imported ? (
         <View style={styles.source}>
-          {current.source === "google" ? (
+          {imported === "google" ? (
             <GoogleCalendarLogo size={16} />
           ) : (
             <OutlookLogo size={16} />
           )}
           <ThemedText variant="footnote" tone="muted">
-            Importé de{" "}
-            {current.source === "google" ? "Google Agenda" : "Outlook"}
+            Importé de {IMPORTED_SOURCE_LABEL[imported]}
           </ThemedText>
         </View>
       ) : null}
@@ -253,7 +257,7 @@ export function EventDetailView() {
         onConfirm={() => {
           setConfirming(false);
           router.back();
-          remove(current.id);
+          deleteEvent(current.id);
         }}
         onDismiss={() => setConfirming(false)}
       />

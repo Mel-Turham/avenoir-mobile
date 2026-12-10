@@ -1,6 +1,6 @@
 import type { ColorScheme } from "@/shared/hooks/use-theme";
 import type { Colors } from "@/shared/theme";
-import { withAlpha } from "@/shared/utils/color";
+import { mix } from "@/shared/utils/color";
 
 import { categoryOf } from "../helpers/categories";
 
@@ -14,9 +14,19 @@ export function eventTone(
     category.color === "gray"
       ? colors.mutedForeground
       : colors.system[category.color];
+  const dark = scheme === "dark";
+  const base = dark ? colors.card : colors.background;
+  const fill = mix(accent, base, dark ? 0.16 : 0.09);
+  const text =
+    category.color in colors.systemText
+      ? colors.systemText[category.color as keyof Colors["systemText"]]
+      : accent;
+  const title = dark ? text : colors.foreground;
   return {
     accent,
-    fill: withAlpha(accent, scheme === "dark" ? 0.3 : 0.16),
-    strong: withAlpha(accent, scheme === "dark" ? 0.42 : 0.24),
+    fill,
+    strong: mix(accent, base, dark ? 0.26 : 0.16),
+    title,
+    detail: dark ? mix(text, fill, 0.72) : colors.mutedForeground,
   };
 }

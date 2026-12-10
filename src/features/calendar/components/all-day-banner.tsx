@@ -23,7 +23,10 @@ export function AllDayBanner({
       onPress={onPress}
       style={[styles.banner, { backgroundColor: tone.fill }]}
     >
-      <ThemedText variant="caption1" style={{ color: tone.accent }}>
+      <ThemedText
+        variant="caption1"
+        style={[styles.label, { color: tone.accent }]}
+      >
         Toute la journée
       </ThemedText>
       <ThemedText variant="footnote" numberOfLines={1} style={styles.title}>
@@ -42,6 +45,9 @@ const styles = StyleSheet.create({
     paddingVertical: spacing[2],
     borderRadius: radius.md,
     borderCurve: "continuous",
+  },
+  label: {
+    opacity: 0.75,
   },
   title: {
     flex: 1,

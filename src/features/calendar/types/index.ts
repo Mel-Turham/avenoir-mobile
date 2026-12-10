@@ -2,6 +2,8 @@ import type { SystemColor } from "@/shared/theme";
 
 export type EventStatus = "confirmed" | "tentative" | "cancelled";
 
+export type EventSource = "avenoir" | "google" | "outlook";
+
 export type CalendarEvent = {
   id: string;
   title: string;
@@ -15,7 +17,8 @@ export type CalendarEvent = {
   status: EventStatus;
   canEdit?: boolean;
   createdById?: string | null;
-  source?: "avenoir" | "google" | "outlook";
+  source?: EventSource;
+  externalUrl?: string;
 };
 
 export type CalendarView = "day" | "week" | "month";

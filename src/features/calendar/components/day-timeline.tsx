@@ -1,15 +1,18 @@
-import { SymbolView } from "expo-symbols";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import type { TimeFormat } from "@/features/settings";
+import type { Task } from "@/features/tasks";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { radius, spacing } from "@/shared/theme";
 
 import { formatTime, isSameDay, minutesOfDay } from "../helpers/dates";
 import { layoutDay } from "../helpers/events";
+import { members } from "../helpers/members";
 import type { CalendarEvent } from "../types";
+import { AvatarStack } from "./avatar-stack";
 import { eventTone } from "./event-tone";
+import { TaskChip } from "./task-chip";
 
 export const hourHeight = 60;
 const gutter = 52;
@@ -17,9 +20,11 @@ const gutter = 52;
 type DayTimelineProps = {
   day: Date;
   events: CalendarEvent[];
+  tasks: Task[];
   timeFormat: TimeFormat;
   now: Date;
   onOpen: (event: CalendarEvent) => void;
+  onOpenTask: (task: Task) => void;
   onCreate: (start: Date) => void;
 };
 
@@ -28,11 +33,13 @@ export function DayTimeline({
   events,
   timeFormat,
   now,
+  tasks,
   onOpen,
+  onOpenTask,
   onCreate,
 }: DayTimelineProps) {
   const { colors, scheme } = useTheme();
-  const positioned = layoutDay(events, day);
+  const positioned = layoutDay(events, tasks, day);
   const showNow = isSameDay(day, now);
   const nowTop = (minutesOfDay(now) / 60) * hourHeight;
   const hours = Array.from({ length: 24 }, (_, hour) => hour);
@@ -61,67 +68,109 @@ export function DayTimeline({
       ))}
 
       <View style={styles.lane} pointerEvents="box-none">
-        {positioned.map(({ event, top, height, column, columns }) => {
+        {positioned.map(({ item, top, height, column, columns }) => {
+          const frame = {
+            top: (top / 60) * hourHeight + 1,
+            left: `${(column / columns) * 100}%`,
+            width: `${100 / columns}%`,
+          } as const;
+          if (item.type === "task") {
+            return (
+              <TaskChip
+                key={item.task.id}
+                task={item.task}
+                timeFormat={timeFormat}
+                showTime={columns === 1}
+                onOpen={() => onOpenTask(item.task)}
+                style={{
+                  ...styles.slot,
+                  ...frame,
+                  height: Math.max((height / 60) * hourHeight - 2, 26),
+                }}
+              />
+            );
+          }
+          const { event } = item;
           const tone = eventTone(colors, scheme, event.categoryId);
           const blockHeight = Math.max((height / 60) * hourHeight - 2, 22);
           const compact = blockHeight < 44;
+          const people = members.filter((member) =>
+            event.attendeeIds.includes(member.id),
+          );
+          const showPeople = people.length > 1 && columns === 1;
+          const showDescription =
+            Boolean(event.description) && blockHeight >= 100;
+          const range = `${formatTime(event.start, timeFormat)} – ${formatTime(event.end, timeFormat)}`;
           return (
             <Pressable
               key={event.id}
               accessibilityRole="button"
-              accessibilityLabel={event.title}
+              accessibilityLabel={`${event.title}, ${range}`}
               onPress={() => onOpen(event)}
               style={({ pressed }) => [
                 styles.block,
+                compact && styles.compact,
                 {
-                  top: (top / 60) * hourHeight + 1,
+                  ...frame,
                   height: blockHeight,
-                  left: `${(column / columns) * 100}%`,
-                  width: `${100 / columns}%`,
                   backgroundColor: pressed ? tone.strong : tone.fill,
                 },
+                event.status === "cancelled" && styles.faded,
               ]}
             >
-              <View style={styles.titleRow}>
-                <View style={[styles.dot, { backgroundColor: tone.accent }]} />
-                <ThemedText
-                  variant="footnote"
-                  numberOfLines={1}
-                  style={styles.title}
-                >
-                  {event.title}
-                  {compact ? ` · ${formatTime(event.start, timeFormat)}` : ""}
-                </ThemedText>
-              </View>
-              {compact ? null : (
-                <View style={styles.meta}>
-                  <SymbolView
-                    name={{ ios: "clock", android: "schedule" }}
-                    size={10}
-                    tintColor={colors.mutedForeground}
-                  />
-                  <ThemedText variant="caption2" tone="muted" numberOfLines={1}>
-                    {formatTime(event.start, timeFormat)} –{" "}
-                    {formatTime(event.end, timeFormat)}
+              <View style={[styles.bar, { backgroundColor: tone.accent }]} />
+              {compact ? (
+                <ThemedText variant="footnote" numberOfLines={1}>
+                  <ThemedText
+                    variant="footnote"
+                    style={[
+                      styles.title,
+                      { color: tone.title },
+                      event.status === "cancelled" && styles.cancelled,
+                    ]}
+                  >
+                    {event.title}
                   </ThemedText>
-                  {event.location ? (
-                    <>
-                      <SymbolView
-                        name={{ ios: "mappin", android: "location_on" }}
-                        size={10}
-                        tintColor={colors.mutedForeground}
-                      />
-                      <ThemedText
-                        variant="caption2"
-                        tone="muted"
-                        numberOfLines={1}
-                        style={styles.location}
-                      >
-                        {event.location}
-                      </ThemedText>
-                    </>
+                  <ThemedText variant="footnote" style={{ color: tone.detail }}>
+                    {"  "}
+                    {formatTime(event.start, timeFormat)}
+                  </ThemedText>
+                </ThemedText>
+              ) : (
+                <>
+                  <ThemedText
+                    variant="footnote"
+                    numberOfLines={blockHeight >= 100 ? 2 : 1}
+                    style={[
+                      styles.title,
+                      { color: tone.title },
+                      event.status === "cancelled" && styles.cancelled,
+                    ]}
+                  >
+                    {event.title}
+                  </ThemedText>
+                  {showDescription ? (
+                    <ThemedText
+                      variant="caption1"
+                      numberOfLines={blockHeight >= 150 ? 2 : 1}
+                      style={{ color: tone.detail }}
+                    >
+                      {event.description}
+                    </ThemedText>
                   ) : null}
-                </View>
+                  <View style={styles.footer}>
+                    <ThemedText
+                      variant="caption1"
+                      numberOfLines={1}
+                      style={[styles.range, { color: tone.detail }]}
+                    >
+                      {range}
+                    </ThemedText>
+                    {showPeople ? (
+                      <AvatarStack people={people} max={3} size={20} />
+                    ) : null}
+                  </View>
+                </>
               )}
             </Pressable>
           );
@@ -179,38 +228,51 @@ const styles = StyleSheet.create({
     left: gutter + 4,
     right: 0,
   },
-  block: {
+  slot: {
     position: "absolute",
-    paddingHorizontal: spacing[2],
-    paddingVertical: 5,
-    gap: 3,
-    borderRadius: radius.md,
-    borderCurve: "continuous",
-    borderWidth: 1,
-    borderColor: "transparent",
     marginRight: 2,
   },
-  titleRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
+  block: {
+    position: "absolute",
+    paddingLeft: 14,
+    paddingRight: spacing[2],
+    paddingVertical: spacing[1.5],
+    gap: 2,
+    borderRadius: radius.sm,
+    borderCurve: "continuous",
+    marginRight: 2,
+    overflow: "hidden",
   },
-  dot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
+  compact: {
+    justifyContent: "center",
+    paddingVertical: 0,
+  },
+  faded: {
+    opacity: 0.6,
+  },
+  bar: {
+    position: "absolute",
+    top: 5,
+    bottom: 5,
+    left: 5,
+    width: 3,
+    borderRadius: 1.5,
   },
   title: {
-    flex: 1,
     fontWeight: "600",
   },
-  meta: {
+  cancelled: {
+    textDecorationLine: "line-through",
+  },
+  footer: {
+    marginTop: "auto",
     flexDirection: "row",
     alignItems: "center",
-    gap: 4,
+    gap: spacing[2],
   },
-  location: {
-    flexShrink: 1,
+  range: {
+    flex: 1,
+    fontVariant: ["tabular-nums"],
   },
   now: {
     position: "absolute",

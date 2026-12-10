@@ -16,10 +16,11 @@ export default function CalendarLayout() {
   } as const;
 
   return (
-    <TabStack>
+    <TabStack name="calendar" sheets={["[id]", "new", "task/[id]"]}>
       <Stack.Screen name="index" options={{ title: "Calendrier" }} />
       <Stack.Screen name="[id]" options={sheet} />
       <Stack.Screen name="new" options={sheet} />
+      <Stack.Screen name="task/[id]" options={sheet} />
     </TabStack>
   );
 }

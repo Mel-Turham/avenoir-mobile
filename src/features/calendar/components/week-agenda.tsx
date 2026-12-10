@@ -3,88 +3,79 @@ import { Fragment, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import type { TimeFormat } from "@/features/settings";
+import type { Task } from "@/features/tasks";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { useTheme } from "@/shared/hooks/use-theme";
-import { radius, spacing } from "@/shared/theme";
-import { groupedFill } from "@/shared/utils/color";
+import { spacing } from "@/shared/theme";
 
 import {
   capitalize,
-  formatDuration,
   formatTime,
   isSameDay,
   isToday,
-  sectionDayLabel,
+  shortDayLabel,
   startOfDay,
   weekdayName,
 } from "../helpers/dates";
-import { eventMinutes, eventsOn } from "../helpers/events";
+import { dayItems, type GridItem, gridItemStart } from "../helpers/events";
 import type { CalendarEvent } from "../types";
 import { AgendaRow } from "./event-card";
 import { NowLine } from "./now-line";
+import { TaskChip } from "./task-chip";
 
 type WeekAgendaProps = {
   days: Date[];
   events: CalendarEvent[];
+  tasks: Task[];
   timeFormat: TimeFormat;
   now: Date;
   selected: Date;
   onSectionLayout: (key: string, y: number) => void;
   onOpen: (event: CalendarEvent) => void;
+  onOpenTask: (task: Task) => void;
 };
 
 export function WeekAgenda({
   days,
   events,
+  tasks,
   timeFormat,
   now,
   selected,
   onSectionLayout,
   onOpen,
+  onOpenTask,
 }: WeekAgendaProps) {
-  const { scheme } = useTheme();
   const [showPast, setShowPast] = useState(false);
   const today = startOfDay(now);
-  const sections = days.map((day) => ({ day, items: eventsOn(events, day) }));
+  const sections = days.map((day) => ({
+    day,
+    items: dayItems(events, tasks, day),
+  }));
   const past = sections.filter((section) => section.day < today);
   const upcoming = sections.filter((section) => section.day >= today);
   const pastCount = past.reduce(
     (sum, section) => sum + section.items.length,
     0,
   );
-  const all = sections.flatMap((section) => section.items);
-  const total = new Set(all.map((event) => event.id)).size;
-  const meetingMinutes = all
-    .filter((event) => event.categoryId === "cat-meeting")
-    .reduce((sum, event) => sum + eventMinutes(event), 0);
-  const busyDays = sections.filter(
-    (section) => section.items.length >= 5,
-  ).length;
   const expanded = showPast || selected < today;
   const visible = expanded ? sections : upcoming;
 
   return (
     <View style={styles.agenda}>
-      <ThemedText variant="footnote" tone="muted">
-        {total} événements · {formatDuration(meetingMinutes)} en réunion ·{" "}
-        {busyDays} {busyDays > 1 ? "jours chargés" : "jour chargé"}
-      </ThemedText>
-
       {past.length > 0 ? (
         <Pressable
           accessibilityRole="button"
           accessibilityState={{ expanded }}
           onPress={() => setShowPast(!expanded)}
-          style={[styles.past, { backgroundColor: groupedFill[scheme] }]}
+          style={({ pressed }) => [styles.past, pressed && styles.pressed]}
         >
-          <ThemedText variant="footnote" style={styles.pastLabel}>
-            {capitalize(weekdayName(past[0].day))} {past[0].day.getDate()}
-            {past.length > 1
-              ? ` – ${weekdayName(past[past.length - 1].day)} ${past[past.length - 1].day.getDate()}`
-              : ""}
-          </ThemedText>
-          <ThemedText variant="caption1" tone="muted">
-            {pastCount} passés
+          <ThemedText variant="footnote" tone="muted" style={styles.pastLabel}>
+            {expanded
+              ? "Masquer les jours passés"
+              : pastCount > 0
+                ? `${pastCount} élément${pastCount > 1 ? "s" : ""} passé${pastCount > 1 ? "s" : ""} cette semaine`
+                : "Jours passés"}
           </ThemedText>
           <PastChevron open={expanded} />
         </Pressable>
@@ -92,9 +83,10 @@ export function WeekAgenda({
 
       {visible.map(({ day, items }) => {
         const current = isToday(day);
-        const upcomingIndex = items.findIndex(
-          (event) => !event.allDay && event.start > now,
-        );
+        const upcomingIndex = items.findIndex((item) => {
+          const start = gridItemStart(item);
+          return start !== null && start > now;
+        });
         const nowIndex = !current
           ? -1
           : upcomingIndex === -1
@@ -110,29 +102,57 @@ export function WeekAgenda({
           >
             <View style={styles.sectionHeader}>
               <ThemedText
-                variant="caption1"
-                tone={current || isSameDay(day, selected) ? "primary" : "muted"}
+                variant="headline"
+                tone={current ? "primary" : "default"}
                 style={styles.sectionLabel}
               >
-                {sectionDayLabel(day)}
-                {current ? " · AUJOURD’HUI" : ""}
+                {current ? "Aujourd’hui" : capitalize(weekdayName(day))}
               </ThemedText>
-              <ThemedText variant="caption1" tone="muted">
-                {items.length === 0
-                  ? "Libre"
-                  : `${items.length} événement${items.length > 1 ? "s" : ""}`}
+              <ThemedText
+                variant="subheadline"
+                tone={
+                  isSameDay(day, selected) && !current ? "primary" : "muted"
+                }
+              >
+                {shortDayLabel(day)}
               </ThemedText>
             </View>
-            {items.map((event, index) => (
-              <Fragment key={event.id}>
+            {items.length === 0 && !current ? (
+              <ThemedText variant="footnote" tone="muted">
+                Rien de prévu
+              </ThemedText>
+            ) : null}
+            {items.map((item, index) => (
+              <Fragment
+                key={item.type === "event" ? item.event.id : item.task.id}
+              >
                 {index === nowIndex ? (
                   <NowLine label={formatTime(now, timeFormat)} />
                 ) : null}
-                <AgendaRow
-                  event={event}
-                  timeFormat={timeFormat}
-                  onPress={() => onOpen(event)}
-                />
+                {item.type === "event" ? (
+                  <AgendaRow
+                    event={item.event}
+                    timeFormat={timeFormat}
+                    onPress={() => onOpen(item.event)}
+                  />
+                ) : (
+                  <View style={styles.taskRow}>
+                    <ThemedText
+                      variant="footnote"
+                      tone="muted"
+                      style={styles.taskTime}
+                    >
+                      {formatGridTime(item, timeFormat)}
+                    </ThemedText>
+                    <TaskChip
+                      task={item.task}
+                      timeFormat={timeFormat}
+                      showTime={false}
+                      onOpen={() => onOpenTask(item.task)}
+                      style={styles.taskChip}
+                    />
+                  </View>
+                )}
               </Fragment>
             ))}
             {current && nowIndex === items.length ? (
@@ -143,6 +163,11 @@ export function WeekAgenda({
       })}
     </View>
   );
+}
+
+function formatGridTime(item: GridItem, timeFormat: TimeFormat) {
+  const start = gridItemStart(item);
+  return start ? formatTime(start, timeFormat) : "Jour";
 }
 
 function PastChevron({ open }: { open: boolean }) {
@@ -163,20 +188,20 @@ function PastChevron({ open }: { open: boolean }) {
 
 const styles = StyleSheet.create({
   agenda: {
-    gap: spacing[4],
+    gap: spacing[6],
     paddingHorizontal: spacing[4],
   },
   past: {
     flexDirection: "row",
     alignItems: "center",
-    gap: spacing[2],
-    paddingHorizontal: spacing[3],
-    paddingVertical: 10,
-    borderRadius: radius.lg,
-    borderCurve: "continuous",
+    gap: spacing[1.5],
+    alignSelf: "flex-start",
+    paddingVertical: spacing[1],
+  },
+  pressed: {
+    opacity: 0.6,
   },
   pastLabel: {
-    flex: 1,
     fontWeight: "500",
   },
   section: {
@@ -184,8 +209,22 @@ const styles = StyleSheet.create({
   },
   sectionHeader: {
     flexDirection: "row",
-    justifyContent: "space-between",
+    alignItems: "baseline",
+    gap: spacing[2],
+  },
+  taskRow: {
+    flexDirection: "row",
     alignItems: "center",
+    gap: spacing[3],
+  },
+  taskTime: {
+    width: 44,
+    textAlign: "right",
+    fontVariant: ["tabular-nums"],
+  },
+  taskChip: {
+    flex: 1,
+    minHeight: 36,
   },
   sectionLabel: {
     fontWeight: "600",

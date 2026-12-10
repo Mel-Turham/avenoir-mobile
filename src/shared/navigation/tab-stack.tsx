@@ -1,8 +1,11 @@
 import { isLiquidGlassAvailable } from "expo-glass-effect";
 import { Stack } from "expo-router";
 import type { ComponentProps } from "react";
+import { StyleSheet, View } from "react-native";
 
 import { useTheme } from "@/shared/hooks/use-theme";
+
+import { SheetBackdrop } from "./sheet-backdrop";
 
 type StackProps = ComponentProps<typeof Stack>;
 
@@ -24,8 +27,28 @@ export function useLargeTitleOptions() {
   } as const;
 }
 
-export function TabStack({ children }: { children?: StackProps["children"] }) {
-  const options = useLargeTitleOptions();
+type TabStackProps = {
+  children?: StackProps["children"];
+  name?: string;
+  sheets?: string[];
+};
 
-  return <Stack screenOptions={options}>{children}</Stack>;
+export function TabStack({ children, name, sheets }: TabStackProps) {
+  const options = useLargeTitleOptions();
+  const stack = <Stack screenOptions={options}>{children}</Stack>;
+
+  if (!name || !sheets?.length) return stack;
+
+  return (
+    <View style={styles.root}>
+      {stack}
+      <SheetBackdrop stack={name} sheets={sheets} />
+    </View>
+  );
 }
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
+});
