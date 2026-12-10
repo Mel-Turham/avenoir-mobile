@@ -1,5 +1,5 @@
-import { TabScreen } from "@/shared/components/templates/tab-screen";
+import { CalendarView } from "@/features/calendar";
 
 export default function CalendarScreen() {
-  return <TabScreen />;
+  return <CalendarView />;
 }
