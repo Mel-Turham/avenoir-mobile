@@ -1,16 +1,15 @@
 import { StyleSheet, View } from "react-native";
 
 import { ThemedText } from "@/shared/components/atoms/themed-text";
+import { BarChart } from "@/shared/components/molecules/bar-chart";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { spacing } from "@/shared/theme";
-import { withAlpha } from "@/shared/utils/color";
 
 import { roundedFont } from "../helpers/format";
 import type { SplitDay, WorkCategory } from "../types";
 import { HomeCard } from "./home-card";
 
 const chartHeight = 120;
-const hourHeight = 20;
 
 type WeekSplitCardProps = {
   days: SplitDay[];
@@ -54,38 +53,19 @@ export function WeekSplitCard({
           </View>
         </View>
       </View>
-      <View style={styles.chart}>
-        {days.map((day) => (
-          <View key={day.key} style={styles.day}>
-            <View style={styles.stack}>
-              {day.segments.length > 0 ? (
-                [...day.segments].reverse().map((segment) => (
-                  <View
-                    key={segment.category}
-                    style={[
-                      styles.segment,
-                      {
-                        height: Math.max(9, segment.hours * hourHeight),
-                        backgroundColor: colorOf(segment.category),
-                      },
-                    ]}
-                  />
-                ))
-              ) : (
-                <View
-                  style={[
-                    styles.empty,
-                    { backgroundColor: withAlpha(colors.foreground, 0.08) },
-                  ]}
-                />
-              )}
-            </View>
-            <ThemedText variant="caption1" tone="muted">
-              {day.label}
-            </ThemedText>
-          </View>
-        ))}
-      </View>
+      <BarChart
+        height={chartHeight}
+        barWidth={26}
+        data={days.map((day) => ({
+          key: day.key,
+          label: day.label,
+          segments: day.segments.map((segment) => ({
+            key: segment.category,
+            value: segment.hours,
+            color: colorOf(segment.category),
+          })),
+        }))}
+      />
       <View style={styles.legend}>
         {categories.map((category) => (
           <View key={category.key} style={styles.legendItem}>
@@ -129,28 +109,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "baseline",
     gap: spacing[1.5],
-  },
-  chart: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "flex-end",
-  },
-  day: {
-    alignItems: "center",
-    gap: spacing[1.5],
-  },
-  stack: {
-    width: 28,
-    height: chartHeight,
-    justifyContent: "flex-end",
-    gap: 2,
-  },
-  segment: {
-    borderRadius: 4,
-  },
-  empty: {
-    height: 4,
-    borderRadius: 2,
   },
   legend: {
     flexDirection: "row",

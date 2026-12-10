@@ -6,6 +6,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
+import { ColorSwatches } from "@/shared/components/molecules/color-swatches";
 import { SheetHeader } from "@/shared/components/molecules/sheet-header";
 import { TextField } from "@/shared/components/molecules/text-field";
 import { useTheme } from "@/shared/hooks/use-theme";
@@ -29,17 +30,6 @@ import {
   useCategories,
 } from "../state/categories-store";
 import type { CategoryColor } from "../types";
-
-const colorNames: Record<CategoryColor, string> = {
-  blue: "Bleu",
-  purple: "Violet",
-  pink: "Rose",
-  orange: "Orange",
-  yellow: "Jaune",
-  green: "Vert",
-  cyan: "Cyan",
-  gray: "Gris",
-};
 
 export function CategoryFormView() {
   const { colors, scheme } = useTheme();
@@ -143,31 +133,11 @@ export function CategoryFormView() {
         <ThemedText variant="subheadline" style={styles.label}>
           Couleur
         </ThemedText>
-        <View style={styles.swatches}>
-          {categoryColors.map((key) => {
-            const selected = key === color;
-            const swatch = colors.system[key];
-            return (
-              <Pressable
-                key={key}
-                accessibilityRole="button"
-                accessibilityLabel={colorNames[key]}
-                accessibilityState={{ selected }}
-                hitSlop={4}
-                onPress={() => {
-                  setColor(key);
-                  Haptics.selectionAsync();
-                }}
-                style={[
-                  styles.ring,
-                  { borderColor: selected ? swatch : "transparent" },
-                ]}
-              >
-                <View style={[styles.swatch, { backgroundColor: swatch }]} />
-              </Pressable>
-            );
-          })}
-        </View>
+        <ColorSwatches
+          options={categoryColors}
+          value={color}
+          onChange={setColor}
+        />
       </View>
 
       <View style={styles.block}>
@@ -257,20 +227,6 @@ const styles = StyleSheet.create({
   label: {
     fontWeight: "500",
   },
-  swatches: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "space-between",
-    rowGap: spacing[2],
-  },
-  ring: {
-    width: 38,
-    height: 38,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 2,
-    borderRadius: 19,
-  },
   icons: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -285,10 +241,5 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderRadius: radius.lg,
     borderCurve: "continuous",
-  },
-  swatch: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
   },
 });

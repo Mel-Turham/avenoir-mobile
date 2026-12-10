@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View, type ViewStyle } from "react-native";
 
 import { useTheme } from "@/shared/hooks/use-theme";
-import type { SystemColor } from "@/shared/theme";
+import { gloss, glossText, type SystemColor } from "@/shared/theme";
 
 type AvatarProps = {
   initials: string;
@@ -18,7 +18,7 @@ export function Avatar({
   ring = false,
   style,
 }: AvatarProps) {
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
 
   return (
     <View
@@ -31,6 +31,7 @@ export function Avatar({
           borderRadius: size / 2,
           backgroundColor: colors.system[color],
         },
+        gloss(scheme),
         ring && { borderWidth: 2, borderColor: colors.card },
         style,
       ]}
@@ -38,6 +39,7 @@ export function Avatar({
       <Text
         style={[
           styles.initials,
+          glossText,
           { color: colors.primaryForeground, fontSize: size * 0.42 },
         ]}
       >
