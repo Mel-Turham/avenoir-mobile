@@ -12,8 +12,6 @@ function MainStack() {
   return (
     <Stack screenOptions={options}>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      <Stack.Screen name="settings/index" />
-      <Stack.Screen name="settings/[section]" />
     </Stack>
   );
 }
