@@ -1,5 +1,5 @@
 import { Host } from "@expo/ui";
-import { Button, HStack, Image, Menu, Text } from "@expo/ui/swift-ui";
+import { Button, Divider, HStack, Image, Menu, Text } from "@expo/ui/swift-ui";
 import {
   accessibilityLabel as accessibilityLabelModifier,
   background,
@@ -11,6 +11,7 @@ import {
   shapes,
 } from "@expo/ui/swift-ui/modifiers";
 import type { SFSymbol } from "expo-symbols";
+import { Fragment } from "react";
 
 import { useTheme } from "@/shared/hooks/use-theme";
 import { withAlpha } from "@/shared/utils/color";
@@ -60,15 +61,19 @@ export function ActionMenu({
           )
         }
       >
-        {items.map((item) => (
-          <Button
-            key={item.key}
-            label={item.label}
-            systemImage={item.icon.ios as SFSymbol}
-            role={item.destructive ? "destructive" : "default"}
-            onPress={item.onPress}
-            modifiers={item.disabled ? [disabledModifier(true)] : []}
-          />
+        {items.map((item, index) => (
+          <Fragment key={item.key}>
+            {item.destructive && index > 0 && !items[index - 1].destructive ? (
+              <Divider />
+            ) : null}
+            <Button
+              label={item.label}
+              systemImage={item.icon.ios as SFSymbol}
+              role={item.destructive ? "destructive" : "default"}
+              onPress={item.onPress}
+              modifiers={item.disabled ? [disabledModifier(true)] : []}
+            />
+          </Fragment>
         ))}
       </Menu>
     </Host>
