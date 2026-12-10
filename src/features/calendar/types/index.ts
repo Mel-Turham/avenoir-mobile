@@ -23,12 +23,6 @@ export type CalendarEvent = {
 
 export type CalendarView = "day" | "week" | "month";
 
-export type EventCategory = {
-  id: string;
-  name: string;
-  color: SystemColor;
-};
-
 export type Member = {
   id: string;
   name: string;

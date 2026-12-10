@@ -1,6 +1,6 @@
 import type { Person } from "../types";
 
-export type AccountTarget = "profile" | "categories" | "team" | "settings";
+export type AccountTarget = "profile" | "categories" | "team";
 
 export type AccountMenuProps = {
   person: Person;

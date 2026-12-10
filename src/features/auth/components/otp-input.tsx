@@ -6,7 +6,7 @@ import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { radius, spacing } from "@/shared/theme";
 
-import { fieldStyle } from "../helpers/field-style";
+import { fieldStyle } from "@/shared/utils/field-style";
 
 type OtpInputProps = {
   value: string;

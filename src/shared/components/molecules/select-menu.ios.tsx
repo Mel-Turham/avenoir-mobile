@@ -23,6 +23,7 @@ export function SelectMenu<T extends string>({
   onChange,
   accessibilityLabel: label11y,
   label,
+  prefix,
   variant = "plain",
   indicator = "down",
   active = false,
@@ -78,9 +79,22 @@ export function SelectMenu<T extends string>({
                 color={leading.color ?? foreground}
               />
             ) : null}
+            {prefix ? (
+              <Text
+                modifiers={[
+                  font({ size: 15 }),
+                  foregroundStyle(colors.mutedForeground),
+                ]}
+              >
+                {prefix}
+              </Text>
+            ) : null}
             <Text
               modifiers={[
-                font({ size: 15, weight: chip ? "medium" : "regular" }),
+                font({
+                  size: 15,
+                  weight: prefix ? "semibold" : chip ? "medium" : "regular",
+                }),
                 foregroundStyle(foreground),
               ]}
             >

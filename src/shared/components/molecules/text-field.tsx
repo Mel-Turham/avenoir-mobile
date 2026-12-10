@@ -11,10 +11,9 @@ import Animated, {
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { controlHeight, motion, radius, spacing, type } from "@/shared/theme";
-
 import { withAlpha } from "@/shared/utils/color";
 
-import { fieldStyle } from "../helpers/field-style";
+import { fieldStyle } from "@/shared/utils/field-style";
 
 type TextFieldProps = Pick<
   TextInputProps,
@@ -23,12 +22,16 @@ type TextFieldProps = Pick<
   | "autoCapitalize"
   | "autoComplete"
   | "returnKeyType"
-  | "autoFocus"
   | "onChangeText"
+  | "defaultValue"
+  | "maxLength"
 > & {
   label: string;
   accessory?: ReactNode;
   secure?: boolean;
+  multiline?: boolean;
+  error?: string | null;
+  onFocus?: () => void;
   children?: ReactNode;
 };
 
@@ -36,6 +39,9 @@ export function TextField({
   label,
   accessory,
   secure = false,
+  multiline = false,
+  error,
+  onFocus,
   children,
   ...props
 }: TextFieldProps) {
@@ -63,9 +69,10 @@ export function TextField({
       <View
         style={[
           styles.input,
+          multiline && styles.multiline,
           {
             backgroundColor: rest.backgroundColor,
-            borderColor: rest.borderColor,
+            borderColor: error ? colors.destructive : rest.borderColor,
           },
         ]}
       >
@@ -77,13 +84,18 @@ export function TextField({
           <TextInput
             accessibilityLabel={label}
             secureTextEntry={secure && hidden}
+            multiline={multiline}
+            numberOfLines={multiline ? 3 : undefined}
             placeholderTextColor={colors.placeholder}
             selectionColor={colors.primary}
             textStyle={{
               fontSize: type.body.fontSize,
               color: colors.foreground,
             }}
-            onFocus={() => setFocus(1)}
+            onFocus={() => {
+              setFocus(1);
+              onFocus?.();
+            }}
             onBlur={() => setFocus(0)}
             {...props}
           />
@@ -110,6 +122,11 @@ export function TextField({
           </Pressable>
         ) : null}
       </View>
+      {error ? (
+        <ThemedText variant="footnote" style={{ color: colors.destructive }}>
+          {error}
+        </ThemedText>
+      ) : null}
       {children}
     </View>
   );
@@ -160,6 +177,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: radius["2xl"],
     borderCurve: "continuous",
+  },
+  multiline: {
+    height: undefined,
+    minHeight: controlHeight.lg,
+    alignItems: "flex-start",
+    paddingVertical: spacing[3],
   },
   host: {
     flex: 1,

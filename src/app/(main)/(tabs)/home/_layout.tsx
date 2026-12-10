@@ -8,14 +8,27 @@ export default function HomeLayout() {
   const { scheme } = useTheme();
 
   return (
-    <TabStack name="home" sheets={["create"]}>
+    <TabStack name="home" sheets={["create", "category"]}>
       <Stack.Screen name="index" />
+      <Stack.Screen name="categories" />
+      <Stack.Screen name="calendar" />
       <Stack.Screen
         name="create"
         options={{
           headerShown: false,
           presentation: "formSheet",
           sheetAllowedDetents: "fitToContents",
+          sheetGrabberVisible: true,
+          sheetCornerRadius: 34,
+          contentStyle: { backgroundColor: taskSurfaces[scheme].sheet },
+        }}
+      />
+      <Stack.Screen
+        name="category"
+        options={{
+          headerShown: false,
+          presentation: "formSheet",
+          sheetAllowedDetents: [0.92],
           sheetGrabberVisible: true,
           sheetCornerRadius: 34,
           contentStyle: { backgroundColor: taskSurfaces[scheme].sheet },

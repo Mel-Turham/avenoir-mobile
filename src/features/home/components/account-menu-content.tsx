@@ -36,11 +36,6 @@ export function AccountMenuContent({
       label: workspace.kind === "team" ? "Équipe" : "Mon activité",
       icon: { ios: "person.2", android: "group" },
     },
-    {
-      key: "settings",
-      label: "Réglages",
-      icon: { ios: "gearshape", android: "settings" },
-    },
   ];
 
   return (
@@ -94,11 +89,7 @@ export function AccountMenuContent({
           key={link.key}
           accessibilityRole="button"
           onPress={() => onNavigate(link.key)}
-          style={({ pressed: active }) => [
-            styles.row,
-            link.key === "settings" && styles.spaced,
-            active && pressed,
-          ]}
+          style={({ pressed: active }) => [styles.row, active && pressed]}
         >
           <SymbolView
             name={link.icon}
@@ -188,9 +179,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: spacing[2],
     borderRadius: radius.xl,
-  },
-  spaced: {
-    marginTop: spacing[2],
   },
   icon: {
     width: 22,

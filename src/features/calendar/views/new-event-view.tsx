@@ -5,7 +5,7 @@ import { SymbolView } from "expo-symbols";
 import { type ReactNode, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-
+import { useCategories } from "@/features/categories";
 import { useSettings } from "@/features/settings";
 import { DetailGroup, DetailRow, taskSurfaces } from "@/features/tasks";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
@@ -17,12 +17,7 @@ import { useTheme } from "@/shared/hooks/use-theme";
 import { radius, spacing, type } from "@/shared/theme";
 
 import { ParticipantsMenu } from "../components/participants-menu";
-import {
-  categoryOf,
-  eventCategories,
-  statusMeta,
-  statusOrder,
-} from "../helpers/categories";
+import { statusMeta, statusOrder } from "../helpers/categories";
 import { addMinutes, endOfDay, minute, startOfDay } from "../helpers/dates";
 import { currentMemberId, members } from "../helpers/members";
 import { newId, useEvents } from "../providers/events-provider";
@@ -54,6 +49,7 @@ export function NewEventView({
   const { colors, scheme } = useTheme();
   const insets = useSafeAreaInsets();
   const { events, saveEvent } = useEvents();
+  const categories = useCategories();
   const { settings } = useSettings();
   const existing = eventId
     ? events.find((event) => event.id === eventId)
@@ -68,7 +64,7 @@ export function NewEventView({
     () => existing?.end ?? addMinutes(firstStart, settings.defaultEventMinutes),
   );
   const [categoryId, setCategoryId] = useState(
-    existing?.categoryId ?? eventCategories[0].id,
+    existing?.categoryId ?? categories[0]?.id ?? "",
   );
   const [status, setStatus] = useState<EventStatus>(
     existing?.status ?? "confirmed",
@@ -230,12 +226,12 @@ export function NewEventView({
           <SelectMenu
             accessibilityLabel="Catégorie"
             value={categoryId}
-            options={eventCategories.map((category) => ({
+            options={categories.map((category) => ({
               value: category.id,
               label: category.name,
               icon: { ios: "circle.fill", android: "circle" },
               iconSize: 8,
-              color: colors.system[categoryOf(category.id).color],
+              color: colors.system[category.color],
             }))}
             onChange={setCategoryId}
           />

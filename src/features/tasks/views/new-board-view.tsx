@@ -103,7 +103,6 @@ export function NewBoardView() {
                 placeholder="Ex. : En revue"
                 placeholderTextColor={colors.placeholder}
                 selectionColor={colors.primary}
-                autoFocus
                 onChangeText={(value) => {
                   setLabel(value);
                   setError(null);

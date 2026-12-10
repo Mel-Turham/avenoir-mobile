@@ -51,6 +51,7 @@
               "SectionLabel",
               "Stack.Toolbar.Badge",
               "Stack.Toolbar.MenuAction",
+              "Link.MenuAction",
               "NativeTabs.Trigger.Label",
               "NativeTabs.Trigger.Badge"
             ]

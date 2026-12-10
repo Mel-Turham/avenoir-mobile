@@ -3,7 +3,7 @@ import { SymbolView } from "expo-symbols";
 import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-
+import { useCategories } from "@/features/categories";
 import { Button } from "@/shared/components/atoms/button";
 import { IconButton } from "@/shared/components/atoms/icon-button";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
@@ -42,6 +42,7 @@ export function TaskDetailView() {
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { tasks, columns, update, remove, toggleDone } = useTasks();
+  const categories = useCategories();
   const task = tasks.find((item) => item.id === id);
   const [confirming, setConfirming] = useState(false);
 
@@ -170,7 +171,7 @@ export function TaskDetailView() {
             indicator="right"
             accessibilityLabel="Catégorie"
             value={current.categoryId}
-            options={categoryOptions(colors)}
+            options={categoryOptions(colors, categories)}
             onChange={(value) => update(current.id, { categoryId: value })}
           />
         </DetailRow>

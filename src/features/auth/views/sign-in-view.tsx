@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 
 import { Button } from "@/shared/components/atoms/button";
-
+import { TextField } from "@/shared/components/molecules/text-field";
 import { AuthHeader } from "../components/auth-header";
 import { AuthScreen } from "../components/auth-screen";
 import { FooterPrompt } from "../components/footer-prompt";
@@ -9,7 +9,6 @@ import { GoogleButton } from "../components/google-button";
 import { LegalText } from "../components/legal-text";
 import { OrDivider } from "../components/or-divider";
 import { TextAction } from "../components/text-action";
-import { TextField } from "../components/text-field";
 import { useSimulatedSignIn } from "../helpers/use-simulated-sign-in";
 
 export function SignInView() {

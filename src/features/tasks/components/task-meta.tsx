@@ -1,13 +1,14 @@
 import { SymbolView } from "expo-symbols";
 import { StyleSheet, View } from "react-native";
 
+import { categoryOf } from "@/features/categories";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { radius, spacing } from "@/shared/theme";
 import { withAlpha } from "@/shared/utils/color";
 
 import { formatDue, isOverdue } from "../helpers/dates";
-import { categoryMeta, isTaskCompleted } from "../helpers/meta";
+import { isTaskCompleted } from "../helpers/meta";
 import type { Task } from "../types";
 import { PriorityBars } from "./priority-bars";
 
@@ -19,7 +20,7 @@ export function TaskMeta({
   pill?: boolean;
 }) {
   const { colors, scheme } = useTheme();
-  const category = categoryMeta[task.categoryId];
+  const category = categoryOf(task.categoryId);
   const overdue = !isTaskCompleted(task) && isOverdue(task.dueDate);
   const dueColor = overdue ? colors.destructive : colors.mutedForeground;
 
@@ -44,7 +45,7 @@ export function TaskMeta({
           ]}
         />
         <ThemedText variant="caption2" tone="muted">
-          {category.label}
+          {category.name}
         </ThemedText>
       </View>
       <PriorityBars priority={task.priority} />
