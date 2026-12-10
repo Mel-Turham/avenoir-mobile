@@ -1,11 +1,10 @@
 import { router } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
-
-import { TextField } from "@/features/auth";
 import { Button } from "@/shared/components/atoms/button";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { NativeSheet } from "@/shared/components/molecules/native-sheet";
+import { TextField } from "@/shared/components/molecules/text-field";
 import { spacing } from "@/shared/theme";
 
 import {

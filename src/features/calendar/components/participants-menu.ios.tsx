@@ -4,9 +4,9 @@ import { menuActionDismissBehavior } from "@expo/ui/swift-ui/modifiers";
 import { SymbolView } from "expo-symbols";
 import { StyleSheet, View } from "react-native";
 
+import { AvatarStack } from "@/shared/components/molecules/avatar-stack";
 import { useTheme } from "@/shared/hooks/use-theme";
 
-import { AvatarStack } from "./avatar-stack";
 import {
   type ParticipantsMenuProps,
   toggleId,

@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 
 import type { TimeFormat } from "@/features/settings";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
+import { AvatarStack } from "@/shared/components/molecules/avatar-stack";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { radius, spacing } from "@/shared/theme";
 
@@ -9,7 +10,6 @@ import { formatDuration, formatTime } from "../helpers/dates";
 import { eventMinutes } from "../helpers/events";
 import { members } from "../helpers/members";
 import type { CalendarEvent } from "../types";
-import { AvatarStack } from "./avatar-stack";
 import { eventTone } from "./event-tone";
 
 type AgendaRowProps = {

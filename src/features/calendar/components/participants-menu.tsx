@@ -9,9 +9,9 @@ import { SymbolView } from "expo-symbols";
 import { useState } from "react";
 import { Pressable, StyleSheet } from "react-native";
 
+import { AvatarStack } from "@/shared/components/molecules/avatar-stack";
 import { useTheme } from "@/shared/hooks/use-theme";
 
-import { AvatarStack } from "./avatar-stack";
 import {
   type ParticipantsMenuProps,
   toggleId,

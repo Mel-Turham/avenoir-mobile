@@ -1,13 +1,25 @@
 import { SymbolView } from "expo-symbols";
-import { StyleSheet, View } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
 
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { Surface } from "@/shared/components/molecules/surface";
 import { useTheme } from "@/shared/hooks/use-theme";
-import { spacing } from "@/shared/theme";
+import { type SystemColor, spacing } from "@/shared/theme";
+import type { Glyph } from "@/shared/types/glyph";
 
-import { roundedFont } from "../helpers/format";
-import type { Kpi } from "../types";
+export type Kpi = {
+  key: string;
+  label: string;
+  value: string;
+  caption: string;
+  icon: Glyph;
+  color: SystemColor;
+};
+
+const roundedFont = Platform.select({
+  ios: "ui-rounded",
+  default: undefined,
+});
 
 type KpiGridProps = {
   items: Kpi[];

@@ -1,5 +1,4 @@
 import type { SystemColor } from "@/shared/theme";
-import type { Glyph } from "@/shared/types/glyph";
 
 export type Person = {
   id: string;
@@ -8,14 +7,7 @@ export type Person = {
   color: SystemColor;
 };
 
-export type Kpi = {
-  key: string;
-  label: string;
-  value: string;
-  caption: string;
-  icon: Glyph;
-  color: SystemColor;
-};
+export type { Kpi } from "@/shared/components/molecules/kpi-grid";
 
 export type AgendaEvent = {
   id: string;

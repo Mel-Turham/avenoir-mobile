@@ -2,7 +2,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 
 import { Button } from "@/shared/components/atoms/button";
-
+import { TextField } from "@/shared/components/molecules/text-field";
 import { AuthHeader } from "../components/auth-header";
 import { AuthScreen } from "../components/auth-screen";
 import { FooterPrompt } from "../components/footer-prompt";
@@ -10,7 +10,6 @@ import { GoogleButton } from "../components/google-button";
 import { OrDivider } from "../components/or-divider";
 import { PasswordStrength } from "../components/password-strength";
 import { TermsCheckbox } from "../components/terms-checkbox";
-import { TextField } from "../components/text-field";
 
 export function SignUpView() {
   const [password, setPassword] = useState("");

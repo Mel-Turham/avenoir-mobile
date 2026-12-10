@@ -1,11 +1,10 @@
 import { router } from "expo-router";
 
 import { Button } from "@/shared/components/atoms/button";
-
+import { TextField } from "@/shared/components/molecules/text-field";
 import { AuthHeader } from "../components/auth-header";
 import { AuthScreen } from "../components/auth-screen";
 import { FooterPrompt } from "../components/footer-prompt";
-import { TextField } from "../components/text-field";
 
 export function ForgotPasswordView() {
   return (

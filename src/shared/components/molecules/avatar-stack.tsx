@@ -2,16 +2,20 @@ import { StyleSheet, View } from "react-native";
 
 import { Avatar } from "@/shared/components/atoms/avatar";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
-import { spacing } from "@/shared/theme";
+import { type SystemColor, spacing } from "@/shared/theme";
 
-import type { Member } from "../types";
+export type AvatarPerson = {
+  id: string;
+  initials: string;
+  color: SystemColor;
+};
 
 export function AvatarStack({
   people,
   max = 3,
   size = 24,
 }: {
-  people: Member[];
+  people: AvatarPerson[];
   max?: number;
   size?: number;
 }) {

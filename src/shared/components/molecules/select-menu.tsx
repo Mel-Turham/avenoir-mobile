@@ -22,6 +22,7 @@ export function SelectMenu<T extends string>({
   onChange,
   accessibilityLabel,
   label,
+  prefix,
   variant = "plain",
   indicator = "down",
   active = false,
@@ -81,9 +82,18 @@ export function SelectMenu<T extends string>({
                   tintColor={leading.color ?? foreground}
                 />
               ) : null}
+              {prefix ? (
+                <ThemedText variant="subheadline" tone="muted">
+                  {prefix}
+                </ThemedText>
+              ) : null}
               <ThemedText
                 variant="subheadline"
-                style={[chip && styles.medium, { color: foreground }]}
+                style={[
+                  chip && styles.medium,
+                  prefix ? styles.strong : null,
+                  { color: foreground },
+                ]}
               >
                 {label ?? selected?.label ?? ""}
               </ThemedText>
@@ -131,6 +141,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing[3],
     paddingVertical: 7,
     borderRadius: radius.full,
+  },
+  strong: {
+    fontWeight: "600",
   },
   medium: {
     fontWeight: "500",

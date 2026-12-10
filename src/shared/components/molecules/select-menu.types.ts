@@ -16,6 +16,7 @@ export type SelectMenuProps<T extends string> = {
   onChange: (value: T) => void;
   accessibilityLabel: string;
   label?: string;
+  prefix?: string;
   variant?: "chip" | "plain";
   indicator?: "down" | "right";
   active?: boolean;
