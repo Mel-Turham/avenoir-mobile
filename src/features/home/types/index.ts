@@ -1,13 +1,7 @@
 import type { SystemColor } from "@/shared/theme";
 
-export type Person = {
-  id: string;
-  name: string;
-  initials: string;
-  color: SystemColor;
-};
-
 export type { Kpi } from "@/shared/components/molecules/kpi-grid";
+export type { Person } from "@/shared/data/people";
 
 export type AgendaEvent = {
   id: string;

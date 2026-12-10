@@ -1,9 +1,8 @@
 import { SymbolView } from "expo-symbols";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
-
-import { people } from "@/features/home";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { SelectMenu } from "@/shared/components/molecules/select-menu";
+import { people } from "@/shared/data/people";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { spacing } from "@/shared/theme";
 import { groupedFill } from "@/shared/utils/color";

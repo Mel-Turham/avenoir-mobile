@@ -4,7 +4,8 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { PillButton } from "@/shared/components/atoms/pill-button";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
-import { spacing } from "@/shared/theme";
+import { useTheme } from "@/shared/hooks/use-theme";
+import { gloss, glossText, spacing } from "@/shared/theme";
 
 type IdentityPictureProps = {
   initials: string;
@@ -27,6 +28,7 @@ export function IdentityPicture({
   caption,
   onChange,
 }: IdentityPictureProps) {
+  const { scheme } = useTheme();
   const corner = shape === "circle" ? size / 2 : 22;
 
   async function pick() {
@@ -46,6 +48,7 @@ export function IdentityPicture({
         style={[
           styles.picture,
           { borderRadius: corner, backgroundColor: color },
+          !image && gloss(scheme),
         ]}
       >
         {image ? (
@@ -55,7 +58,7 @@ export function IdentityPicture({
             contentFit="cover"
           />
         ) : (
-          <Text style={styles.initials}>{initials}</Text>
+          <Text style={[styles.initials, glossText]}>{initials}</Text>
         )}
       </View>
       <PillButton title={actionLabel} systemImage="photo" onPress={pick} />

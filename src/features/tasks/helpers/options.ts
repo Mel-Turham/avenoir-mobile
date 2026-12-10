@@ -1,6 +1,6 @@
 import type { Category } from "@/features/categories";
-import { people } from "@/features/home";
 import type { SelectOption } from "@/shared/components/molecules/select-menu.types";
+import { people } from "@/shared/data/people";
 import type { Colors } from "@/shared/theme";
 
 import type { TaskColumn, TaskPriority, TaskStatus } from "../types";

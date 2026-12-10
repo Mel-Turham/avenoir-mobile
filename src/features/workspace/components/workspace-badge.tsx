@@ -2,7 +2,7 @@ import { StyleSheet, View } from "react-native";
 
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { useTheme } from "@/shared/hooks/use-theme";
-import { radius } from "@/shared/theme";
+import { gloss, glossText, radius } from "@/shared/theme";
 
 import type { Workspace } from "../types";
 
@@ -12,7 +12,7 @@ type WorkspaceBadgeProps = {
 };
 
 export function WorkspaceBadge({ workspace, size = 36 }: WorkspaceBadgeProps) {
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
 
   return (
     <View
@@ -23,11 +23,12 @@ export function WorkspaceBadge({ workspace, size = 36 }: WorkspaceBadgeProps) {
           height: size,
           backgroundColor: colors.system[workspace.color],
         },
+        gloss(scheme),
       ]}
     >
       <ThemedText
         variant="headline"
-        style={{ color: colors.primaryForeground }}
+        style={[{ color: colors.primaryForeground }, glossText]}
       >
         {workspace.initials}
       </ThemedText>

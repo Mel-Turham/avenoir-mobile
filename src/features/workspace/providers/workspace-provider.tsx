@@ -8,6 +8,10 @@ type WorkspaceContextValue = {
   workspaces: Workspace[];
   selectWorkspace: (id: string) => void;
   updateWorkspace: (id: string, patch: Partial<Workspace>) => void;
+  createWorkspace: (
+    input: Pick<Workspace, "name" | "color" | "image">,
+  ) => Workspace;
+  isNameTaken: (name: string, exceptId?: string) => boolean;
 };
 
 const WorkspaceContext = createContext<WorkspaceContextValue | null>(null);
@@ -24,6 +28,24 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         workspace,
         workspaces,
         selectWorkspace: setActiveId,
+        createWorkspace: (input) => {
+          const created: Workspace = {
+            id: `ws-${Date.now().toString(36)}`,
+            kind: "team",
+            members: 1,
+            initials: input.name.charAt(0).toUpperCase(),
+            ...input,
+          };
+          setWorkspaces((current) => [...current, created]);
+          setActiveId(created.id);
+          return created;
+        },
+        isNameTaken: (name, exceptId) =>
+          workspaces.some(
+            (item) =>
+              item.id !== exceptId &&
+              item.name.toLowerCase() === name.trim().toLowerCase(),
+          ),
         updateWorkspace: (id, patch) =>
           setWorkspaces((current) =>
             current.map((item) =>

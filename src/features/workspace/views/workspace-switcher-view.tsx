@@ -1,15 +1,15 @@
 import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { Fragment, type ReactNode } from "react";
+import { Children, Fragment, type ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { Divider } from "@/shared/components/atoms/divider";
 import { IconButton } from "@/shared/components/atoms/icon-button";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { useTheme } from "@/shared/hooks/use-theme";
-import { radius, spacing } from "@/shared/theme";
-import { groupedFill } from "@/shared/utils/color";
+import { radius, spacing, surfaces } from "@/shared/theme";
 
 import { WorkspaceBadge } from "../components/workspace-badge";
 import { useWorkspace } from "../providers/workspace-provider";
@@ -99,9 +99,16 @@ export function WorkspaceSwitcherView() {
       <Group label="Personnel">{personal.map(renderRow)}</Group>
       <Group label="Équipes">{teams.map(renderRow)}</Group>
 
-      <Group>
+      <Group inset={22}>
         <Pressable
           accessibilityRole="button"
+          onPress={() => {
+            router.back();
+            router.navigate({
+              pathname: "/settings/[section]",
+              params: { section: "workspace" },
+            });
+          }}
           style={({ pressed }) => [
             styles.row,
             pressed && { backgroundColor: colors.sidebarAccent },
@@ -125,6 +132,7 @@ export function WorkspaceSwitcherView() {
         </Pressable>
         <Pressable
           accessibilityRole="button"
+          onPress={() => router.replace("/home/new-workspace")}
           style={({ pressed }) => [
             styles.row,
             pressed && { backgroundColor: colors.sidebarAccent },
@@ -145,7 +153,15 @@ export function WorkspaceSwitcherView() {
   );
 }
 
-function Group({ label, children }: { label?: string; children: ReactNode }) {
+function Group({
+  label,
+  inset = 36,
+  children,
+}: {
+  label?: string;
+  inset?: number;
+  children: ReactNode;
+}) {
   const { scheme } = useTheme();
 
   return (
@@ -155,14 +171,15 @@ function Group({ label, children }: { label?: string; children: ReactNode }) {
           {label.toUpperCase()}
         </ThemedText>
       ) : null}
-      <View style={[styles.card, { backgroundColor: groupedFill[scheme] }]}>
-        {Array.isArray(children)
-          ? children.map((child, index) => (
-              <Fragment key={(child as { key?: string }).key ?? index}>
-                {child}
-              </Fragment>
-            ))
-          : children}
+      <View style={[styles.card, { backgroundColor: surfaces[scheme].group }]}>
+        {Children.toArray(children).map((child, index) => (
+          <Fragment key={(child as { key?: string }).key ?? index}>
+            {index > 0 ? (
+              <Divider style={{ marginLeft: spacing[3] * 2 + inset }} />
+            ) : null}
+            {child}
+          </Fragment>
+        ))}
       </View>
     </View>
   );
