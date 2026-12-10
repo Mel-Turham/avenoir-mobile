@@ -103,11 +103,8 @@ export function SettingsView() {
               key={section.id}
               title={section.label}
               icon={section.icon}
-              iconColor={
-                section.color === "gray"
-                  ? colors.mutedForeground
-                  : colors.system[section.color]
-              }
+              iconStyle="tile"
+              iconColor={colors.system[section.color]}
               value={values[section.id]}
               onPress={() => open(section.id)}
             />
@@ -120,7 +117,7 @@ export function SettingsView() {
 
 const styles = StyleSheet.create({
   profile: {
-    paddingHorizontal: 12,
+    paddingHorizontal: 16,
     paddingVertical: 10,
     flexDirection: "row",
     alignItems: "center",

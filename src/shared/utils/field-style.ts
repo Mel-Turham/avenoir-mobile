@@ -9,9 +9,7 @@ export function fieldStyle(
 ) {
   return {
     backgroundColor:
-      scheme === "dark"
-        ? "rgba(255, 255, 255, 0.05)"
-        : "rgba(60, 60, 67, 0.09)",
+      scheme === "dark" ? "rgba(255, 255, 255, 0.05)" : "#FFFFFF",
     borderColor: focused ? colors.ring : colors.border,
     boxShadow: focused
       ? `0 0 0 3px ${withAlpha(colors.primary, scheme === "dark" ? 0.18 : 0.165)}`

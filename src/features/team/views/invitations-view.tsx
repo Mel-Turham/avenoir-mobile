@@ -1,0 +1,114 @@
+import { router, Stack } from "expo-router";
+import { useState } from "react";
+import { Platform, ScrollView, StyleSheet } from "react-native";
+
+import { ThemedText } from "@/shared/components/atoms/themed-text";
+import { useMaterialIcons } from "@/shared/hooks/use-material-icons";
+import { useTheme } from "@/shared/hooks/use-theme";
+import { spacing } from "@/shared/theme";
+
+import {
+  type InvitationFilter,
+  InvitationFilterChips,
+} from "../components/invitation-filter";
+import { InvitationList } from "../components/invitation-list";
+import { invitationStatus, invitationStatusLabels } from "../helpers/members";
+import { useTeam } from "../hooks/use-team";
+
+const labels: Record<InvitationFilter, string> = {
+  ...invitationStatusLabels,
+  all: "Toutes les invitations",
+};
+
+const empty: Record<InvitationFilter, string> = {
+  pending: "Aucune invitation en attente.",
+  expired: "Aucune invitation expirée.",
+  accepted: "Aucune invitation acceptée.",
+  declined: "Aucune invitation refusée.",
+  revoked: "Aucune invitation annulée.",
+  all: "Aucune invitation envoyée.",
+};
+
+export function InvitationsView() {
+  const { colors } = useTheme();
+  const { workspace, invitations, now, canManage } = useTeam();
+  const icons = useMaterialIcons({ invite: "person_add" }, colors.foreground);
+  const [filter, setFilter] = useState<InvitationFilter>("pending");
+  const statuses = invitations.map((invitation) =>
+    invitationStatus(invitation, now),
+  );
+  const counts = {
+    all: invitations.length,
+    pending: 0,
+    expired: 0,
+    accepted: 0,
+    declined: 0,
+    revoked: 0,
+  } satisfies Record<InvitationFilter, number>;
+  for (const status of statuses) counts[status] += 1;
+  const visible =
+    filter === "all"
+      ? invitations
+      : invitations.filter((_, index) => statuses[index] === filter);
+
+  return (
+    <>
+      <Stack.Screen options={{ title: "Invitations" }} />
+      {canManage ? (
+        <Stack.Toolbar placement="right">
+          <Stack.Toolbar.Button
+            icon={Platform.OS === "ios" ? "person.badge.plus" : icons.invite}
+            accessibilityLabel="Inviter des membres"
+            variant="prominent"
+            tintColor={colors.primary}
+            separateBackground
+            onPress={() => router.push("/home/invite")}
+          />
+        </Stack.Toolbar>
+      ) : null}
+      <ScrollView
+        contentInsetAdjustmentBehavior="automatic"
+        showsVerticalScrollIndicator={false}
+        style={{ backgroundColor: colors.background }}
+        contentContainerStyle={styles.scroll}
+      >
+        <ThemedText variant="subheadline" tone="muted">
+          {workspace.name} · {counts.pending} en attente
+          {counts.expired
+            ? ` · ${counts.expired} expirée${counts.expired > 1 ? "s" : ""}`
+            : ""}
+        </ThemedText>
+        <InvitationFilterChips
+          value={filter}
+          counts={counts}
+          onChange={setFilter}
+        />
+        {visible.length ? (
+          <InvitationList
+            workspaceId={workspace.id}
+            invitations={visible}
+            now={now}
+            title={labels[filter].toUpperCase()}
+            note={filter === "pending" || filter === "expired"}
+          />
+        ) : (
+          <ThemedText variant="subheadline" tone="muted" style={styles.empty}>
+            {empty[filter]}
+          </ThemedText>
+        )}
+      </ScrollView>
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  scroll: {
+    gap: spacing[4],
+    paddingHorizontal: spacing[4],
+    paddingBottom: spacing[16],
+  },
+  empty: {
+    textAlign: "center",
+    paddingVertical: spacing[8],
+  },
+});

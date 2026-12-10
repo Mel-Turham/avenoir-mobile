@@ -4,7 +4,7 @@ import { isTaskCompleted, type Task } from "@/features/tasks";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { spacing } from "@/shared/theme";
-import { groupedFill } from "@/shared/utils/color";
+import { groupedFill, withAlpha } from "@/shared/utils/color";
 
 import { isToday, weekdayLetters } from "../helpers/dates";
 import { dayItems } from "../helpers/events";
@@ -31,6 +31,7 @@ export function MonthView({
   onSelectDay,
 }: MonthViewProps) {
   const { colors, scheme } = useTheme();
+  const grid = withAlpha(colors.foreground, scheme === "dark" ? 0.16 : 0.12);
 
   return (
     <View style={styles.month}>
@@ -47,8 +48,11 @@ export function MonthView({
         ))}
       </View>
       {weeks.map((week) => (
-        <View key={week[0].toISOString()} style={styles.row}>
-          {week.map((day) => {
+        <View
+          key={week[0].toISOString()}
+          style={[styles.row, styles.week, { borderColor: grid }]}
+        >
+          {week.map((day, index) => {
             const inMonth = day.getMonth() === month.getMonth();
             const today = isToday(day);
             const weekend = weekendDays.includes(day.getDay());
@@ -60,7 +64,11 @@ export function MonthView({
                 accessibilityRole="button"
                 accessibilityLabel={`${day.getDate()}, ${items.length} éléments`}
                 onPress={() => onSelectDay(day)}
-                style={styles.cell}
+                style={[
+                  styles.cell,
+                  index < week.length - 1 && styles.divided,
+                  { borderColor: grid },
+                ]}
               >
                 <View
                   style={[
@@ -163,8 +171,13 @@ export function MonthView({
 
 const styles = StyleSheet.create({
   month: {
-    gap: spacing[2],
     paddingHorizontal: spacing[1],
+  },
+  week: {
+    borderTopWidth: 1,
+  },
+  divided: {
+    borderRightWidth: 1,
   },
   row: {
     flexDirection: "row",
@@ -173,7 +186,7 @@ const styles = StyleSheet.create({
     flex: 1,
     textAlign: "center",
     fontWeight: "600",
-    paddingBottom: spacing[1],
+    paddingBottom: spacing[2],
   },
   cell: {
     flex: 1,
@@ -181,6 +194,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 4,
     paddingHorizontal: 1.5,
+    paddingTop: spacing[1],
+    paddingBottom: spacing[1.5],
   },
   number: {
     width: 30,

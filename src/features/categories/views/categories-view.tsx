@@ -394,7 +394,7 @@ export function CategoriesView({
                         ]}
                       />
                     ) : null}
-                    <CategoryLink category={category} actions={actions}>
+                    <CategoryLink category={category} actions={actions} surface>
                       <CategoryRow
                         category={category}
                         stats={statsOf(category)}

@@ -25,21 +25,21 @@ function Tabs() {
         <NativeTabs.Trigger.Icon sf="calendar" md="calendar_month" />
         <NativeTabs.Trigger.Label>Calendrier</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="mail" hidden={!personal}>
+      <NativeTabs.Trigger name="messages">
         <NativeTabs.Trigger.Icon
-          sf={{ default: "envelope", selected: "envelope.fill" }}
-          md="mail"
+          sf={
+            personal
+              ? { default: "envelope", selected: "envelope.fill" }
+              : { default: "ellipsis.bubble", selected: "ellipsis.bubble.fill" }
+          }
+          md={personal ? "mail" : "chat"}
         />
-        <NativeTabs.Trigger.Label>E-mails</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Badge>2</NativeTabs.Trigger.Badge>
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="messages" hidden={personal}>
-        <NativeTabs.Trigger.Icon
-          sf={{ default: "ellipsis.bubble", selected: "ellipsis.bubble.fill" }}
-          md="chat"
-        />
-        <NativeTabs.Trigger.Label>Messages</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Badge>3</NativeTabs.Trigger.Badge>
+        <NativeTabs.Trigger.Label>
+          {personal ? "E-mails" : "Messages"}
+        </NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Badge>
+          {personal ? "2" : "3"}
+        </NativeTabs.Trigger.Badge>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="settings">
         <NativeTabs.Trigger.Icon

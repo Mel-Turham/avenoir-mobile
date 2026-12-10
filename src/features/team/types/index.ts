@@ -69,3 +69,85 @@ export type ActivityStats = {
   byPriority: { priority: TaskPriority; done: number; total: number }[];
   achievements: Achievement[];
 };
+
+export type MemberStatus = "available" | "busy" | "away";
+
+export type Department =
+  | "product"
+  | "design"
+  | "engineering"
+  | "marketing"
+  | "support";
+
+export type WorkspaceRole = "owner" | "admin" | "member";
+
+export type TeamMember = {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  role: string;
+  department: Department | null;
+  location: string;
+  initials: string;
+  color: SystemColor;
+  status: MemberStatus;
+  workHours: [number, number];
+};
+
+export type Membership = {
+  memberId: string;
+  role: WorkspaceRole;
+};
+
+export type InvitationStatus =
+  | "pending"
+  | "accepted"
+  | "declined"
+  | "revoked"
+  | "expired";
+
+export type Invitation = {
+  id: string;
+  email: string;
+  role: Exclude<WorkspaceRole, "owner">;
+  message?: string;
+  status: InvitationStatus;
+  invitedAt: Date;
+  expiresAt: Date;
+  respondedAt: Date | null;
+};
+
+export type MemberEvent = {
+  id: string;
+  title: string;
+  start: Date;
+  end: Date;
+  allDay: boolean;
+  color: SystemColor;
+};
+
+export type MemberTask = {
+  id: string;
+  title: string;
+  dueDate?: Date;
+  color: SystemColor;
+};
+
+export type MemberStats = {
+  activity: string;
+  weekMinutes: number;
+  load: number;
+  weekEvents: number;
+  openTasks: number;
+  totalTasks: number;
+  nextEvent: MemberEvent | null;
+  upcoming: MemberEvent[];
+  open: MemberTask[];
+};
+
+export type TeamEntry = {
+  member: TeamMember;
+  role: WorkspaceRole;
+  stats: MemberStats;
+};
