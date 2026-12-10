@@ -188,7 +188,7 @@ export function IntegrationsView() {
                   key: "open",
                   label: "Ouvrir la boîte",
                   icon: { ios: "envelope", android: "mail" },
-                  onPress: () => router.push("/mail"),
+                  onPress: () => router.push("/messages"),
                 },
                 {
                   key: "edit",

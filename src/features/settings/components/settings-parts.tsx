@@ -1,12 +1,19 @@
 import { Stack } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { Children, Fragment, type ReactNode } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Children, Fragment, isValidElement, type ReactNode } from "react";
+import {
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+} from "react-native";
 
+import { Badge } from "@/shared/components/atoms/badge";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { Toggle } from "@/shared/components/atoms/toggle";
 import { useTheme } from "@/shared/hooks/use-theme";
-import { radius, spacing } from "@/shared/theme";
+import { gloss, radius, spacing, surfaces as tones } from "@/shared/theme";
 import type { Glyph } from "@/shared/types/glyph";
 import { withAlpha } from "@/shared/utils/color";
 
@@ -14,7 +21,7 @@ export function useSettingsSurfaces() {
   const { colors, scheme } = useTheme();
   return {
     screen: scheme === "dark" ? colors.background : colors.muted,
-    group: scheme === "dark" ? colors.secondary : colors.card,
+    group: tones[scheme].group,
   };
 }
 
@@ -76,7 +83,10 @@ export function SettingsGroup({
           <Fragment key={(row as { key?: string }).key ?? index}>
             {index > 0 ? (
               <View
-                style={[styles.separator, { backgroundColor: colors.border }]}
+                style={[
+                  styles.separator,
+                  { backgroundColor: colors.border, marginLeft: insetOf(row) },
+                ]}
               />
             ) : null}
             {row}
@@ -94,12 +104,25 @@ export function SettingsGroup({
   );
 }
 
+const tiled = Platform.OS === "ios";
+const tileSize = 30;
+const glyphSize = 20;
+
+function insetOf(row: ReactNode) {
+  if (!isValidElement<SettingsRowProps>(row) || !row.props.icon) {
+    return spacing[4];
+  }
+  const width = row.props.iconStyle === "tile" && tiled ? tileSize : glyphSize;
+  return spacing[4] + width + spacing[3];
+}
+
 type SettingsRowProps = {
   title: string;
   subtitle?: string;
   value?: string;
   icon?: Glyph;
   iconColor?: string;
+  iconStyle?: "tile" | "plain";
   destructive?: boolean;
   chevron?: boolean;
   onPress?: () => void;
@@ -112,27 +135,38 @@ export function SettingsRow({
   value,
   icon,
   iconColor,
+  iconStyle = "plain",
   destructive = false,
   chevron,
   onPress,
   children,
 }: SettingsRowProps) {
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
   const showChevron = chevron ?? (onPress !== undefined && !children);
 
   const content = (
     <>
-      {icon ? (
+      {icon && iconStyle === "tile" && tiled ? (
+        <View
+          style={[
+            styles.tile,
+            { backgroundColor: iconColor ?? colors.system.gray },
+            gloss(scheme),
+          ]}
+        >
+          <SymbolView name={icon} size={17} tintColor="#FFFFFF" />
+        </View>
+      ) : icon ? (
         <SymbolView
           name={icon}
-          size={17}
+          size={19}
           tintColor={iconColor ?? colors.mutedForeground}
           style={styles.icon}
         />
       ) : null}
       <View style={styles.text}>
         <ThemedText
-          variant="subheadline"
+          variant="body"
           style={destructive ? { color: colors.destructive } : undefined}
         >
           {title}
@@ -144,7 +178,7 @@ export function SettingsRow({
         ) : null}
       </View>
       {value ? (
-        <ThemedText variant="subheadline" tone="muted" numberOfLines={1}>
+        <ThemedText variant="body" tone="muted" numberOfLines={1}>
           {value}
         </ThemedText>
       ) : null}
@@ -193,13 +227,7 @@ export function StatusBadge({
   label: string;
   color: string;
 }) {
-  return (
-    <View style={[styles.badge, { backgroundColor: withAlpha(color, 0.16) }]}>
-      <ThemedText variant="caption2" style={[styles.badgeText, { color }]}>
-        {label}
-      </ThemedText>
-    </View>
-  );
+  return <Badge label={label} color={color} />;
 }
 
 const styles = StyleSheet.create({
@@ -218,42 +246,41 @@ const styles = StyleSheet.create({
   },
   label: {
     fontWeight: "500",
-    paddingHorizontal: spacing[3],
+    paddingHorizontal: spacing[4],
   },
   group: {
-    borderRadius: radius.xl,
+    borderRadius: radius["3xl"],
     borderCurve: "continuous",
     overflow: "hidden",
   },
   separator: {
     height: StyleSheet.hairlineWidth,
-    marginLeft: spacing[3],
   },
   footer: {
-    paddingHorizontal: spacing[3],
+    paddingHorizontal: spacing[4],
   },
   row: {
     flexDirection: "row",
     alignItems: "center",
     gap: spacing[3],
-    minHeight: 46,
-    paddingHorizontal: spacing[3],
+    minHeight: 52,
+    paddingHorizontal: spacing[4],
     paddingVertical: 10,
   },
   icon: {
-    width: 20,
-    height: 20,
+    width: glyphSize,
+    height: glyphSize,
+  },
+  tile: {
+    width: tileSize,
+    height: tileSize,
+    borderRadius: 7,
+    borderCurve: "continuous",
+    alignItems: "center",
+    justifyContent: "center",
   },
   text: {
     flex: 1,
     gap: 2,
-  },
-  badge: {
-    paddingHorizontal: spacing[2],
-    paddingVertical: 2,
-    borderRadius: radius.sm,
-  },
-  badgeText: {
-    fontWeight: "600",
   },
 });
