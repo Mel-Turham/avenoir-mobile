@@ -23,6 +23,7 @@ export type IconButtonProps = {
   accessibilityLabel: string;
   onPress?: () => void;
   style?: StyleProp<ViewStyle>;
+  appearance?: "light" | "dark";
 };
 
 export const loadingLabel = "Chargement";

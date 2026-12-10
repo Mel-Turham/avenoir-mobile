@@ -9,6 +9,7 @@ import {
 } from "@expo/ui/swift-ui/modifiers";
 
 import { useTheme } from "@/shared/hooks/use-theme";
+import { palette as themeColors } from "@/shared/theme";
 
 import type { IconButtonProps } from "./button.types";
 
@@ -17,11 +18,13 @@ export function IconButton({
   accessibilityLabel,
   onPress,
   style,
+  appearance,
 }: IconButtonProps) {
-  const { colors } = useTheme();
+  const theme = useTheme();
+  const colors = appearance ? themeColors[appearance] : theme.colors;
 
   return (
-    <Host matchContents style={style}>
+    <Host matchContents style={style} colorScheme={appearance}>
       <SwiftUIButton
         systemImage={icon.ios}
         label={accessibilityLabel}

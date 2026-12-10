@@ -58,6 +58,12 @@
             }
           }
         }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Avenoir utilise le micro pour enregistrer des notes vocales dans les messages."
+        }
       ]
     ],
     "experiments": {

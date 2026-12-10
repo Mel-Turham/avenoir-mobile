@@ -6,3 +6,5 @@ export const controlHeight = Platform.select({
 });
 
 export const fabRadius = 16;
+
+export const fieldRadius = 22;

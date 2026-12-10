@@ -15,6 +15,7 @@ type IdentityPictureProps = {
   actionLabel: string;
   caption: string;
   onChange: (uri: string) => void;
+  onRemove?: () => void;
 };
 
 const size = 88;
@@ -27,6 +28,7 @@ export function IdentityPicture({
   actionLabel,
   caption,
   onChange,
+  onRemove,
 }: IdentityPictureProps) {
   const { scheme } = useTheme();
   const corner = shape === "circle" ? size / 2 : 22;
@@ -61,7 +63,17 @@ export function IdentityPicture({
           <Text style={[styles.initials, glossText]}>{initials}</Text>
         )}
       </View>
-      <PillButton title={actionLabel} systemImage="photo" onPress={pick} />
+      <View style={styles.actions}>
+        <PillButton title={actionLabel} systemImage="camera" onPress={pick} />
+        {onRemove && image ? (
+          <PillButton
+            title="Retirer"
+            systemImage="trash"
+            tone="destructive"
+            onPress={onRemove}
+          />
+        ) : null}
+      </View>
       <ThemedText variant="caption1" tone="muted" style={styles.caption}>
         {caption}
       </ThemedText>
@@ -89,6 +101,10 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
     fontSize: 32,
     fontWeight: "700",
+  },
+  actions: {
+    flexDirection: "row",
+    gap: spacing[2],
   },
   caption: {
     textAlign: "center",
