@@ -21,6 +21,9 @@ export default function HomeLayout() {
       <Stack.Screen name="index" />
       <Stack.Screen name="categories" />
       <Stack.Screen name="activity" />
+      <Stack.Screen name="team" />
+      <Stack.Screen name="member/[id]" />
+      <Stack.Screen name="invitations" />
       <Stack.Screen name="calendar" />
       <Stack.Screen
         name="create"
@@ -72,6 +75,17 @@ export default function HomeLayout() {
           headerShown: false,
           presentation: "formSheet",
           sheetAllowedDetents: [0.6, 0.92],
+          sheetGrabberVisible: true,
+          sheetCornerRadius: 34,
+          contentStyle: { backgroundColor: surfaces[scheme].sheet },
+        }}
+      />
+      <Stack.Screen
+        name="invite"
+        options={{
+          headerShown: false,
+          presentation: "formSheet",
+          sheetAllowedDetents: [0.92],
           sheetGrabberVisible: true,
           sheetCornerRadius: 34,
           contentStyle: { backgroundColor: surfaces[scheme].sheet },

@@ -5,6 +5,10 @@ import type {
   ActivityEvent,
   ActivityStats,
   ActivityTask,
+  MemberEvent,
+  MemberStats,
+  MemberStatus,
+  MemberTask,
 } from "../types";
 
 const dayMs = 86_400_000;
@@ -104,5 +108,72 @@ export function computeActivity({
       };
     }),
     achievements,
+  };
+}
+
+export const WEEKLY_CAPACITY_MINUTES = 35 * 60;
+
+export function loadColor(load: number) {
+  if (load >= 0.85) return "red" as const;
+  if (load >= 0.6) return "orange" as const;
+  return "green" as const;
+}
+
+export function computeMemberStats({
+  status,
+  statusLabel,
+  events,
+  tasks,
+  now,
+  weekStartsOn,
+}: {
+  status: MemberStatus;
+  statusLabel: string;
+  events: (MemberEvent & { status: string })[];
+  tasks: (MemberTask & { done: boolean })[];
+  now: Date;
+  weekStartsOn: 0 | 1;
+}): MemberStats {
+  const weekDays = weekOf(now, weekStartsOn);
+  const weekStart = weekDays[0].getTime();
+  const weekEnd = weekStart + 7 * dayMs;
+  const active = events.filter((event) => event.status !== "cancelled");
+  const inWeek = active.filter(
+    (event) =>
+      event.start.getTime() < weekEnd && event.end.getTime() > weekStart,
+  );
+  const weekMinutes = weekDays.reduce(
+    (total, day) =>
+      total + inWeek.reduce((sum, event) => sum + minutesOn(event, day), 0),
+    0,
+  );
+  const upcoming = active
+    .filter((event) => event.end.getTime() > now.getTime())
+    .sort((a, b) => a.start.getTime() - b.start.getTime());
+  const current = upcoming.find(
+    (event) => !event.allDay && event.start.getTime() <= now.getTime(),
+  );
+  const open = tasks
+    .filter((task) => !task.done)
+    .sort(
+      (a, b) =>
+        (a.dueDate?.getTime() ?? Number.POSITIVE_INFINITY) -
+        (b.dueDate?.getTime() ?? Number.POSITIVE_INFINITY),
+    );
+
+  return {
+    activity:
+      current && status === "busy"
+        ? `En réunion · ${current.title}`
+        : statusLabel,
+    weekMinutes,
+    load: Math.min(weekMinutes / WEEKLY_CAPACITY_MINUTES, 1),
+    weekEvents: inWeek.length,
+    openTasks: open.length,
+    totalTasks: tasks.length,
+    nextEvent:
+      upcoming.find((event) => event.start.getTime() > now.getTime()) ?? null,
+    upcoming: upcoming.slice(0, 5),
+    open,
   };
 }

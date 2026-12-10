@@ -81,8 +81,9 @@ export function HomeView() {
                 email={currentUser.email}
                 onNavigate={(target) => {
                   if (target === "categories") router.push("/home/categories");
-                  if (target === "team" && !isTeam)
-                    router.push("/home/activity");
+                  if (target === "team") {
+                    router.push(isTeam ? "/home/team" : "/home/activity");
+                  }
                   if (target === "profile") {
                     router.push({
                       pathname: "/settings/[section]",
