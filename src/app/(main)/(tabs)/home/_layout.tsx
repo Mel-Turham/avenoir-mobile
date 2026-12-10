@@ -8,7 +8,7 @@ export default function HomeLayout() {
   const { scheme } = useTheme();
 
   return (
-    <TabStack>
+    <TabStack name="home" sheets={["create"]}>
       <Stack.Screen name="index" />
       <Stack.Screen
         name="create"

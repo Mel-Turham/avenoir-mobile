@@ -3,8 +3,6 @@ import { Pressable, StyleSheet, View } from "react-native";
 
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { useTheme } from "@/shared/hooks/use-theme";
-import { radius, spacing } from "@/shared/theme";
-import { groupedFill } from "@/shared/utils/color";
 
 import { isSameDay, isToday, weekdayLetters } from "../helpers/dates";
 
@@ -15,22 +13,25 @@ type WeekStripProps = {
   onSelect: (day: Date) => void;
 };
 
-const dotKeys = ["a", "b", "c", "d"];
-
 export function WeekStrip({
   days,
   selected,
   counts,
   onSelect,
 }: WeekStripProps) {
-  const { colors, scheme } = useTheme();
+  const { colors } = useTheme();
 
   return (
     <View style={styles.strip}>
       {days.map((day, index) => {
         const active = isSameDay(day, selected);
         const today = isToday(day);
-        const dots = Math.min(counts[index] ?? 0, 4);
+        const busy = (counts[index] ?? 0) > 0;
+        const fill = active
+          ? today
+            ? colors.primary
+            : colors.foreground
+          : "transparent";
         return (
           <Pressable
             key={day.toISOString()}
@@ -43,36 +44,23 @@ export function WeekStrip({
             }}
             style={styles.cell}
           >
-            <View
+            <ThemedText
+              variant="caption2"
               style={[
-                styles.pill,
-                {
-                  backgroundColor: active
-                    ? colors.primary
-                    : groupedFill[scheme],
-                },
+                styles.letter,
+                { color: today ? colors.primary : colors.mutedForeground },
               ]}
             >
-              <ThemedText
-                variant="caption2"
-                style={[
-                  styles.letter,
-                  {
-                    color: active
-                      ? colors.primaryForeground
-                      : colors.mutedForeground,
-                  },
-                ]}
-              >
-                {weekdayLetters[day.getDay()]}
-              </ThemedText>
+              {weekdayLetters[day.getDay()]}
+            </ThemedText>
+            <View style={[styles.number, { backgroundColor: fill }]}>
               <ThemedText
                 variant="title3"
                 style={[
-                  styles.number,
+                  styles.numberText,
                   {
                     color: active
-                      ? colors.primaryForeground
+                      ? colors.background
                       : today
                         ? colors.primary
                         : colors.foreground,
@@ -82,21 +70,16 @@ export function WeekStrip({
                 {day.getDate()}
               </ThemedText>
             </View>
-            <View style={styles.dots}>
-              {dotKeys.slice(0, dots).map((dot) => (
-                <View
-                  key={dot}
-                  style={[
-                    styles.dot,
-                    {
-                      backgroundColor: active
-                        ? colors.primary
-                        : colors.mutedForeground,
-                    },
-                  ]}
-                />
-              ))}
-            </View>
+            <View
+              style={[
+                styles.dot,
+                {
+                  backgroundColor: busy
+                    ? colors.mutedForeground
+                    : "transparent",
+                },
+              ]}
+            />
           </Pressable>
         );
       })}
@@ -107,31 +90,24 @@ export function WeekStrip({
 const styles = StyleSheet.create({
   strip: {
     flexDirection: "row",
-    gap: 6,
   },
   cell: {
     flex: 1,
     alignItems: "center",
-    gap: 6,
-  },
-  pill: {
-    alignSelf: "stretch",
-    alignItems: "center",
-    paddingVertical: spacing[2],
-    borderRadius: radius.lg,
-    borderCurve: "continuous",
+    gap: 4,
   },
   letter: {
     fontWeight: "600",
   },
   number: {
-    fontWeight: "600",
-    fontVariant: ["tabular-nums"],
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: "center",
+    justifyContent: "center",
   },
-  dots: {
-    flexDirection: "row",
-    gap: 3,
-    height: 4,
+  numberText: {
+    fontVariant: ["tabular-nums"],
   },
   dot: {
     width: 4,

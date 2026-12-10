@@ -2,9 +2,11 @@ import { router, Stack } from "expo-router";
 import { type ComponentRef, useEffect, useMemo, useRef, useState } from "react";
 import { Platform, ScrollView, StyleSheet, View } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
+import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useSettings } from "@/features/settings";
+import { type Task, tasksOn, useTasks } from "@/features/tasks";
 import { useMaterialIcons } from "@/shared/hooks/use-material-icons";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { spacing } from "@/shared/theme";
@@ -13,6 +15,7 @@ import { AllDayBanner } from "../components/all-day-banner";
 import { CalendarControls } from "../components/calendar-controls";
 import { DayTimeline, hourHeight } from "../components/day-timeline";
 import { MonthView } from "../components/month-view";
+import { TaskChip } from "../components/task-chip";
 import { WeekAgenda } from "../components/week-agenda";
 import { WeekStrip } from "../components/week-strip";
 import {
@@ -26,7 +29,7 @@ import {
   weekDays,
   weekRangeLabel,
 } from "../helpers/dates";
-import { eventsOn } from "../helpers/events";
+import { dayItems, eventsOn } from "../helpers/events";
 import { usePeriodSwipe } from "../helpers/use-period-swipe";
 import { useEvents } from "../providers/events-provider";
 import type { CalendarEvent, CalendarView as View_ } from "../types";
@@ -45,6 +48,7 @@ export function CalendarView() {
   const insets = useSafeAreaInsets();
   const { settings, updateSettings } = useSettings();
   const { events } = useEvents();
+  const { tasks } = useTasks();
   const now = useNow();
   const [view, setViewState] = useState<View_>(settings.defaultView);
   const [selected, setSelected] = useState(() => startOfDay(new Date()));
@@ -74,8 +78,9 @@ export function CalendarView() {
     () => monthWeeks(selected, settings.weekStartsOn),
     [selected, settings.weekStartsOn],
   );
-  const counts = days.map((day) => eventsOn(events, day).length);
+  const counts = days.map((day) => dayItems(events, tasks, day).length);
   const allDay = eventsOn(events, selected).filter((event) => event.allDay);
+  const allDayTasks = tasksOn(tasks, selected).filter((task) => !task.dueTime);
 
   const title =
     view === "month"
@@ -108,7 +113,7 @@ export function CalendarView() {
     );
   }
 
-  const swipe = usePeriodSwipe(shift);
+  const swipe = usePeriodSwipe(shift, `${view}-${selected.toDateString()}`);
 
   function setView(next: View_) {
     setTimelineTop(null);
@@ -129,6 +134,10 @@ export function CalendarView() {
 
   function open(event: CalendarEvent) {
     router.push({ pathname: "/calendar/[id]", params: { id: event.id } });
+  }
+
+  function openTask(task: Task) {
+    router.push({ pathname: "/calendar/task/[id]", params: { id: task.id } });
   }
 
   function create(start?: Date) {
@@ -188,15 +197,16 @@ export function CalendarView() {
         style={{ backgroundColor: colors.background }}
         contentInsetAdjustmentBehavior="automatic"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: insets.bottom + 72 }}
+        contentContainerStyle={styles.scroll}
       >
-        <GestureDetector gesture={swipe}>
-          <View style={styles.content}>
+        <GestureDetector gesture={swipe.gesture}>
+          <Animated.View style={[styles.content, swipe.style]}>
             {view === "month" ? (
               <MonthView
                 month={selected}
                 weeks={weeks}
                 events={events}
+                tasks={tasks}
                 weekendDays={settings.weekendDays}
                 onSelectDay={(day) => {
                   setSelected(day);
@@ -238,21 +248,32 @@ export function CalendarView() {
                     }
                   }}
                   events={events}
+                  tasks={tasks}
                   timeFormat={settings.timeFormat}
                   now={now}
                   onOpen={open}
+                  onOpenTask={openTask}
                 />
               </View>
             ) : null}
             {view === "day" ? (
               <>
-                {allDay.length > 0 ? (
+                {allDay.length + allDayTasks.length > 0 ? (
                   <View style={styles.allDay}>
                     {allDay.map((event) => (
                       <AllDayBanner
                         key={event.id}
                         event={event}
                         onPress={() => open(event)}
+                      />
+                    ))}
+                    {allDayTasks.map((task) => (
+                      <TaskChip
+                        key={task.id}
+                        task={task}
+                        timeFormat={settings.timeFormat}
+                        onOpen={() => openTask(task)}
+                        style={styles.allDayTask}
                       />
                     ))}
                   </View>
@@ -265,15 +286,17 @@ export function CalendarView() {
                   <DayTimeline
                     day={selected}
                     events={events}
+                    tasks={tasks}
                     timeFormat={settings.timeFormat}
                     now={now}
                     onOpen={open}
+                    onOpenTask={openTask}
                     onCreate={create}
                   />
                 </View>
               </>
             ) : null}
-          </View>
+          </Animated.View>
         </GestureDetector>
       </ScrollView>
       <CalendarControls
@@ -288,12 +311,18 @@ export function CalendarView() {
 }
 
 const styles = StyleSheet.create({
+  scroll: {
+    paddingBottom: spacing[16],
+  },
   content: {
     gap: spacing[4],
     paddingTop: spacing[2],
   },
   strip: {
     paddingHorizontal: spacing[4],
+  },
+  allDayTask: {
+    minHeight: 36,
   },
   allDay: {
     gap: spacing[1.5],

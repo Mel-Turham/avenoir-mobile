@@ -5,10 +5,11 @@ import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { radius, spacing } from "@/shared/theme";
 
-import { categoryOf } from "../helpers/categories";
 import { formatDuration, formatTime } from "../helpers/dates";
 import { eventMinutes } from "../helpers/events";
+import { members } from "../helpers/members";
 import type { CalendarEvent } from "../types";
+import { AvatarStack } from "./avatar-stack";
 import { eventTone } from "./event-tone";
 
 type AgendaRowProps = {
@@ -20,11 +21,16 @@ type AgendaRowProps = {
 export function AgendaRow({ event, timeFormat, onPress }: AgendaRowProps) {
   const { colors, scheme } = useTheme();
   const tone = eventTone(colors, scheme, event.categoryId);
-  const category = categoryOf(event.categoryId);
   const cancelled = event.status === "cancelled";
-  const detail = event.allDay
-    ? "Toute la journée"
-    : formatDuration(eventMinutes(event));
+  const people = members.filter((member) =>
+    event.attendeeIds.includes(member.id),
+  );
+  const detail = [
+    event.allDay ? null : formatDuration(eventMinutes(event)),
+    event.location,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
     <Pressable
@@ -39,31 +45,51 @@ export function AgendaRow({ event, timeFormat, onPress }: AgendaRowProps) {
           </ThemedText>
         ) : (
           <>
-            <ThemedText variant="caption1" style={styles.start}>
+            <ThemedText variant="footnote" style={styles.start}>
               {formatTime(event.start, timeFormat)}
             </ThemedText>
-            <ThemedText variant="caption2" tone="muted">
+            <ThemedText variant="caption1" tone="muted">
               {formatTime(event.end, timeFormat)}
             </ThemedText>
           </>
         )}
       </View>
       <View style={[styles.card, { backgroundColor: tone.fill }]}>
+        <View style={[styles.bar, { backgroundColor: tone.accent }]} />
         <ThemedText
           variant="subheadline"
-          numberOfLines={1}
-          style={[styles.title, cancelled && styles.cancelled]}
+          numberOfLines={2}
+          style={[
+            styles.title,
+            { color: tone.title },
+            cancelled && styles.cancelled,
+          ]}
         >
           {event.title}
         </ThemedText>
-        <ThemedText
-          variant="caption1"
-          numberOfLines={1}
-          style={{ color: tone.accent }}
-        >
-          {category.name} · {detail}
-          {event.location ? ` · ${event.location}` : ""}
-        </ThemedText>
+        {event.description ? (
+          <ThemedText
+            variant="footnote"
+            numberOfLines={2}
+            style={{ color: tone.detail }}
+          >
+            {event.description}
+          </ThemedText>
+        ) : null}
+        {detail || people.length > 1 ? (
+          <View style={styles.footer}>
+            <ThemedText
+              variant="caption1"
+              numberOfLines={1}
+              style={[styles.detail, { color: tone.detail }]}
+            >
+              {detail}
+            </ThemedText>
+            {people.length > 1 ? (
+              <AvatarStack people={people} max={3} size={20} />
+            ) : null}
+          </View>
+        ) : null}
       </View>
     </Pressable>
   );
@@ -80,7 +106,9 @@ const styles = StyleSheet.create({
   },
   time: {
     width: 44,
+    alignSelf: "flex-start",
     alignItems: "flex-end",
+    paddingTop: 10,
   },
   start: {
     fontWeight: "600",
@@ -88,14 +116,33 @@ const styles = StyleSheet.create({
   },
   card: {
     flex: 1,
-    gap: 2,
-    paddingHorizontal: spacing[3],
+    gap: 4,
+    paddingLeft: 14,
+    paddingRight: spacing[3],
     paddingVertical: 10,
-    borderRadius: radius.lg,
+    borderRadius: radius.sm,
     borderCurve: "continuous",
+    overflow: "hidden",
+  },
+  bar: {
+    position: "absolute",
+    top: 5,
+    bottom: 5,
+    left: 5,
+    width: 3,
+    borderRadius: 1.5,
   },
   title: {
     fontWeight: "600",
+  },
+  footer: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing[2],
+    marginTop: 2,
+  },
+  detail: {
+    flex: 1,
   },
   cancelled: {
     textDecorationLine: "line-through",

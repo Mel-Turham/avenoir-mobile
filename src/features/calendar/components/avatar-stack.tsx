@@ -9,9 +9,11 @@ import type { Member } from "../types";
 export function AvatarStack({
   people,
   max = 3,
+  size = 24,
 }: {
   people: Member[];
   max?: number;
+  size?: number;
 }) {
   if (people.length === 0) {
     return (
@@ -30,14 +32,14 @@ export function AvatarStack({
             key={member.id}
             initials={member.initials}
             color={member.color}
-            size={24}
+            size={size}
             ring
-            style={index > 0 ? styles.overlap : undefined}
+            style={index > 0 ? { marginLeft: -size * 0.3 } : undefined}
           />
         ))}
       </View>
       {extra > 0 ? (
-        <ThemedText variant="footnote" tone="muted">
+        <ThemedText variant={size < 24 ? "caption2" : "footnote"} tone="muted">
           +{extra}
         </ThemedText>
       ) : null}
@@ -53,8 +55,5 @@ const styles = StyleSheet.create({
   },
   avatars: {
     flexDirection: "row",
-  },
-  overlap: {
-    marginLeft: -7,
   },
 });

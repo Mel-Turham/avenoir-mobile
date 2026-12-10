@@ -1,11 +1,13 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
+import { isTaskCompleted, type Task } from "@/features/tasks";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { spacing } from "@/shared/theme";
+import { groupedFill } from "@/shared/utils/color";
 
 import { isToday, weekdayLetters } from "../helpers/dates";
-import { eventsOn } from "../helpers/events";
+import { dayItems } from "../helpers/events";
 import type { CalendarEvent } from "../types";
 import { eventTone } from "./event-tone";
 
@@ -13,6 +15,7 @@ type MonthViewProps = {
   month: Date;
   weeks: Date[][];
   events: CalendarEvent[];
+  tasks: Task[];
   weekendDays: number[];
   onSelectDay: (day: Date) => void;
 };
@@ -23,6 +26,7 @@ export function MonthView({
   month,
   weeks,
   events,
+  tasks,
   weekendDays,
   onSelectDay,
 }: MonthViewProps) {
@@ -48,13 +52,13 @@ export function MonthView({
             const inMonth = day.getMonth() === month.getMonth();
             const today = isToday(day);
             const weekend = weekendDays.includes(day.getDay());
-            const items = inMonth ? eventsOn(events, day) : [];
+            const items = inMonth ? dayItems(events, tasks, day) : [];
             const extra = items.length - visibleChips;
             return (
               <Pressable
                 key={day.toISOString()}
                 accessibilityRole="button"
-                accessibilityLabel={`${day.getDate()}, ${items.length} événements`}
+                accessibilityLabel={`${day.getDate()}, ${items.length} éléments`}
                 onPress={() => onSelectDay(day)}
                 style={styles.cell}
               >
@@ -82,7 +86,46 @@ export function MonthView({
                   </ThemedText>
                 </View>
                 <View style={styles.chips}>
-                  {items.slice(0, visibleChips).map((event) => {
+                  {items.slice(0, visibleChips).map((item) => {
+                    if (item.type === "task") {
+                      const done = isTaskCompleted(item.task);
+                      return (
+                        <View
+                          key={item.task.id}
+                          style={[
+                            styles.chip,
+                            styles.taskChip,
+                            { backgroundColor: groupedFill[scheme] },
+                          ]}
+                        >
+                          <View
+                            style={[
+                              styles.taskDot,
+                              { borderColor: colors.mutedForeground },
+                              done && {
+                                backgroundColor: colors.mutedForeground,
+                              },
+                            ]}
+                          />
+                          <Text
+                            numberOfLines={1}
+                            style={[
+                              styles.chipText,
+                              styles.taskText,
+                              {
+                                color: done
+                                  ? colors.mutedForeground
+                                  : colors.foreground,
+                              },
+                              done && styles.done,
+                            ]}
+                          >
+                            {item.task.title}
+                          </Text>
+                        </View>
+                      );
+                    }
+                    const { event } = item;
                     const tone = eventTone(colors, scheme, event.categoryId);
                     return (
                       <View
@@ -165,6 +208,23 @@ const styles = StyleSheet.create({
   chipText: {
     fontSize: 10.5,
     fontWeight: "500",
+  },
+  taskChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 3,
+  },
+  taskDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 3.5,
+    borderWidth: 1,
+  },
+  taskText: {
+    flex: 1,
+  },
+  done: {
+    textDecorationLine: "line-through",
   },
   more: {
     fontSize: 10.5,

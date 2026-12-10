@@ -25,7 +25,7 @@ import {
 } from "../helpers/categories";
 import { addMinutes, endOfDay, minute, startOfDay } from "../helpers/dates";
 import { currentMemberId, members } from "../helpers/members";
-import { useEvents } from "../providers/events-provider";
+import { newId, useEvents } from "../providers/events-provider";
 import type { EventStatus } from "../types";
 
 type NewEventViewProps = {
@@ -53,7 +53,7 @@ export function NewEventView({
 }: NewEventViewProps) {
   const { colors, scheme } = useTheme();
   const insets = useSafeAreaInsets();
-  const { events, add, update } = useEvents();
+  const { events, saveEvent } = useEvents();
   const { settings } = useSettings();
   const existing = eventId
     ? events.find((event) => event.id === eventId)
@@ -101,11 +101,16 @@ export function NewEventView({
       status,
       attendeeIds,
     };
-    if (existing) {
-      update(existing.id, values);
-    } else {
-      add({ ...values, createdById: currentMemberId, source: "avenoir" });
-    }
+    saveEvent(
+      existing
+        ? { ...existing, ...values }
+        : {
+            ...values,
+            id: newId("evt"),
+            createdById: currentMemberId,
+            source: "avenoir",
+          },
+    );
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     router.back();
   }

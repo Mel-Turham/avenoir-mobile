@@ -1,7 +1,32 @@
 import type { TimeFormat } from "@/features/settings";
+import {
+  TASK_SLOT_MINUTES,
+  type Task,
+  taskStart,
+  tasksOn,
+} from "@/features/tasks";
 
 import type { CalendarEvent } from "../types";
 import { endOfDay, formatTime, minute, startOfDay } from "./dates";
+
+export const IMPORTED_SOURCE_LABEL = {
+  google: "Google Agenda",
+  outlook: "Outlook",
+} as const;
+
+export function importedSource(event: CalendarEvent) {
+  return event.source === "google" || event.source === "outlook"
+    ? event.source
+    : null;
+}
+
+export function canMoveEvent(event: CalendarEvent) {
+  return event.canEdit !== false && importedSource(event) === null;
+}
+
+function differenceInMinutes(later: Date | number, earlier: Date | number) {
+  return Math.trunc((Number(later) - Number(earlier)) / minute);
+}
 
 export function formatEventRange(event: CalendarEvent, timeFormat: TimeFormat) {
   if (event.allDay) return "Toute la journée";
@@ -9,9 +34,7 @@ export function formatEventRange(event: CalendarEvent, timeFormat: TimeFormat) {
 }
 
 export function eventMinutes(event: CalendarEvent) {
-  return event.allDay
-    ? 0
-    : Math.round((event.end.getTime() - event.start.getTime()) / minute);
+  return event.allDay ? 0 : differenceInMinutes(event.end, event.start);
 }
 
 export function occursOn(event: CalendarEvent, day: Date) {
@@ -34,30 +57,57 @@ export function eventsOn(events: CalendarEvent[], day: Date) {
     );
 }
 
-export type PositionedEvent = {
-  event: CalendarEvent;
+export type GridItem =
+  | { type: "event"; event: CalendarEvent }
+  | { type: "task"; task: Task };
+
+export type PositionedItem = {
+  item: GridItem;
   top: number;
   height: number;
   column: number;
   columns: number;
 };
 
-export function layoutDay(events: CalendarEvent[], day: Date) {
+function timedEvent(event: CalendarEvent, day: Date) {
   const dayStart = startOfDay(day);
-  const dayEnd = endOfDay(day);
-  const items = events
-    .filter((event) => !event.allDay && occursOn(event, day))
-    .map((event) => {
-      const start = Math.max(event.start.getTime(), dayStart.getTime());
-      const end = Math.min(event.end.getTime(), dayEnd.getTime());
-      const top = Math.round((start - dayStart.getTime()) / minute);
-      const height = Math.max(Math.round((end - start) / minute), 15);
-      return { event, top, bottom: top + height };
-    })
-    .sort((a, b) => a.top - b.top || b.bottom - a.bottom);
+  const start = Math.max(event.start.getTime(), dayStart.getTime());
+  const end = Math.min(event.end.getTime(), endOfDay(day).getTime());
+  const top = differenceInMinutes(start, dayStart);
+  const height = Math.max(differenceInMinutes(end, start), 15);
+  return {
+    item: { type: "event", event } as GridItem,
+    top,
+    bottom: top + height,
+  };
+}
 
-  const result: PositionedEvent[] = [];
-  let group: PositionedEvent[] = [];
+function timedTask(task: Task, start: Date, day: Date) {
+  const top = differenceInMinutes(start, startOfDay(day));
+  return {
+    item: { type: "task", task } as GridItem,
+    top,
+    bottom: top + TASK_SLOT_MINUTES,
+  };
+}
+
+export function layoutDay(
+  events: CalendarEvent[],
+  tasks: Task[],
+  day: Date,
+): PositionedItem[] {
+  const items = [
+    ...events
+      .filter((event) => !event.allDay && occursOn(event, day))
+      .map((event) => timedEvent(event, day)),
+    ...tasksOn(tasks, day).flatMap((task) => {
+      const start = taskStart(task);
+      return start ? [timedTask(task, start, day)] : [];
+    }),
+  ].sort((a, b) => a.top - b.top || b.bottom - a.bottom);
+
+  const result: PositionedItem[] = [];
+  let group: PositionedItem[] = [];
   let columnsEnd: number[] = [];
   let groupEnd = -1;
 
@@ -76,8 +126,8 @@ export function layoutDay(events: CalendarEvent[], day: Date) {
     } else {
       columnsEnd[column] = item.bottom;
     }
-    const positioned: PositionedEvent = {
-      event: item.event,
+    const positioned: PositionedItem = {
+      item: item.item,
       top: item.top,
       height: item.bottom - item.top,
       column,
@@ -90,4 +140,29 @@ export function layoutDay(events: CalendarEvent[], day: Date) {
   closeGroup();
 
   return result;
+}
+
+export function gridItemStart(item: GridItem) {
+  if (item.type === "event") return item.event.allDay ? null : item.event.start;
+  return taskStart(item.task);
+}
+
+function gridItemOrder(item: GridItem) {
+  if (item.type === "event") {
+    return item.event.allDay ? -1 : item.event.start.getTime();
+  }
+  return taskStart(item.task)?.getTime() ?? -1;
+}
+
+export function dayItems(
+  events: CalendarEvent[],
+  tasks: Task[],
+  day: Date,
+): GridItem[] {
+  return [
+    ...eventsOn(events, day).map(
+      (event): GridItem => ({ type: "event", event }),
+    ),
+    ...tasksOn(tasks, day).map((task): GridItem => ({ type: "task", task })),
+  ].sort((a, b) => gridItemOrder(a) - gridItemOrder(b));
 }

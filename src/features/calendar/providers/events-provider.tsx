@@ -1,39 +1,47 @@
 import { createContext, type ReactNode, use, useState } from "react";
 
+import { canMoveEvent } from "../helpers/events";
 import { seedEvents } from "../helpers/mock-data";
 import type { CalendarEvent } from "../types";
 
 type EventsContextValue = {
   events: CalendarEvent[];
-  add: (event: Omit<CalendarEvent, "id">) => CalendarEvent;
-  update: (id: string, patch: Partial<CalendarEvent>) => void;
-  remove: (id: string) => void;
+  saveEvent: (event: CalendarEvent) => void;
+  deleteEvent: (id: string) => void;
 };
 
 const EventsContext = createContext<EventsContextValue | null>(null);
 
+export function newId(prefix: string) {
+  return `${prefix}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+}
+
 export function EventsProvider({ children }: { children: ReactNode }) {
   const [events, setEvents] = useState(() => seedEvents());
 
+  const readOnly = (event: CalendarEvent | undefined) =>
+    Boolean(event) && !canMoveEvent(event as CalendarEvent);
+
+  const saveEvent = (event: CalendarEvent) => {
+    setEvents((current) => {
+      const before = current.find((item) => item.id === event.id);
+      if (readOnly(before)) return current;
+      if (!before) return [...current, { source: "avenoir", ...event }];
+      return current.map((item) =>
+        item.id === event.id ? { ...before, ...event } : item,
+      );
+    });
+  };
+
+  const deleteEvent = (id: string) => {
+    setEvents((current) => {
+      if (readOnly(current.find((item) => item.id === id))) return current;
+      return current.filter((item) => item.id !== id);
+    });
+  };
+
   return (
-    <EventsContext
-      value={{
-        events,
-        add: (event) => {
-          const created = { ...event, id: `event-${Date.now()}` };
-          setEvents((current) => [...current, created]);
-          return created;
-        },
-        update: (id, patch) =>
-          setEvents((current) =>
-            current.map((event) =>
-              event.id === id ? { ...event, ...patch } : event,
-            ),
-          ),
-        remove: (id) =>
-          setEvents((current) => current.filter((event) => event.id !== id)),
-      }}
-    >
+    <EventsContext value={{ events, saveEvent, deleteEvent }}>
       {children}
     </EventsContext>
   );
