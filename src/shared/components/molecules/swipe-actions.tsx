@@ -10,7 +10,7 @@ import type { Glyph } from "@/shared/types/glyph";
 
 const actionWidth = 82;
 
-type SwipeAction = {
+export type SwipeAction = {
   key: string;
   label: string;
   icon: Glyph;

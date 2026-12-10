@@ -2,7 +2,7 @@ import { SymbolView } from "expo-symbols";
 import { Pressable } from "react-native";
 
 import { useTheme } from "@/shared/hooks/use-theme";
-import { controlHeight, radius } from "@/shared/theme";
+import { controlHeight, radius, palette as themeColors } from "@/shared/theme";
 
 import type { IconButtonProps } from "./button.types";
 
@@ -11,8 +11,10 @@ export function IconButton({
   accessibilityLabel,
   onPress,
   style,
+  appearance,
 }: IconButtonProps) {
-  const { colors } = useTheme();
+  const theme = useTheme();
+  const colors = appearance ? themeColors[appearance] : theme.colors;
 
   return (
     <Pressable

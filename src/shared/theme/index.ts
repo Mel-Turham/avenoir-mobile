@@ -6,7 +6,7 @@ export {
   useAppearance,
 } from "./appearance";
 export { type Colors, palette, type SystemColor } from "./colors";
-export { controlHeight, fabRadius } from "./controls";
+export { controlHeight, fabRadius, fieldRadius } from "./controls";
 export { gloss, glossText } from "./gloss";
 export { motion, spring } from "./motion";
 export { opacity } from "./opacity";

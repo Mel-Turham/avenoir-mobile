@@ -16,7 +16,7 @@ import {
 } from "@/shared/components/molecules/focus-ring";
 import { TextField } from "@/shared/components/molecules/text-field";
 import { useTheme } from "@/shared/hooks/use-theme";
-import { radius, spacing, surfaces, type } from "@/shared/theme";
+import { fieldRadius, radius, spacing, surfaces, type } from "@/shared/theme";
 import { withAlpha } from "@/shared/utils/color";
 import { fieldStyle } from "@/shared/utils/field-style";
 import { roleDescriptions, roleLabels } from "../helpers/members";
@@ -146,7 +146,7 @@ export function InviteView() {
             },
           ]}
         >
-          <FocusRing focus={focus} radius={radius["2xl"]} />
+          <FocusRing focus={focus} radius={fieldRadius} />
           {recipients.map((recipient) => {
             const tint = recipient.error
               ? colors.destructive
@@ -337,7 +337,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: spacing[1.5],
     padding: spacing[3],
-    borderRadius: radius["2xl"],
+    borderRadius: fieldRadius,
     borderCurve: "continuous",
     minHeight: 56,
   },

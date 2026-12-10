@@ -3,8 +3,8 @@ import { SymbolView } from "expo-symbols";
 import { StyleSheet, View } from "react-native";
 
 import { useTheme } from "@/shared/hooks/use-theme";
-import { radius, spacing, type } from "@/shared/theme";
-import { groupedFill } from "@/shared/utils/color";
+import { controlHeight, fieldRadius, spacing, type } from "@/shared/theme";
+import { fieldStyle } from "@/shared/utils/field-style";
 
 import { FocusRing, useFieldFocus } from "./focus-ring";
 
@@ -21,10 +21,19 @@ export function SearchField({
 }: SearchFieldProps) {
   const { colors, scheme } = useTheme();
   const focus = useFieldFocus();
+  const field = fieldStyle(colors, scheme, false);
 
   return (
-    <View style={[styles.search, { backgroundColor: groupedFill[scheme] }]}>
-      <FocusRing focus={focus} radius={radius.full} />
+    <View
+      style={[
+        styles.search,
+        {
+          backgroundColor: field.backgroundColor,
+          borderColor: field.borderColor,
+        },
+      ]}
+    >
+      <FocusRing focus={focus} radius={fieldRadius} />
       <SymbolView
         name={{ ios: "magnifyingglass", android: "search" }}
         size={17}
@@ -57,9 +66,11 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: spacing[2],
-    paddingHorizontal: spacing[3],
-    paddingVertical: 10,
-    borderRadius: radius.full,
+    minHeight: controlHeight.md,
+    paddingHorizontal: spacing[4],
+    borderWidth: 1,
+    borderRadius: fieldRadius,
+    borderCurve: "continuous",
   },
   flex: {
     flex: 1,

@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { useTheme } from "@/shared/hooks/use-theme";
-import { controlHeight, radius, spacing, type } from "@/shared/theme";
+import { controlHeight, fieldRadius, spacing, type } from "@/shared/theme";
 
 import { fieldStyle } from "@/shared/utils/field-style";
 
@@ -64,7 +64,7 @@ export function TextField({
           },
         ]}
       >
-        <FocusRing focus={focus} radius={radius["2xl"]} />
+        <FocusRing focus={focus} radius={fieldRadius} />
         <Host matchContents={{ vertical: true }} style={styles.host}>
           <TextInput
             accessibilityLabel={label}
@@ -137,7 +137,7 @@ const styles = StyleSheet.create({
     paddingLeft: spacing[4],
     paddingRight: spacing[3],
     borderWidth: 1,
-    borderRadius: radius["2xl"],
+    borderRadius: fieldRadius,
     borderCurve: "continuous",
   },
   multiline: {

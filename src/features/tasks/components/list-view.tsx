@@ -1,15 +1,14 @@
 import { StyleSheet, View } from "react-native";
 
 import { Surface } from "@/shared/components/molecules/surface";
+import { SwipeActions } from "@/shared/components/molecules/swipe-actions";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { radius, spacing } from "@/shared/theme";
-
 import { columnOf, listOrder } from "../helpers/meta";
 import { useTasks } from "../providers/tasks-provider";
 import type { Task } from "../types";
 import { ListRow } from "./list-row";
 import { StatusLabel } from "./status-label";
-import { SwipeActions } from "./swipe-actions";
 
 type ListViewProps = {
   tasks: Task[];
