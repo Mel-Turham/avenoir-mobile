@@ -1,12 +1,12 @@
 import { useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { useWorkspace } from "@/features/workspace";
+import { ColorSwatches } from "@/shared/components/molecules/color-swatches";
 import { ConfirmDialog } from "@/shared/components/molecules/confirm-dialog";
+import { IdentityPicture } from "@/shared/components/molecules/identity-picture";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { type SystemColor, spacing } from "@/shared/theme";
-
-import { IdentityPicture } from "../components/identity-picture";
 import { InlineField } from "../components/inline-field";
 import {
   SettingsGroup,
@@ -66,26 +66,11 @@ export function WorkspaceView() {
             subtitle="Utilisée pour l’initiale et dans le sélecteur d’espace."
           />
           <View style={styles.swatches}>
-            {workspaceColors.map((color) => {
-              const selected = color === workspace.color;
-              return (
-                <Pressable
-                  key={color}
-                  accessibilityRole="button"
-                  accessibilityLabel={color}
-                  accessibilityState={{ selected }}
-                  onPress={() => updateWorkspace(workspace.id, { color })}
-                  style={[
-                    styles.ring,
-                    { borderColor: selected ? tint(color) : "transparent" },
-                  ]}
-                >
-                  <View
-                    style={[styles.swatch, { backgroundColor: tint(color) }]}
-                  />
-                </Pressable>
-              );
-            })}
+            <ColorSwatches
+              options={workspaceColors}
+              value={workspace.color}
+              onChange={(color) => updateWorkspace(workspace.id, { color })}
+            />
           </View>
         </View>
       </SettingsGroup>
@@ -138,22 +123,6 @@ const styles = StyleSheet.create({
     paddingBottom: spacing[3],
   },
   swatches: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 6,
     paddingHorizontal: spacing[3],
-  },
-  ring: {
-    width: 34,
-    height: 34,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 2,
-    borderRadius: 17,
-  },
-  swatch: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
   },
 });

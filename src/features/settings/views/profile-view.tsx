@@ -1,7 +1,6 @@
+import { IdentityPicture } from "@/shared/components/molecules/identity-picture";
 import { SelectMenu } from "@/shared/components/molecules/select-menu";
 import { useTheme } from "@/shared/hooks/use-theme";
-
-import { IdentityPicture } from "../components/identity-picture";
 import { InlineField } from "../components/inline-field";
 import {
   SettingsGroup,
