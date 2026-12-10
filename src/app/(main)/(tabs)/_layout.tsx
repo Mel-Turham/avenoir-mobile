@@ -1,3 +1,4 @@
+import { useSegments } from "expo-router";
 import { NativeTabs } from "expo-router/native-tabs";
 
 import { useWorkspace } from "@/features/workspace";
@@ -7,9 +8,12 @@ function Tabs() {
   const { colors } = useTheme();
   const { workspace } = useWorkspace();
   const personal = workspace.kind === "personal";
+  const segments = useSegments() as string[];
+  const inConversation =
+    segments.includes("messages") && segments.at(-1) === "[id]";
 
   return (
-    <NativeTabs tintColor={colors.primary}>
+    <NativeTabs tintColor={colors.primary} hidden={inConversation}>
       <NativeTabs.Trigger name="home">
         <NativeTabs.Trigger.Icon
           sf={{ default: "square.grid.2x2", selected: "square.grid.2x2.fill" }}
