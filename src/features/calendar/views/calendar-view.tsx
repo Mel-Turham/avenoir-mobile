@@ -1,15 +1,24 @@
-import { router, Stack } from "expo-router";
+import { router, Stack, useLocalSearchParams } from "expo-router";
+import { SymbolView } from "expo-symbols";
 import { type ComponentRef, useEffect, useMemo, useRef, useState } from "react";
-import { Platform, ScrollView, StyleSheet, View } from "react-native";
+import {
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+} from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useSettings } from "@/features/settings";
 import { type Task, tasksOn, useTasks } from "@/features/tasks";
+import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { useMaterialIcons } from "@/shared/hooks/use-material-icons";
 import { useTheme } from "@/shared/hooks/use-theme";
-import { spacing } from "@/shared/theme";
+import { radius, spacing } from "@/shared/theme";
+import { groupedFill } from "@/shared/utils/color";
 
 import { AllDayBanner } from "../components/all-day-banner";
 import { CalendarControls } from "../components/calendar-controls";
@@ -18,6 +27,7 @@ import { MonthView } from "../components/month-view";
 import { TaskChip } from "../components/task-chip";
 import { WeekAgenda } from "../components/week-agenda";
 import { WeekStrip } from "../components/week-strip";
+import { categoryOf } from "../helpers/categories";
 import {
   addDays,
   addMonths,
@@ -44,11 +54,21 @@ function useNow() {
 }
 
 export function CalendarView() {
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
   const insets = useSafeAreaInsets();
   const { settings, updateSettings } = useSettings();
-  const { events } = useEvents();
-  const { tasks } = useTasks();
+  const { category: categoryFilter } = useLocalSearchParams<{
+    category?: string;
+  }>();
+  const { events: allEvents } = useEvents();
+  const filterCategory = categoryFilter ? categoryOf(categoryFilter) : null;
+  const events = categoryFilter
+    ? allEvents.filter((event) => event.categoryId === categoryFilter)
+    : allEvents;
+  const { tasks: allTasks } = useTasks();
+  const tasks = categoryFilter
+    ? allTasks.filter((task) => task.categoryId === categoryFilter)
+    : allTasks;
   const now = useNow();
   const [view, setViewState] = useState<View_>(settings.defaultView);
   const [selected, setSelected] = useState(() => startOfDay(new Date()));
@@ -199,6 +219,32 @@ export function CalendarView() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scroll}
       >
+        {filterCategory ? (
+          <View style={styles.filterRow}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Retirer le filtre ${filterCategory.name}`}
+              onPress={() => router.setParams({ category: undefined })}
+              style={[styles.filter, { backgroundColor: groupedFill[scheme] }]}
+            >
+              <View
+                style={[
+                  styles.filterDot,
+                  { backgroundColor: colors.system[filterCategory.color] },
+                ]}
+              />
+              <ThemedText variant="subheadline" style={styles.filterText}>
+                {filterCategory.name}
+              </ThemedText>
+              <SymbolView
+                name={{ ios: "xmark", android: "close" }}
+                size={11}
+                weight="bold"
+                tintColor={colors.mutedForeground}
+              />
+            </Pressable>
+          </View>
+        ) : null}
         <GestureDetector gesture={swipe.gesture}>
           <Animated.View style={[styles.content, swipe.style]}>
             {view === "month" ? (
@@ -311,6 +357,27 @@ export function CalendarView() {
 }
 
 const styles = StyleSheet.create({
+  filterRow: {
+    flexDirection: "row",
+    paddingHorizontal: spacing[4],
+    paddingBottom: spacing[2],
+  },
+  filter: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing[1.5],
+    paddingHorizontal: spacing[3],
+    paddingVertical: spacing[1.5],
+    borderRadius: radius.full,
+  },
+  filterDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+  },
+  filterText: {
+    fontWeight: "600",
+  },
   scroll: {
     paddingBottom: spacing[16],
   },

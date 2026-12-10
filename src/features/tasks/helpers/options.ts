@@ -1,20 +1,10 @@
+import type { Category } from "@/features/categories";
 import { people } from "@/features/home";
 import type { SelectOption } from "@/shared/components/molecules/select-menu.types";
 import type { Colors } from "@/shared/theme";
 
-import type {
-  TaskCategory,
-  TaskColumn,
-  TaskPriority,
-  TaskStatus,
-} from "../types";
-import {
-  categoryMeta,
-  categoryOrder,
-  columnIcons,
-  priorityMeta,
-  priorityOrder,
-} from "./meta";
+import type { TaskColumn, TaskPriority, TaskStatus } from "../types";
+import { columnIcons, priorityMeta, priorityOrder } from "./meta";
 
 export function columnColor(colors: Colors, column: TaskColumn) {
   return column.color === "gray"
@@ -50,18 +40,17 @@ export function priorityOptions(colors: Colors): SelectOption<TaskPriority>[] {
   ];
 }
 
-export function categoryOptions(colors: Colors): SelectOption<TaskCategory>[] {
-  return [
-    ...categoryOrder.map(
-      (category): SelectOption<TaskCategory> => ({
-        value: category,
-        label: categoryMeta[category].label,
-        icon: { ios: "circle.fill", android: "circle" },
-        iconSize: 8,
-        color: colors.system[categoryMeta[category].color],
-      }),
-    ),
-  ];
+export function categoryOptions(
+  colors: Colors,
+  categories: Category[],
+): SelectOption<string>[] {
+  return categories.map((category) => ({
+    value: category.id,
+    label: category.name,
+    icon: { ios: "circle.fill", android: "circle" },
+    iconSize: 8,
+    color: colors.system[category.color],
+  }));
 }
 
 export function assigneeOptions(colors: Colors): SelectOption<string>[] {

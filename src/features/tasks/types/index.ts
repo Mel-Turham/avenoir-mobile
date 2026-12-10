@@ -23,8 +23,6 @@ export type TaskColumn = {
 
 export type TaskPriority = "low" | "medium" | "high";
 
-export type TaskCategory = "design" | "dev" | "client" | "meetings";
-
 export type Task = {
   id: string;
   title: string;
@@ -34,7 +32,7 @@ export type Task = {
   completed?: boolean;
   dueDate?: Date;
   dueTime?: string;
-  categoryId: TaskCategory;
+  categoryId: string;
   assigneeId?: string;
   createdById?: string | null;
 };

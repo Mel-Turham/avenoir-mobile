@@ -4,7 +4,6 @@ import type { Glyph } from "@/shared/types/glyph";
 import type {
   ColumnIcon,
   Task,
-  TaskCategory,
   TaskColumn,
   TaskPriority,
   TaskStatus,
@@ -114,23 +113,6 @@ export const priorityMeta: Record<
   low: { label: "Basse", level: 1, color: "gray" },
   medium: { label: "Moyenne", level: 2, color: "orange" },
   high: { label: "Haute", level: 3, color: "red" },
-};
-
-export const categoryOrder: TaskCategory[] = [
-  "design",
-  "dev",
-  "client",
-  "meetings",
-];
-
-export const categoryMeta: Record<
-  TaskCategory,
-  { label: string; color: SystemColor }
-> = {
-  design: { label: "Design", color: "indigo" },
-  dev: { label: "Développement", color: "green" },
-  client: { label: "Client", color: "orange" },
-  meetings: { label: "Réunions", color: "blue" },
 };
 
 export const surfaces = {

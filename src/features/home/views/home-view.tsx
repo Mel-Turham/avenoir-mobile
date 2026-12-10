@@ -4,13 +4,13 @@ import { ScrollView, StyleSheet } from "react-native";
 import { categoryOf, useEvents } from "@/features/calendar";
 import { useWorkspace } from "@/features/workspace";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
+import { KpiGrid } from "@/shared/components/molecules/kpi-grid";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { spacing } from "@/shared/theme";
 
 import { AccountMenu } from "../components/account-menu";
 import { AgendaCard } from "../components/agenda-card";
 import { HomeToolbar } from "../components/home-toolbar";
-import { KpiGrid } from "../components/kpi-grid";
 import { PriorityTasksCard } from "../components/priority-tasks-card";
 import { TeamNowCard } from "../components/team-now-card";
 import { WeekLoadCard } from "../components/week-load-card";
@@ -80,7 +80,7 @@ export function HomeView() {
                 person={me}
                 email={currentUser.email}
                 onNavigate={(target) => {
-                  if (target === "settings") router.push("/settings");
+                  if (target === "categories") router.push("/home/categories");
                   if (target === "profile") {
                     router.push({
                       pathname: "/settings/[section]",

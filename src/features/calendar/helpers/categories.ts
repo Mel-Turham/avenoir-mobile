@@ -1,23 +1,6 @@
-import type { EventCategory, EventStatus } from "../types";
+import type { EventStatus } from "../types";
 
-export const eventCategories: EventCategory[] = [
-  { id: "cat-meeting", name: "Réunion", color: "blue" },
-  { id: "cat-focus", name: "Travail concentré", color: "purple" },
-  { id: "cat-client", name: "Client", color: "pink" },
-  { id: "cat-personal", name: "Personnel", color: "green" },
-  { id: "cat-sport", name: "Sport", color: "orange" },
-  { id: "cat-leave", name: "Congé", color: "cyan" },
-];
-
-const fallback: EventCategory = {
-  id: "none",
-  name: "Sans catégorie",
-  color: "gray",
-};
-
-export function categoryOf(id: string) {
-  return eventCategories.find((category) => category.id === id) ?? fallback;
-}
+export { categoryOf } from "@/features/categories";
 
 export const statusMeta: Record<
   EventStatus,

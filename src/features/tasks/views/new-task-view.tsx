@@ -4,7 +4,7 @@ import { SymbolView } from "expo-symbols";
 import { type ReactNode, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-
+import { useCategories } from "@/features/categories";
 import { IconButton } from "@/shared/components/atoms/icon-button";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { DateField } from "@/shared/components/molecules/date-field";
@@ -21,12 +21,7 @@ import {
   SectionLabel,
 } from "../components/detail-group";
 import { addDays, nextWeekday, referenceToday, toKey } from "../helpers/dates";
-import {
-  categoryOrder,
-  priorityMeta,
-  priorityOrder,
-  surfaces,
-} from "../helpers/meta";
+import { priorityMeta, priorityOrder, surfaces } from "../helpers/meta";
 import {
   assigneeOptions,
   categoryOptions,
@@ -34,7 +29,7 @@ import {
   statusOptions,
 } from "../helpers/options";
 import { useTasks } from "../providers/tasks-provider";
-import type { TaskCategory, TaskPriority, TaskStatus } from "../types";
+import type { TaskPriority, TaskStatus } from "../types";
 
 const shortcuts = [
   { key: "today", label: "Aujourd’hui", date: () => referenceToday },
@@ -70,7 +65,8 @@ export function NewTaskView({ switcher }: { switcher?: ReactNode }) {
   const [status, setStatus] = useState<TaskStatus>(
     params.status ?? columns[0]?.id ?? "todo",
   );
-  const [category, setCategory] = useState<TaskCategory>(categoryOrder[0]);
+  const categories = useCategories();
+  const [category, setCategory] = useState<string>(categories[0]?.id ?? "");
   const [assignee, setAssignee] = useState<string>(noneValue);
   const [date, setDate] = useState<Date | null>(null);
   const [timed, setTimed] = useState(false);
@@ -213,7 +209,7 @@ export function NewTaskView({ switcher }: { switcher?: ReactNode }) {
           <SelectMenu
             accessibilityLabel="Catégorie"
             value={category}
-            options={categoryOptions(colors)}
+            options={categoryOptions(colors, categories)}
             onChange={setCategory}
           />
         </DetailRow>
