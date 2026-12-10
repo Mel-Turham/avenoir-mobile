@@ -1,31 +1,33 @@
+import * as Haptics from "expo-haptics";
+import { router } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { Fragment, type ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { IconButton } from "@/shared/components/atoms/icon-button";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
-import { NativeSheet } from "@/shared/components/molecules/native-sheet";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { radius, spacing } from "@/shared/theme";
+import { groupedFill } from "@/shared/utils/color";
 
+import { WorkspaceBadge } from "../components/workspace-badge";
+import { useWorkspace } from "../providers/workspace-provider";
 import type { Workspace } from "../types";
-import { WorkspaceBadge } from "./workspace-badge";
 
-type WorkspaceSheetProps = {
-  visible: boolean;
-  workspaces: Workspace[];
-  activeId: string;
-  onSelect: (id: string) => void;
-  onClose: () => void;
-};
-
-export function WorkspaceSheet({
-  visible,
-  workspaces,
-  activeId,
-  onSelect,
-  onClose,
-}: WorkspaceSheetProps) {
+export function WorkspaceSwitcherView() {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
+  const { workspace, workspaces, selectWorkspace } = useWorkspace();
+  const activeId = workspace.id;
+
+  function onSelect(id: string) {
+    if (id !== activeId) {
+      selectWorkspace(id);
+      Haptics.selectionAsync();
+    }
+    router.back();
+  }
   const personal = workspaces.filter((item) => item.kind === "personal");
   const teams = workspaces.filter((item) => item.kind === "team");
 
@@ -76,7 +78,24 @@ export function WorkspaceSheet({
   }
 
   return (
-    <NativeSheet visible={visible} title="Espaces de travail" onClose={onClose}>
+    <View
+      style={[
+        styles.sheet,
+        { paddingBottom: Math.max(insets.bottom, spacing[4]) },
+      ]}
+    >
+      <View style={styles.header}>
+        <IconButton
+          icon={{ ios: "xmark", android: "close" }}
+          accessibilityLabel="Fermer"
+          onPress={() => router.back()}
+        />
+        <ThemedText variant="headline" accessibilityRole="header">
+          Espaces de travail
+        </ThemedText>
+        <View style={styles.spacer} />
+      </View>
+
       <Group label="Personnel">{personal.map(renderRow)}</Group>
       <Group label="Équipes">{teams.map(renderRow)}</Group>
 
@@ -122,7 +141,7 @@ export function WorkspaceSheet({
           </ThemedText>
         </Pressable>
       </Group>
-    </NativeSheet>
+    </View>
   );
 }
 
@@ -149,12 +168,20 @@ function Group({ label, children }: { label?: string; children: ReactNode }) {
   );
 }
 
-const groupedFill = {
-  light: "rgba(118, 118, 128, 0.12)",
-  dark: "rgba(255, 255, 255, 0.1)",
-} as const;
-
 const styles = StyleSheet.create({
+  sheet: {
+    gap: spacing[5],
+    paddingHorizontal: spacing[4],
+    paddingTop: spacing[4],
+  },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  spacer: {
+    width: 36,
+  },
   group: {
     gap: spacing[2],
   },
