@@ -37,10 +37,18 @@ import {
 } from "../helpers/options";
 import { useTasks } from "../providers/tasks-provider";
 
-export function TaskDetailView() {
+type TaskDetailViewProps = {
+  id?: string;
+  onBack?: () => void;
+};
+
+export function TaskDetailView({ id: idProp, onBack }: TaskDetailViewProps) {
   const { colors, scheme } = useTheme();
   const insets = useSafeAreaInsets();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const params = useLocalSearchParams<{ id: string }>();
+  const id = idProp ?? params.id;
+  const embedded = onBack !== undefined;
+  const close = onBack ?? (() => router.back());
   const { tasks, columns, update, remove, toggleDone } = useTasks();
   const categories = useCategories();
   const task = tasks.find((item) => item.id === id);
@@ -70,20 +78,32 @@ export function TaskDetailView() {
 
   return (
     <View
-      style={[
-        styles.sheet,
-        {
-          backgroundColor: surfaces[scheme].sheet,
-          paddingBottom: insets.bottom + spacing[2],
-        },
-      ]}
+      style={
+        embedded
+          ? styles.embedded
+          : [
+              styles.sheet,
+              {
+                backgroundColor: surfaces[scheme].sheet,
+                paddingBottom: insets.bottom + spacing[2],
+              },
+            ]
+      }
     >
       <View style={styles.header}>
-        <IconButton
-          icon={{ ios: "xmark", android: "close" }}
-          accessibilityLabel="Fermer"
-          onPress={() => router.back()}
-        />
+        {embedded ? (
+          <IconButton
+            icon={{ ios: "chevron.left", android: "arrow_back" }}
+            accessibilityLabel="Retour"
+            onPress={close}
+          />
+        ) : (
+          <IconButton
+            icon={{ ios: "xmark", android: "close" }}
+            accessibilityLabel="Fermer"
+            onPress={close}
+          />
+        )}
         <IconButton
           icon={{ ios: "ellipsis", android: "more_horiz" }}
           accessibilityLabel="Plus d’options"
@@ -197,7 +217,7 @@ export function TaskDetailView() {
           title={done ? "Marquer comme non terminée" : "Marquer comme terminée"}
           onPress={() => {
             toggleDone(current.id);
-            router.back();
+            close();
           }}
         />
         <Pressable
@@ -221,7 +241,7 @@ export function TaskDetailView() {
         confirmLabel="Supprimer"
         onConfirm={() => {
           setConfirming(false);
-          router.back();
+          close();
           remove(current.id);
         }}
         onDismiss={() => setConfirming(false)}
@@ -231,6 +251,9 @@ export function TaskDetailView() {
 }
 
 const styles = StyleSheet.create({
+  embedded: {
+    gap: spacing[4],
+  },
   sheet: {
     gap: spacing[4],
     paddingHorizontal: spacing[4],

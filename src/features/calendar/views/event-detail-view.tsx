@@ -44,10 +44,18 @@ const statusIcons: Record<EventStatus, Glyph> = {
   cancelled: { ios: "xmark", android: "close" },
 };
 
-export function EventDetailView() {
+type EventDetailViewProps = {
+  id?: string;
+  onBack?: () => void;
+};
+
+export function EventDetailView({ id: idProp, onBack }: EventDetailViewProps) {
   const { colors, scheme } = useTheme();
   const insets = useSafeAreaInsets();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const params = useLocalSearchParams<{ id: string }>();
+  const id = idProp ?? params.id;
+  const embedded = onBack !== undefined;
+  const close = onBack ?? (() => router.back());
   const { events, deleteEvent } = useEvents();
   const { settings } = useSettings();
   const [confirming, setConfirming] = useState(false);
@@ -71,21 +79,33 @@ export function EventDetailView() {
 
   return (
     <View
-      style={[
-        styles.sheet,
-        {
-          backgroundColor: taskSurfaces[scheme].sheet,
-          paddingBottom: insets.bottom + spacing[2],
-        },
-      ]}
+      style={
+        embedded
+          ? styles.embedded
+          : [
+              styles.sheet,
+              {
+                backgroundColor: taskSurfaces[scheme].sheet,
+                paddingBottom: insets.bottom + spacing[2],
+              },
+            ]
+      }
     >
       <View style={styles.header}>
-        <IconButton
-          icon={{ ios: "xmark", android: "close" }}
-          accessibilityLabel="Fermer"
-          onPress={() => router.back()}
-        />
-        {editable ? (
+        {embedded ? (
+          <IconButton
+            icon={{ ios: "chevron.left", android: "arrow_back" }}
+            accessibilityLabel="Retour"
+            onPress={close}
+          />
+        ) : (
+          <IconButton
+            icon={{ ios: "xmark", android: "close" }}
+            accessibilityLabel="Fermer"
+            onPress={close}
+          />
+        )}
+        {editable && !embedded ? (
           <IconButton
             icon={{ ios: "pencil", android: "edit" }}
             accessibilityLabel="Modifier"
@@ -240,7 +260,7 @@ export function EventDetailView() {
         </View>
       ) : null}
 
-      {editable ? (
+      {editable && !embedded ? (
         <Button
           title="Supprimer l’événement"
           variant="destructive"
@@ -256,7 +276,7 @@ export function EventDetailView() {
         confirmLabel="Supprimer"
         onConfirm={() => {
           setConfirming(false);
-          router.back();
+          close();
           deleteEvent(current.id);
         }}
         onDismiss={() => setConfirming(false)}
@@ -266,6 +286,9 @@ export function EventDetailView() {
 }
 
 const styles = StyleSheet.create({
+  embedded: {
+    gap: spacing[4],
+  },
   sheet: {
     gap: spacing[4],
     paddingHorizontal: spacing[4],
