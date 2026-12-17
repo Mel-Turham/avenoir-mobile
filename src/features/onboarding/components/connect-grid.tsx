@@ -24,7 +24,6 @@ type Tool = {
   connected?: boolean;
 };
 
-// Each row further down the list recedes, so the eye lands on the first one.
 const rowOpacity = [1, 0.62, 0.36, 0.18];
 
 function useTools(): Tool[] {

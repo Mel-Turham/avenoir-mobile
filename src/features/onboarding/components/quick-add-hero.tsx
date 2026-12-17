@@ -11,7 +11,6 @@ import type { Glyph } from "@/shared/types/glyph";
 import { fit } from "../helpers/fit";
 import { useReveal } from "../helpers/use-reveal";
 
-// Cards waiting behind the composer: each one narrower, lower and fainter.
 const layers = [
   { inset: spacing[5], drop: spacing[4], opacity: 0.7 },
   { inset: spacing[10], drop: spacing[8], opacity: 0.4 },

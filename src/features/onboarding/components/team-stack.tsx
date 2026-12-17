@@ -19,7 +19,6 @@ const presenceLabel: Record<Presence, string> = {
 
 const cardHeight = 76;
 const tiltSlack = spacing[6];
-// Keeps the tilted stack clear of the title below it.
 const lift = spacing[8];
 const depth = [
   { scale: 0.84, opacity: 0.3, shift: -6 },
