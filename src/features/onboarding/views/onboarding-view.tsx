@@ -2,53 +2,104 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import Animated, {
+  cancelAnimation,
+  scrollTo,
+  useAnimatedReaction,
   useAnimatedRef,
   useAnimatedScrollHandler,
+  useReducedMotion,
   useSharedValue,
+  withSpring,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button } from "@/shared/components/atoms/button";
-import { IconButton } from "@/shared/components/atoms/icon-button";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
-import { spacing } from "@/shared/theme";
-import { OnboardingBackdrop } from "../components/onboarding-backdrop";
+import { useTheme } from "@/shared/hooks/use-theme";
+import { spacing, spring } from "@/shared/theme";
+import { withAlpha } from "@/shared/utils/color";
 import { OnboardingStepView } from "../components/onboarding-step";
 import { PageDots } from "../components/page-dots";
 import { steps } from "../helpers/steps";
+import type { SpaceKind } from "../types";
 
 export function OnboardingView() {
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  const { colors, scheme } = useTheme();
+  const glow = withAlpha(colors.primary, scheme === "dark" ? 0.12 : 0.07);
   const scrollRef = useAnimatedRef<Animated.ScrollView>();
   const progress = useSharedValue(0);
+  const pageX = useSharedValue(0);
+  const autoScrolling = useSharedValue(false);
+  const reducedMotion = useReducedMotion();
   const [index, setIndex] = useState(0);
-  const [selectedGoals, setSelectedGoals] = useState<string[]>([]);
+  const [usage, setUsage] = useState<SpaceKind | null>(null);
   const isFirst = index === 0;
   const isLast = index === steps.length - 1;
 
-  const onScroll = useAnimatedScrollHandler((event) => {
-    progress.value = event.contentOffset.x / width;
+  const onScroll = useAnimatedScrollHandler({
+    onScroll: (event) => {
+      progress.value = event.contentOffset.x / width;
+    },
+    onBeginDrag: () => {
+      cancelAnimation(pageX);
+      autoScrolling.value = false;
+    },
   });
 
+  useAnimatedReaction(
+    () => pageX.value,
+    (x) => {
+      if (autoScrolling.value) {
+        scrollTo(scrollRef, x, 0, false);
+      }
+    },
+  );
+
   function goTo(next: number) {
-    scrollRef.current?.scrollTo({ x: width * next, animated: true });
+    const target = width * next;
     setIndex(next);
+    if (reducedMotion) {
+      scrollRef.current?.scrollTo({ x: target, animated: false });
+      return;
+    }
+    pageX.value = progress.value * width;
+    autoScrolling.value = true;
+    pageX.value = withSpring(target, spring.gentle, (finished) => {
+      if (finished) {
+        autoScrolling.value = false;
+      }
+    });
   }
 
-  function toggleGoal(key: string) {
-    setSelectedGoals((current) =>
-      current.includes(key)
-        ? current.filter((goal) => goal !== key)
-        : [...current, key],
-    );
+  function next() {
+    if (!isLast) {
+      goTo(index + 1);
+      return;
+    }
+    if (usage) {
+      router.replace({ pathname: "/sign-in", params: { usage } });
+    }
   }
 
   return (
-    <View style={[styles.screen, { paddingTop: insets.top }]}>
-      <OnboardingBackdrop />
+    <View
+      style={[
+        styles.screen,
+        { paddingTop: insets.top, backgroundColor: colors.background },
+      ]}
+    >
+      <View
+        pointerEvents="none"
+        style={[
+          StyleSheet.absoluteFill,
+          {
+            backgroundImage: `radial-gradient(90% 45% at 50% 22%, ${glow} 0%, transparent 100%)`,
+          },
+        ]}
+      />
       <View style={styles.header}>
-        <PageDots keys={steps.map((step) => step.key)} progress={progress} />
         <Pressable
           accessibilityRole="button"
           hitSlop={spacing[3]}
@@ -58,7 +109,7 @@ export function OnboardingView() {
           style={{ opacity: isLast ? 0 : 1 }}
         >
           <ThemedText variant="subheadline" tone="muted">
-            Passer
+            Passer ›
           </ThemedText>
         </Pressable>
       </View>
@@ -84,8 +135,8 @@ export function OnboardingView() {
             active={stepIndex === index}
             width={width}
             progress={progress}
-            selectedGoals={selectedGoals}
-            onToggleGoal={toggleGoal}
+            usage={usage}
+            onSelectUsage={setUsage}
           />
         ))}
       </Animated.ScrollView>
@@ -96,21 +147,20 @@ export function OnboardingView() {
           { paddingBottom: Math.max(insets.bottom, spacing[4]) },
         ]}
       >
+        <PageDots keys={steps.map((step) => step.key)} progress={progress} />
         <View style={styles.actions}>
-          {isFirst ? null : (
-            <IconButton
-              icon={{ ios: "chevron.left", android: "arrow_back" }}
-              accessibilityLabel="Retour"
-              onPress={() => goTo(index - 1)}
-            />
-          )}
           <Button
             title={steps[index].action}
-            onPress={() =>
-              isLast ? router.replace("/sign-in") : goTo(index + 1)
-            }
-            style={styles.primary}
+            onPress={next}
+            disabled={isLast && usage === null}
           />
+          {isFirst ? (
+            <Button
+              title="J’ai déjà un compte"
+              variant="secondary"
+              onPress={() => router.replace("/sign-in")}
+            />
+          ) : null}
         </View>
       </View>
     </View>
@@ -123,7 +173,7 @@ const styles = StyleSheet.create({
   },
   header: {
     flexDirection: "row",
-    justifyContent: "space-between",
+    justifyContent: "flex-end",
     alignItems: "center",
     paddingHorizontal: spacing[6],
     paddingVertical: spacing[3],
@@ -136,11 +186,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing[6],
   },
   actions: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing[3],
-  },
-  primary: {
-    flex: 1,
+    gap: spacing[2],
   },
 });
