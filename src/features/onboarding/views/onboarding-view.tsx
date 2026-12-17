@@ -3,10 +3,13 @@ import { useState } from "react";
 import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import Animated, {
   cancelAnimation,
+  Extrapolation,
+  interpolate,
   scrollTo,
   useAnimatedReaction,
   useAnimatedRef,
   useAnimatedScrollHandler,
+  useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
   withSpring,
@@ -47,6 +50,10 @@ export function OnboardingView() {
       autoScrolling.value = false;
     },
   });
+
+  const secondaryStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(progress.value, [0, 0.5], [1, 0], Extrapolation.CLAMP),
+  }));
 
   useAnimatedReaction(
     () => pageX.value,
@@ -154,13 +161,18 @@ export function OnboardingView() {
             onPress={next}
             disabled={isLast && usage === null}
           />
-          {isFirst ? (
+          <Animated.View
+            style={secondaryStyle}
+            pointerEvents={isFirst ? "auto" : "none"}
+            accessibilityElementsHidden={!isFirst}
+            importantForAccessibility={isFirst ? "auto" : "no-hide-descendants"}
+          >
             <Button
               title="J’ai déjà un compte"
               variant="secondary"
               onPress={() => router.replace("/sign-in")}
             />
-          ) : null}
+          </Animated.View>
         </View>
       </View>
     </View>

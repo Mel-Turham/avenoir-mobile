@@ -26,6 +26,8 @@ const light = {
   skeleton: "rgba(29, 29, 31, 0.06)",
   placeholder: "rgba(60, 60, 67, 0.3)",
   switchOff: "#E9E9EA",
+  snackbar: "#262628",
+  snackbarForeground: "#FFFFFF",
   system: {
     red: "#FF3B30",
     orange: "#FF9500",
@@ -82,6 +84,8 @@ const dark: typeof light = {
   skeleton: "rgba(245, 245, 247, 0.07)",
   placeholder: "rgba(235, 235, 245, 0.3)",
   switchOff: "#39393D",
+  snackbar: "#3A3A3C",
+  snackbarForeground: "#FFFFFF",
   system: {
     red: "#FF453A",
     orange: "#FF9F0A",

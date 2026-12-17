@@ -28,7 +28,6 @@ type UsageChoiceProps = {
 };
 
 const radioSize = 22;
-// The card you did not pick steps back, so the choice reads at a glance.
 const dimmedOpacity = 0.45;
 
 const captions: Record<SpaceKind, string> = {

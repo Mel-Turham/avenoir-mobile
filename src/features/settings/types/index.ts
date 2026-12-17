@@ -77,4 +77,5 @@ export type SettingsSection =
   | "calendar"
   | "region"
   | "notifications"
-  | "integrations";
+  | "integrations"
+  | "snackbar";

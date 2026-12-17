@@ -55,6 +55,7 @@ export function SettingsView() {
       "",
     ),
     integrations: `${connected} connectée${connected > 1 ? "s" : ""}`,
+    snackbar: undefined,
   };
 
   function open(section: SettingsSection) {

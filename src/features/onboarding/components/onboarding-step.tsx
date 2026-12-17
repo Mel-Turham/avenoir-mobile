@@ -59,7 +59,6 @@ export function OnboardingStepView({
     };
   });
 
-  // Height left for the visual, so each one can grow into it instead of floating.
   const [stageHeight, setStageHeight] = useState(0);
   const title = <StepTitle step={step} active={active} />;
 
@@ -111,7 +110,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  // Visuals sit right above the title instead of floating mid-screen.
   heroDocked: {
     justifyContent: "flex-end",
     paddingTop: spacing[4],
