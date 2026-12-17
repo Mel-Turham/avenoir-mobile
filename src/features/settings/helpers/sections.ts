@@ -93,6 +93,26 @@ export const sectionGroups: SectionGroup[] = [
       },
     ],
   },
+  ...(__DEV__
+    ? [
+        {
+          label: "Développement",
+          sections: [
+            {
+              id: "snackbar" as const,
+              label: "Snackbars",
+              description:
+                "Essaie chaque état, son rendu et son retour haptique.",
+              icon: {
+                ios: "text.bubble.fill",
+                android: "chat_bubble",
+              } satisfies Glyph,
+              color: "teal" as const,
+            },
+          ],
+        },
+      ]
+    : []),
 ];
 
 export const sectionMeta = Object.fromEntries(

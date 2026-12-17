@@ -3,6 +3,9 @@ import { NativeTabs } from "expo-router/native-tabs";
 
 import { useWorkspace } from "@/features/workspace";
 import { useTheme } from "@/shared/hooks/use-theme";
+import { useSnackbarInset } from "@/shared/utils/snackbar";
+
+const tabBarClearance = 64;
 
 function Tabs() {
   const { colors } = useTheme();
@@ -11,6 +14,7 @@ function Tabs() {
   const segments = useSegments() as string[];
   const inConversation =
     segments.includes("messages") && segments.at(-1) === "[id]";
+  useSnackbarInset(inConversation ? 0 : tabBarClearance);
 
   return (
     <NativeTabs tintColor={colors.primary} hidden={inConversation}>

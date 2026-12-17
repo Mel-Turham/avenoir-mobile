@@ -4,6 +4,8 @@ import { KeyboardProvider } from "react-native-keyboard-controller";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { BlankStack } from "react-native-screen-transitions/expo-router";
 
+import { SnackbarHost } from "@/shared/components/organisms/snackbar-host";
+
 export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
@@ -16,6 +18,7 @@ export default function RootLayout() {
             <BlankStack.Screen name="(auth)" />
             <BlankStack.Screen name="(main)" />
           </BlankStack>
+          <SnackbarHost />
         </KeyboardProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

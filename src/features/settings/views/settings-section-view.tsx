@@ -9,6 +9,7 @@ import { NotificationsView } from "./notifications-view";
 import { ProfileView } from "./profile-view";
 import { RegionView } from "./region-view";
 import { SecurityView } from "./security-view";
+import { SnackbarPlaygroundView } from "./snackbar-playground-view";
 import { WorkspaceView } from "./workspace-view";
 
 const views: Record<SettingsSection, () => React.JSX.Element> = {
@@ -20,6 +21,7 @@ const views: Record<SettingsSection, () => React.JSX.Element> = {
   region: RegionView,
   notifications: NotificationsView,
   integrations: IntegrationsView,
+  snackbar: SnackbarPlaygroundView,
 };
 
 export function SettingsSectionView() {
