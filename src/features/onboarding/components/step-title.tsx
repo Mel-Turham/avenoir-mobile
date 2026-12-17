@@ -12,6 +12,11 @@ type StepTitleProps = {
   active: boolean;
 };
 
+const spaceLabel = {
+  personal: "Espace personnel",
+  team: "Espace d’équipe",
+} as const;
+
 export function StepTitle({ step, active }: StepTitleProps) {
   const titleStyle = useReveal(active, 40, 10);
   const descriptionStyle = useReveal(active, 100, 10);
@@ -19,9 +24,9 @@ export function StepTitle({ step, active }: StepTitleProps) {
   return (
     <View style={styles.container}>
       <Animated.View style={[styles.heading, titleStyle]}>
-        {step.eyebrow ? (
+        {step.space || step.eyebrow ? (
           <ThemedText variant="subheadline" tone="muted" style={styles.eyebrow}>
-            {step.eyebrow}
+            {step.space ? spaceLabel[step.space] : step.eyebrow}
           </ThemedText>
         ) : null}
         <ThemedText
@@ -51,14 +56,15 @@ const styles = StyleSheet.create({
   },
   heading: {
     gap: spacing[2],
+    alignItems: "flex-start",
   },
   eyebrow: {
     fontWeight: "500",
   },
   title: {
-    fontSize: 34,
-    lineHeight: 38,
-    fontWeight: "800",
-    letterSpacing: -0.8,
+    fontSize: 32,
+    lineHeight: 37,
+    fontWeight: "700",
+    letterSpacing: -0.7,
   },
 });

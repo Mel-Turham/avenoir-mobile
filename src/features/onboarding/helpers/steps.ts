@@ -1,4 +1,9 @@
-import type { OnboardingGoal, OnboardingStep, WallTile } from "../types";
+import type {
+  OnboardingStep,
+  TeamMember,
+  UsageOption,
+  WallTile,
+} from "../types";
 
 export const steps: OnboardingStep[] = [
   {
@@ -12,52 +17,76 @@ export const steps: OnboardingStep[] = [
   },
   {
     key: "personal",
-    title: "Planifie ta journée en un coup d’œil.",
+    space: "personal",
+    title: "Ta semaine, au même endroit.",
     description:
-      "Rendez-vous, tâches et créneaux de concentration sur une même vue. Tu sais toujours quoi faire ensuite.",
+      "Rendez-vous, tâches et créneaux de concentration dans ton espace à toi. Tu sais toujours quoi faire ensuite.",
     action: "Continuer",
   },
   {
     key: "team",
-    title: "Partage tes projets avec tes proches.",
+    space: "team",
+    title: "Ton équipe, sur le même planning.",
     description:
-      "Crée un projet, invite ta famille, tes amis ou ton équipe, et répartissez les tâches. Chacun voit qui fait quoi.",
+      "Vois qui est disponible, répartissez les tâches et échangez en direct. Chaque espace d’équipe garde ses propres données.",
     action: "Continuer",
   },
   {
-    key: "goals",
-    title: "Qu’est-ce que tu veux organiser ?",
+    key: "connect",
+    title: "Garde tes outils.",
     description:
-      "On prépare Avenoir selon tes choix. Tu pourras les changer plus tard.",
-    action: "Terminer",
+      "Google Calendar, Outlook et jusqu’à cinq boîtes mail rejoignent ta semaine. Tes e-mails restent chez ton fournisseur.",
+    action: "Continuer",
+  },
+  {
+    key: "start",
+    title: "Comment vas-tu utiliser Avenoir ?",
+    description:
+      "Ton espace personnel est toujours inclus. Tu pourras créer ou rejoindre une équipe à tout moment.",
+    action: "Continuer",
   },
 ];
 
-export const goals: OnboardingGoal[] = [
+export const usageOptions: UsageOption[] = [
+  { key: "personal", title: "Pour moi" },
+  { key: "team", title: "Avec une équipe" },
+];
+
+export const teamMembers: TeamMember[] = [
   {
-    key: "tasks",
-    label: "Organiser mes tâches",
-    icon: { ios: "checklist", android: "checklist" },
+    key: "sarah",
+    name: "Sarah Kone",
+    role: "Direction",
+    color: "purple",
+    presence: "off",
   },
   {
-    key: "focus",
-    label: "Protéger ma concentration",
-    icon: { ios: "moon.fill", android: "dark_mode" },
+    key: "mathis",
+    name: "Mathis Tran",
+    role: "Ventes",
+    color: "teal",
+    presence: "meeting",
   },
   {
-    key: "team",
-    label: "Coordonner mon équipe",
-    icon: { ios: "person.2.fill", android: "group" },
+    key: "hugo",
+    name: "Hugo Bernard",
+    role: "Développement",
+    color: "orange",
+    presence: "available",
   },
   {
-    key: "inbox",
-    label: "Réunir e-mails et agenda",
-    icon: { ios: "tray.full.fill", android: "inbox" },
+    key: "camille",
+    name: "Camille Roy",
+    role: "Produit",
+    color: "pink",
+    presence: "meeting",
   },
   {
-    key: "other",
-    label: "Autre chose",
-    icon: { ios: "ellipsis", android: "more_horiz" },
+    key: "lea",
+    name: "Léa Martin",
+    role: "Design",
+    color: "indigo",
+    presence: "available",
   },
 ];
 

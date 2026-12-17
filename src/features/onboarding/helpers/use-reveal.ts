@@ -20,7 +20,7 @@ export function useRevealValue(active: boolean, delay = 0) {
     }
     value.value = reducedMotion
       ? 1
-      : withDelay(delay, withSpring(1, spring.settle));
+      : withDelay(delay, withSpring(1, spring.gentle));
   }, [active, delay, reducedMotion, value]);
 
   return value;

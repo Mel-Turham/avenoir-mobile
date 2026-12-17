@@ -1,0 +1,16 @@
+{
+  "cli": {
+    "version": ">= 20.3.0",
+    "appVersionSource": "local"
+  },
+  "build": {
+    "remote-device": {
+      "ios": {
+        "simulator": true
+      },
+      "android": {
+        "buildType": "apk"
+      }
+    }
+  }
+}
