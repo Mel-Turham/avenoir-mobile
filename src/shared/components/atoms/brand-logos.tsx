@@ -93,7 +93,7 @@ export function OutlookLogo({ size = 20 }: LogoProps) {
           gradientUnits="userSpaceOnUse"
         >
           <Stop offset="0" stopColor="#20a7fa" stopOpacity={1} />
-          <Stop offset=".4" stopColor="#3bd5ff" stopOpacity={1} />
+          <Stop offset={0.4} stopColor="#3bd5ff" stopOpacity={1} />
           <Stop offset="1" stopColor="#c4b0ff" stopOpacity={1} />
         </LinearGradient>
         <LinearGradient
@@ -106,7 +106,7 @@ export function OutlookLogo({ size = 20 }: LogoProps) {
           gradientUnits="userSpaceOnUse"
         >
           <Stop offset="0" stopColor="#165ad9" stopOpacity={1} />
-          <Stop offset=".501" stopColor="#1880e5" stopOpacity={1} />
+          <Stop offset={0.501} stopColor="#1880e5" stopOpacity={1} />
           <Stop offset="1" stopColor="#8587ff" stopOpacity={1} />
         </LinearGradient>
         <LinearGradient
@@ -118,8 +118,8 @@ export function OutlookLogo({ size = 20 }: LogoProps) {
           gradientTransform="scale(15)"
           gradientUnits="userSpaceOnUse"
         >
-          <Stop offset=".237" stopColor="#448aff" stopOpacity={0} />
-          <Stop offset=".792" stopColor="#0032b1" stopOpacity={0.2} />
+          <Stop offset={0.237} stopColor="#448aff" stopOpacity={0} />
+          <Stop offset={0.792} stopColor="#0032b1" stopOpacity={0.2} />
         </LinearGradient>
         <LinearGradient
           id={`${id}-d`}
@@ -131,7 +131,7 @@ export function OutlookLogo({ size = 20 }: LogoProps) {
           gradientUnits="userSpaceOnUse"
         >
           <Stop offset="0" stopColor="#1a43a6" stopOpacity={1} />
-          <Stop offset=".492" stopColor="#2052cb" stopOpacity={1} />
+          <Stop offset={0.492} stopColor="#2052cb" stopOpacity={1} />
           <Stop offset="1" stopColor="#5f20cb" stopOpacity={1} />
         </LinearGradient>
         <LinearGradient
@@ -144,7 +144,7 @@ export function OutlookLogo({ size = 20 }: LogoProps) {
           gradientUnits="userSpaceOnUse"
         >
           <Stop offset="0" stopColor="#0045b9" stopOpacity={0} />
-          <Stop offset=".67" stopColor="#0d1f69" stopOpacity={0.2} />
+          <Stop offset={0.67} stopColor="#0d1f69" stopOpacity={0.2} />
         </LinearGradient>
         <LinearGradient
           id={`${id}-g`}
@@ -156,7 +156,7 @@ export function OutlookLogo({ size = 20 }: LogoProps) {
           gradientUnits="userSpaceOnUse"
         >
           <Stop offset="0" stopColor="#4dc4ff" stopOpacity={1} />
-          <Stop offset=".196" stopColor="#0fafff" stopOpacity={1} />
+          <Stop offset={0.196} stopColor="#0fafff" stopOpacity={1} />
         </LinearGradient>
         <LinearGradient
           id={`${id}-k`}
@@ -167,8 +167,8 @@ export function OutlookLogo({ size = 20 }: LogoProps) {
           gradientTransform="scale(15)"
           gradientUnits="userSpaceOnUse"
         >
-          <Stop offset=".206" stopColor="#6ce0ff" stopOpacity={1} />
-          <Stop offset=".535" stopColor="#50d5ff" stopOpacity={0} />
+          <Stop offset={0.206} stopColor="#6ce0ff" stopOpacity={1} />
+          <Stop offset={0.535} stopColor="#50d5ff" stopOpacity={0} />
         </LinearGradient>
         <RadialGradient
           id={`${id}-f`}
@@ -180,8 +180,8 @@ export function OutlookLogo({ size = 20 }: LogoProps) {
           gradientTransform="matrix(0 -405.04051 438.393 0 360.027 102.268)"
           gradientUnits="userSpaceOnUse"
         >
-          <Stop offset=".568" stopColor="#275ff0" stopOpacity={0} />
-          <Stop offset=".992" stopColor="#002177" stopOpacity={1} />
+          <Stop offset={0.568} stopColor="#275ff0" stopOpacity={0} />
+          <Stop offset={0.992} stopColor="#002177" stopOpacity={1} />
         </RadialGradient>
         <RadialGradient
           id={`${id}-h`}
@@ -193,8 +193,8 @@ export function OutlookLogo({ size = 20 }: LogoProps) {
           gradientTransform="scale(173.58) rotate(-45 5.168 -1.292)"
           gradientUnits="userSpaceOnUse"
         >
-          <Stop offset=".259" stopColor="#0060d1" stopOpacity={0.4} />
-          <Stop offset=".908" stopColor="#0383f1" stopOpacity={0} />
+          <Stop offset={0.259} stopColor="#0060d1" stopOpacity={0.4} />
+          <Stop offset={0.908} stopColor="#0383f1" stopOpacity={0} />
         </RadialGradient>
         <RadialGradient
           id={`${id}-i`}
@@ -206,7 +206,7 @@ export function OutlookLogo({ size = 20 }: LogoProps) {
           gradientTransform="matrix(357.40702 -468.44593 423.59457 323.18709 159.471 697.08)"
           gradientUnits="userSpaceOnUse"
         >
-          <Stop offset=".732" stopColor="#f4a7f7" stopOpacity={0} />
+          <Stop offset={0.732} stopColor="#f4a7f7" stopOpacity={0} />
           <Stop offset="1" stopColor="#f4a7f7" stopOpacity={0.501961} />
         </RadialGradient>
         <RadialGradient
@@ -220,7 +220,7 @@ export function OutlookLogo({ size = 20 }: LogoProps) {
           gradientUnits="userSpaceOnUse"
         >
           <Stop offset="0" stopColor="#49deff" stopOpacity={1} />
-          <Stop offset=".724" stopColor="#29c3ff" stopOpacity={1} />
+          <Stop offset={0.724} stopColor="#29c3ff" stopOpacity={1} />
         </RadialGradient>
         <RadialGradient
           id={`${id}-l`}
@@ -232,8 +232,8 @@ export function OutlookLogo({ size = 20 }: LogoProps) {
           gradientTransform="rotate(46.924 -378.504 245.25) scale(315.927)"
           gradientUnits="userSpaceOnUse"
         >
-          <Stop offset=".039" stopColor="#0091ff" stopOpacity={1} />
-          <Stop offset=".919" stopColor="#183dad" stopOpacity={1} />
+          <Stop offset={0.039} stopColor="#0091ff" stopOpacity={1} />
+          <Stop offset={0.919} stopColor="#183dad" stopOpacity={1} />
         </RadialGradient>
         <RadialGradient
           id={`${id}-m`}
@@ -245,7 +245,7 @@ export function OutlookLogo({ size = 20 }: LogoProps) {
           gradientTransform="matrix(0 168 -193.782 0 180 491.159)"
           gradientUnits="userSpaceOnUse"
         >
-          <Stop offset=".558" stopColor="#0fa5f7" stopOpacity={0} />
+          <Stop offset={0.558} stopColor="#0fa5f7" stopOpacity={0} />
           <Stop offset="1" stopColor="#74c6ff" stopOpacity={0.501961} />
         </RadialGradient>
       </Defs>
