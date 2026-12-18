@@ -1,56 +1,78 @@
-# Welcome to your Expo app 👋
+# Avenoir — mobile
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Application mobile d’Avenoir : un espace de travail d’équipe qui réunit agenda, tâches, e-mails et messagerie, pensé natif sur iOS et Android.
 
-## Get started
+## Fonctionnalités
 
-1. Install dependencies
+- **Accueil** : résumé de la journée, prochains rendez-vous et activité de l’équipe.
+- **Calendrier** : vues Jour, Semaine et Mois, swipe continu entre les périodes, glisser-déposer des événements et des tâches en vue Jour.
+- **Tâches** : tableau Kanban et liste, statuts personnalisables, échéances, priorités et assignations.
+- **E-mails** : boîte de réception, lecture, rédaction et pièces jointes.
+- **Messagerie** : conversations d’équipe.
+- **Équipe** : membres, invitations, activité et réussites.
+- **Catégories, notifications, espaces de travail et réglages**.
 
-   ```bash
-   npm install
-   ```
+## Stack
 
-2. Start the app
+| Domaine | Outils |
+| --- | --- |
+| Framework | [Expo SDK 58](https://expo.dev), React Native 0.88, React 19 |
+| Langage | TypeScript |
+| Navigation | Expo Router (routes par fichiers, onglets natifs, feuilles natives) |
+| UI native | `@expo/ui` (SwiftUI / Jetpack Compose), `expo-symbols`, `expo-glass-effect`, `expo-blur` |
+| Animations et gestes | Reanimated 4, React Native Worklets, Gesture Handler 3 |
+| Clavier | `react-native-keyboard-controller` |
+| Retours | `expo-haptics` |
+| Qualité | Biome (lint et format), TypeScript strict |
+| Builds | Projets natifs `ios/` et `android/`, EAS |
 
-   ```bash
-   npx expo start
-   ```
+## Démarrer
 
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+Prérequis : Node.js et [Bun](https://bun.sh). Pour compiler : Android Studio (SDK Android, Java 17) et, pour iOS, un Mac avec Xcode.
 
 ```bash
-npm run reset-project
+bun install
+bun run start
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+### Builds natifs
 
-### Other setup steps
+```bash
+bun run android
+bun run ios
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+Version de release Android (APK) :
 
-## Learn more
+```bash
+cd android && ./gradlew assembleRelease
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+Sur Mac, avant le premier build iOS :
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+cd ios && pod install
+```
 
-## Join the community
+## Scripts
 
-Join our community of developers creating universal apps.
+| Commande | Rôle |
+| --- | --- |
+| `bun run start` | Lance le serveur de développement Expo |
+| `bun run android` | Compile et lance l’app Android |
+| `bun run ios` | Compile et lance l’app iOS |
+| `bun run lint` | Vérifie le code avec Biome |
+| `bun run format` | Formate le code avec Biome |
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## Structure
+
+```
+src/
+  app/        Routes Expo Router (auth, onboarding, onglets principaux)
+  features/   Un dossier par fonctionnalité, importé uniquement via son index.ts
+  shared/     Composants, hooks, navigation, thème et utilitaires partagés
+```
+
+## Licence
+
+[MIT](LICENSE) © 2026 Mel Turham
