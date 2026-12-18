@@ -45,3 +45,27 @@ export function formatDuration(minutes: number) {
   if (!hours) return `${rest} min`;
   return rest ? `${hours} h ${String(rest).padStart(2, "0")}` : `${hours} h`;
 }
+
+export function capitalize(value: string) {
+  return value.charAt(0).toUpperCase() + value.slice(1);
+}
+
+export function daysBetween(now: Date, date: Date) {
+  return Math.round(
+    (startOfDay(now).getTime() - startOfDay(date).getTime()) / dayMs,
+  );
+}
+
+export function listTime(date: Date, now: Date, timeFormat: "12h" | "24h") {
+  const days = daysBetween(now, date);
+  if (days === 0) return formatClock(date, timeFormat);
+  if (days === 1) return "Hier";
+  if (days < 7) {
+    return capitalize(date.toLocaleDateString("fr-FR", { weekday: "short" }));
+  }
+  return date.toLocaleDateString("fr-FR", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "2-digit",
+  });
+}

@@ -40,7 +40,7 @@ import {
   createCategory,
   removeCategory,
   useCategories,
-} from "../state/categories-store";
+} from "../store/categories-store";
 import type { Category } from "../types";
 
 type Layout = "cards" | "list";

@@ -1,3 +1,6 @@
+export { ImageViewer, type ViewerState } from "./components/image-viewer";
+export { ImageGrid } from "./components/message-bubble";
+export type { Attachment as ChatAttachment } from "./types";
 export { AddMembersView } from "./views/add-members-view";
 export { ConversationView } from "./views/conversation-view";
 export { ConversationsView } from "./views/conversations-view";

@@ -1,4 +1,5 @@
 import type { TimeFormat } from "@/features/settings";
+import { capitalize } from "@/shared/utils/time";
 
 export const minute = 60_000;
 export const dayMs = 86_400_000;
@@ -44,10 +45,6 @@ const weekdays = [
 ];
 
 export const weekdayLetters = ["D", "L", "M", "M", "J", "V", "S"];
-
-export function capitalize(value: string) {
-  return value.charAt(0).toUpperCase() + value.slice(1);
-}
 
 export function startOfDay(date: Date) {
   const next = new Date(date);

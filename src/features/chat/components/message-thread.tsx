@@ -11,7 +11,7 @@ import { useTheme } from "@/shared/hooks/use-theme";
 import { spacing } from "@/shared/theme";
 import { usePersonAvatarVariant } from "../helpers/avatar-variant";
 import { dayLabel } from "../helpers/format";
-import { deleteMessage } from "../state/chat-store";
+import { deleteMessage } from "../store/chat-store";
 import type { Conversation, DaySection } from "../types";
 import { ImageViewer, type ViewerState } from "./image-viewer";
 import { bubbleMaxWidth, isVoiceOnly, MessageBubble } from "./message-bubble";

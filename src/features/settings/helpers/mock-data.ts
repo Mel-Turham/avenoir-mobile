@@ -103,6 +103,13 @@ export const initialMailAccounts: MailAccount[] = [
     brand: "gmail",
     realtime: "push",
   },
+  {
+    id: "outlook",
+    email: "mel.turham@outlook.fr",
+    label: "Outlook",
+    brand: "outlook",
+    realtime: "push",
+  },
 ];
 
 export const maxMailAccounts = 3;

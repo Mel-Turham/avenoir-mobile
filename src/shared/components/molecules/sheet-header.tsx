@@ -11,6 +11,7 @@ type SheetHeaderProps = {
   confirmLabel: string;
   ready: boolean;
   onConfirm: () => void;
+  onCancel?: () => void;
 };
 
 export function SheetHeader({
@@ -18,6 +19,7 @@ export function SheetHeader({
   confirmLabel,
   ready,
   onConfirm,
+  onCancel = () => router.back(),
 }: SheetHeaderProps) {
   const { colors } = useTheme();
 
@@ -26,7 +28,7 @@ export function SheetHeader({
       <IconButton
         icon={{ ios: "xmark", android: "close" }}
         accessibilityLabel="Annuler"
-        onPress={() => router.back()}
+        onPress={onCancel}
       />
       <ThemedText variant="headline" accessibilityRole="header">
         {title}

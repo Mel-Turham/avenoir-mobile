@@ -13,7 +13,7 @@ import { fieldStyle } from "@/shared/utils/field-style";
 
 import { groupInitials } from "../components/group-avatar";
 import { useChat } from "../hooks/use-chat";
-import { updateGroup } from "../state/chat-store";
+import { updateGroup } from "../store/chat-store";
 
 const nameMax = 60;
 const descriptionMax = 280;

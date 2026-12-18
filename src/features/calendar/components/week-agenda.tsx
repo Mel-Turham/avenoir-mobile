@@ -7,9 +7,9 @@ import type { Task } from "@/features/tasks";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { spacing } from "@/shared/theme";
+import { capitalize } from "@/shared/utils/time";
 
 import {
-  capitalize,
   formatTime,
   isSameDay,
   isToday,

@@ -21,7 +21,7 @@ import {
 import { SharedMedia } from "../components/shared-media";
 import { onlineMemberIds, presenceLabel } from "../helpers/mock-data";
 import { useChat } from "../hooks/use-chat";
-import { createConversation, togglePin } from "../state/chat-store";
+import { createConversation, togglePin } from "../store/chat-store";
 
 const heroSize = 96;
 const tileSize = 44;

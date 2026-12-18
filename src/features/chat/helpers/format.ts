@@ -1,33 +1,8 @@
-import { formatClock, startOfDay } from "@/shared/utils/time";
+import { capitalize, daysBetween, formatClock } from "@/shared/utils/time";
 
 import type { Attachment, Conversation, DaySection, Message } from "../types";
 
 const groupWindow = 5 * 60_000;
-const dayMs = 86_400_000;
-
-function capitalize(text: string) {
-  return text.charAt(0).toUpperCase() + text.slice(1);
-}
-
-function daysBetween(now: Date, date: Date) {
-  return Math.round(
-    (startOfDay(now).getTime() - startOfDay(date).getTime()) / dayMs,
-  );
-}
-
-export function listTime(date: Date, now: Date, timeFormat: "12h" | "24h") {
-  const days = daysBetween(now, date);
-  if (days === 0) return formatClock(date, timeFormat);
-  if (days === 1) return "Hier";
-  if (days < 7) {
-    return capitalize(date.toLocaleDateString("fr-FR", { weekday: "short" }));
-  }
-  return date.toLocaleDateString("fr-FR", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "2-digit",
-  });
-}
 
 export function dayLabel(date: Date, now: Date, timeFormat: "12h" | "24h") {
   const days = daysBetween(now, date);
@@ -85,12 +60,6 @@ export function formatDuration(seconds = 0) {
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
 }
 
-export function formatFileSize(bytes = 0) {
-  if (bytes < 1024) return `${bytes} o`;
-  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} Ko`;
-  return `${(bytes / 1024 / 1024).toFixed(1).replace(".", ",")} Mo`;
-}
-
 export type PreviewKind = "text" | "audio" | "image" | "file" | "link";
 
 export function messagePreview(message: Message): {
@@ -120,56 +89,6 @@ export function messagePreview(message: Message): {
     };
   }
   return { kind: "text", text: body };
-}
-
-export type FileType = {
-  label: string;
-  color:
-    | "red"
-    | "blue"
-    | "green"
-    | "orange"
-    | "gray"
-    | "purple"
-    | "teal"
-    | "pink";
-  document: boolean;
-};
-
-const fileTypes: Record<string, FileType> = {
-  pdf: { label: "PDF", color: "red", document: true },
-  doc: { label: "DOC", color: "blue", document: true },
-  docx: { label: "DOCX", color: "blue", document: true },
-  xls: { label: "XLS", color: "green", document: true },
-  xlsx: { label: "XLSX", color: "green", document: true },
-  csv: { label: "CSV", color: "green", document: true },
-  ppt: { label: "PPT", color: "orange", document: true },
-  pptx: { label: "PPTX", color: "orange", document: true },
-  txt: { label: "TXT", color: "gray", document: true },
-  fig: { label: "FIG", color: "purple", document: false },
-  sketch: { label: "SKT", color: "orange", document: false },
-  psd: { label: "PSD", color: "blue", document: false },
-  ai: { label: "AI", color: "orange", document: false },
-  png: { label: "PNG", color: "teal", document: false },
-  jpg: { label: "JPG", color: "teal", document: false },
-  mp4: { label: "MP4", color: "pink", document: false },
-  mp3: { label: "MP3", color: "pink", document: false },
-  zip: { label: "ZIP", color: "gray", document: false },
-  rar: { label: "RAR", color: "gray", document: false },
-  "7z": { label: "7Z", color: "gray", document: false },
-};
-
-export function fileType(name: string): FileType {
-  const ext = name.includes(".")
-    ? (name.split(".").pop() ?? "").toLowerCase()
-    : "";
-  return (
-    fileTypes[ext] ?? {
-      label: ext.toUpperCase() || "FICHIER",
-      color: "gray",
-      document: false,
-    }
-  );
 }
 
 const urlPattern =

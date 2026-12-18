@@ -25,7 +25,7 @@ import { groupMessages } from "../helpers/format";
 import { useChat } from "../hooks/use-chat";
 import { useSendSound } from "../hooks/use-send-sound";
 import { useTypingSimulation } from "../hooks/use-typing-simulation";
-import { markRead, sendMessage } from "../state/chat-store";
+import { markRead, sendMessage } from "../store/chat-store";
 
 export function ConversationView() {
   const { id } = useLocalSearchParams<{ id: string }>();
