@@ -31,7 +31,7 @@ import { surfaces } from "../helpers/meta";
 import { useTasks } from "../providers/tasks-provider";
 import type { Task, TaskColumn, TaskStatus } from "../types";
 import { BoardCard } from "./board-card";
-import { BoardColumn } from "./board-column";
+import { BoardColumn, BoardColumnSkeleton } from "./board-column";
 import { cardLayout, type DragStart } from "./draggable-card";
 import { StatusLabel } from "./status-label";
 
@@ -628,6 +628,28 @@ export function BoardView({
           <BoardCard task={activeTask} onOpen={() => {}} onToggle={() => {}} />
         </Animated.View>
       ) : null}
+    </View>
+  );
+}
+
+const skeletonColumns = ["b1", "b2"];
+
+export function BoardViewSkeleton({ height }: { height: number }) {
+  const { width } = useWindowDimensions();
+  const columnWidth = width - spacing[4] * 2 - peek;
+
+  return (
+    <View style={{ height }}>
+      <ScrollView
+        horizontal
+        scrollEnabled={false}
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.board}
+      >
+        {skeletonColumns.map((key) => (
+          <BoardColumnSkeleton key={key} width={columnWidth} height={height} />
+        ))}
+      </ScrollView>
     </View>
   );
 }

@@ -1,46 +1,43 @@
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { type ComponentRef, useEffect, useMemo, useRef, useState } from "react";
-import {
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  View,
-} from "react-native";
+import { Platform, Pressable, StyleSheet, View } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
-import Animated from "react-native-reanimated";
+import Animated, { useAnimatedRef } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useSettings } from "@/features/settings";
 import { type Task, tasksOn, useTasks } from "@/features/tasks";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
+import { useFirstLoad } from "@/shared/hooks/use-first-load";
 import { useMaterialIcons } from "@/shared/hooks/use-material-icons";
+import { usePullRefresh } from "@/shared/hooks/use-pull-refresh";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { radius, screenBottom, spacing } from "@/shared/theme";
 import { groupedFill } from "@/shared/utils/color";
 
 import { AllDayBanner } from "../components/all-day-banner";
 import { CalendarControls } from "../components/calendar-controls";
-import { DayTimeline, hourHeight } from "../components/day-timeline";
+import { CalendarHeaderTitle } from "../components/calendar-header-title";
+import { DayTimeline } from "../components/day-timeline";
 import { MonthView } from "../components/month-view";
+import { PeriodPage } from "../components/period-page";
 import { TaskChip } from "../components/task-chip";
-import { WeekAgenda } from "../components/week-agenda";
+import { WeekAgenda, WeekAgendaSkeleton } from "../components/week-agenda";
 import { WeekStrip } from "../components/week-strip";
 import { categoryOf } from "../helpers/categories";
 import {
-  addDays,
-  addMonths,
-  dayLabel,
   isSameDay,
-  monthLabel,
   monthWeeks,
+  periodIndex,
+  shiftPeriod,
   startOfDay,
   weekDays,
-  weekRangeLabel,
 } from "../helpers/dates";
 import { dayItems, eventsOn } from "../helpers/events";
-import { usePeriodSwipe } from "../helpers/use-period-swipe";
+import { movedEvent, movedTask } from "../helpers/move";
+import { useDragAutoScroll } from "../helpers/use-drag-auto-scroll";
+import { usePeriodPager } from "../helpers/use-period-pager";
 import { useEvents } from "../providers/events-provider";
 import type { CalendarEvent, CalendarView as View_ } from "../types";
 
@@ -57,23 +54,26 @@ export function CalendarView() {
   const { colors, scheme } = useTheme();
   const insets = useSafeAreaInsets();
   const { settings, updateSettings } = useSettings();
+  const { loading, reload } = useFirstLoad("calendar");
+  const refresh = usePullRefresh(reload);
   const { category: categoryFilter } = useLocalSearchParams<{
     category?: string;
   }>();
-  const { events: allEvents } = useEvents();
+  const { events: allEvents, saveEvent } = useEvents();
   const filterCategory = categoryFilter ? categoryOf(categoryFilter) : null;
   const events = categoryFilter
     ? allEvents.filter((event) => event.categoryId === categoryFilter)
     : allEvents;
-  const { tasks: allTasks } = useTasks();
+  const { tasks: allTasks, update: updateTask } = useTasks();
+  const [dragging, setDragging] = useState(false);
   const tasks = categoryFilter
     ? allTasks.filter((task) => task.categoryId === categoryFilter)
     : allTasks;
   const now = useNow();
   const [view, setViewState] = useState<View_>(settings.defaultView);
   const [selected, setSelected] = useState(() => startOfDay(new Date()));
-  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
-  const [timelineTop, setTimelineTop] = useState<number | null>(null);
+  const scrollRef = useAnimatedRef<Animated.ScrollView>();
+  const autoScroll = useDragAutoScroll(scrollRef, 100);
   const agendaTop = useRef(0);
   const sectionTops = useRef(new Map<string, number>());
   const pendingScroll = useRef(false);
@@ -98,16 +98,6 @@ export function CalendarView() {
     () => monthWeeks(selected, settings.weekStartsOn),
     [selected, settings.weekStartsOn],
   );
-  const counts = days.map((day) => dayItems(events, tasks, day).length);
-  const allDay = eventsOn(events, selected).filter((event) => event.allDay);
-  const allDayTasks = tasksOn(tasks, selected).filter((task) => !task.dueTime);
-
-  const title =
-    view === "month"
-      ? monthLabel(selected)
-      : view === "week"
-        ? weekRangeLabel(weekDays(selected, settings.weekStartsOn))
-        : dayLabel(selected);
 
   const onToday =
     view === "month"
@@ -117,30 +107,48 @@ export function CalendarView() {
         ? days.some((day) => isSameDay(day, now))
         : isSameDay(selected, now);
 
-  useEffect(() => {
-    if (view !== "day" || timelineTop === null) return;
-    scrollRef.current?.scrollTo({
-      y: timelineTop + settings.dayStartHour * hourHeight - spacing[4],
-      animated: false,
-    });
-  }, [view, timelineTop, settings.dayStartHour]);
+  const index = periodIndex(selected, view, settings.weekStartsOn);
+  const pager = usePeriodPager(
+    index,
+    (direction) =>
+      setSelected((current) => shiftPeriod(current, view, direction)),
+    !dragging,
+  );
 
-  function shift(direction: 1 | -1) {
-    setSelected((current) =>
-      view === "month"
-        ? addMonths(current, direction)
-        : addDays(current, view === "week" ? direction * 7 : direction),
-    );
+  function moveEvent(event: CalendarEvent, minutes: number) {
+    saveEvent(movedEvent(event, minutes));
   }
 
-  const swipe = usePeriodSwipe(shift, `${view}-${selected.toDateString()}`);
+  function moveTask(task: Task, minutes: number) {
+    updateTask(task.id, movedTask(task, minutes));
+  }
 
-  function setView(next: View_) {
-    setTimelineTop(null);
+  const [neighboursFor, setNeighboursFor] = useState(view);
+
+  useEffect(() => {
+    if (neighboursFor === view) return;
+    const timer = setTimeout(() => setNeighboursFor(view), 150);
+    return () => clearTimeout(timer);
+  }, [view, neighboursFor]);
+
+  function navigate(date: Date, next: View_ = view) {
+    pager.sync(periodIndex(date, next, settings.weekStartsOn));
+    setSelected(date);
     setViewState(next);
   }
 
+  function setView(next: View_) {
+    navigate(selected, next);
+  }
+
   const collapsedHeader = insets.top + (ios ? 44 : 64);
+  const monthRef = useRef<ComponentRef<typeof View>>(null);
+  const [monthTop, setMonthTop] = useState<number | null>(null);
+  const [controlsTop, setControlsTop] = useState<number | null>(null);
+  const monthSpace =
+    monthTop !== null && controlsTop !== null
+      ? controlsTop - spacing[3] - monthTop
+      : undefined;
 
   function scrollToSection(day: Date) {
     const top = sectionTops.current.get(day.toDateString());
@@ -169,9 +177,146 @@ export function CalendarView() {
     });
   }
 
+  function visibleDays(date: Date) {
+    const all = weekDays(date, settings.weekStartsOn);
+    return settings.showWeekends
+      ? all
+      : all.filter((day) => !settings.weekendDays.includes(day.getDay()));
+  }
+
+  function renderPeriod(page: Date, center: boolean) {
+    const pageDays = center ? days : visibleDays(page);
+    const pageWeeks = center ? weeks : monthWeeks(page, settings.weekStartsOn);
+    const pageAllDay = eventsOn(events, page).filter((event) => event.allDay);
+    const pageAllDayTasks = tasksOn(tasks, page).filter(
+      (task) => !task.dueTime,
+    );
+
+    return (
+      <>
+        {view === "month" ? (
+          <View
+            ref={center ? monthRef : undefined}
+            onLayout={
+              center
+                ? () =>
+                    monthRef.current?.measureInWindow((_, y) => setMonthTop(y))
+                : undefined
+            }
+          >
+            <MonthView
+              month={page}
+              weeks={pageWeeks}
+              availableHeight={monthSpace}
+              events={events}
+              tasks={tasks}
+              weekendDays={settings.weekendDays}
+              onSelectDay={(day) => navigate(day, "day")}
+            />
+          </View>
+        ) : (
+          <View style={styles.strip}>
+            <WeekStrip
+              days={pageDays}
+              selected={page}
+              counts={pageDays.map(
+                (day) => dayItems(events, tasks, day).length,
+              )}
+              onSelect={(day) => {
+                navigate(day);
+                if (view === "week") {
+                  pendingScroll.current = true;
+                  scrollToSection(day);
+                }
+              }}
+            />
+          </View>
+        )}
+        {view === "week" ? (
+          <View
+            onLayout={
+              center
+                ? (event) => {
+                    agendaTop.current = event.nativeEvent.layout.y;
+                  }
+                : undefined
+            }
+          >
+            {loading ? (
+              <WeekAgendaSkeleton />
+            ) : (
+              <WeekAgenda
+                days={pageDays}
+                selected={page}
+                onSectionLayout={(key, y) => {
+                  if (!center) return;
+                  sectionTops.current.set(key, y);
+                  if (pendingScroll.current && key === page.toDateString()) {
+                    scrollToSection(page);
+                  }
+                }}
+                events={events}
+                tasks={tasks}
+                timeFormat={settings.timeFormat}
+                now={now}
+                onOpen={open}
+                onOpenTask={openTask}
+              />
+            )}
+          </View>
+        ) : null}
+        {view === "day" ? (
+          <>
+            {!loading && pageAllDay.length + pageAllDayTasks.length > 0 ? (
+              <View style={styles.allDay}>
+                {pageAllDay.map((event) => (
+                  <AllDayBanner
+                    key={event.id}
+                    event={event}
+                    onPress={() => open(event)}
+                  />
+                ))}
+                {pageAllDayTasks.map((task) => (
+                  <TaskChip
+                    key={task.id}
+                    task={task}
+                    timeFormat={settings.timeFormat}
+                    onOpen={() => openTask(task)}
+                    style={styles.allDayTask}
+                  />
+                ))}
+              </View>
+            ) : null}
+            <DayTimeline
+              day={page}
+              events={events}
+              tasks={tasks}
+              timeFormat={settings.timeFormat}
+              now={now}
+              onOpen={open}
+              onOpenTask={openTask}
+              onCreate={create}
+              loading={loading}
+              onDragChange={setDragging}
+              autoScroll={autoScroll}
+              onMoveEvent={moveEvent}
+              onMoveTask={moveTask}
+            />
+          </>
+        ) : null}
+      </>
+    );
+  }
+
   return (
     <>
-      <Stack.Screen options={{ title }} />
+      <CalendarHeaderTitle
+        selected={selected}
+        view={view}
+        weekStartsOn={settings.weekStartsOn}
+        index={index}
+        position={pager.position}
+      />
       <Stack.Toolbar placement="right">
         <Stack.Toolbar.Button
           icon={ios ? "magnifyingglass" : icons.search}
@@ -212,8 +357,10 @@ export function CalendarView() {
           onPress={() => create()}
         />
       </Stack.Toolbar>
-      <ScrollView
+      <Animated.ScrollView
         ref={scrollRef}
+        refreshControl={refresh}
+        scrollEnabled={!dragging}
         style={{ backgroundColor: colors.background }}
         contentInsetAdjustmentBehavior="automatic"
         showsVerticalScrollIndicator={false}
@@ -245,112 +392,33 @@ export function CalendarView() {
             </Pressable>
           </View>
         ) : null}
-        <GestureDetector gesture={swipe.gesture}>
-          <Animated.View style={[styles.content, swipe.style]}>
-            {view === "month" ? (
-              <MonthView
-                month={selected}
-                weeks={weeks}
-                events={events}
-                tasks={tasks}
-                weekendDays={settings.weekendDays}
-                onSelectDay={(day) => {
-                  setSelected(day);
-                  setView("day");
-                }}
-              />
-            ) : (
-              <View style={styles.strip}>
-                <WeekStrip
-                  days={days}
-                  selected={selected}
-                  counts={counts}
-                  onSelect={(day) => {
-                    setSelected(day);
-                    if (view === "week") {
-                      pendingScroll.current = true;
-                      scrollToSection(day);
-                    }
-                  }}
-                />
-              </View>
-            )}
-            {view === "week" ? (
-              <View
-                onLayout={(event) => {
-                  agendaTop.current = event.nativeEvent.layout.y;
-                }}
+        <GestureDetector gesture={pager.gesture}>
+          <View>
+            {(neighboursFor === view ? [-1, 0, 1] : [0]).map((offset) => (
+              <PeriodPage
+                key={`${view}-${index + offset}`}
+                index={index + offset}
+                position={pager.position}
+                width={pager.width}
+                center={offset === 0}
+                style={styles.content}
               >
-                <WeekAgenda
-                  days={days}
-                  selected={selected}
-                  onSectionLayout={(key, y) => {
-                    sectionTops.current.set(key, y);
-                    if (
-                      pendingScroll.current &&
-                      key === selected.toDateString()
-                    ) {
-                      scrollToSection(selected);
-                    }
-                  }}
-                  events={events}
-                  tasks={tasks}
-                  timeFormat={settings.timeFormat}
-                  now={now}
-                  onOpen={open}
-                  onOpenTask={openTask}
-                />
-              </View>
-            ) : null}
-            {view === "day" ? (
-              <>
-                {allDay.length + allDayTasks.length > 0 ? (
-                  <View style={styles.allDay}>
-                    {allDay.map((event) => (
-                      <AllDayBanner
-                        key={event.id}
-                        event={event}
-                        onPress={() => open(event)}
-                      />
-                    ))}
-                    {allDayTasks.map((task) => (
-                      <TaskChip
-                        key={task.id}
-                        task={task}
-                        timeFormat={settings.timeFormat}
-                        onOpen={() => openTask(task)}
-                        style={styles.allDayTask}
-                      />
-                    ))}
-                  </View>
-                ) : null}
-                <View
-                  onLayout={(layoutEvent) =>
-                    setTimelineTop(layoutEvent.nativeEvent.layout.y)
-                  }
-                >
-                  <DayTimeline
-                    day={selected}
-                    events={events}
-                    tasks={tasks}
-                    timeFormat={settings.timeFormat}
-                    now={now}
-                    onOpen={open}
-                    onOpenTask={openTask}
-                    onCreate={create}
-                  />
-                </View>
-              </>
-            ) : null}
-          </Animated.View>
+                {renderPeriod(
+                  shiftPeriod(selected, view, offset),
+                  offset === 0,
+                )}
+              </PeriodPage>
+            ))}
+          </View>
         </GestureDetector>
-      </ScrollView>
+      </Animated.ScrollView>
       <CalendarControls
         view={view}
         active={!onToday}
         onChangeView={setView}
-        onToday={() => setSelected(startOfDay(new Date()))}
+        onToday={() => navigate(startOfDay(new Date()))}
         style={{ bottom: insets.bottom + spacing[2] }}
+        onLayout={(event) => setControlsTop(event.nativeEvent.layout.y)}
       />
     </>
   );

@@ -10,6 +10,7 @@ export {
   priorityMeta,
   surfaces as taskSurfaces,
 } from "./helpers/meta";
+export { dragDelay } from "./helpers/use-long-press-drag";
 export { TasksProvider, useTasks } from "./providers/tasks-provider";
 export type { Task, TaskPriority } from "./types";
 export { NewBoardView } from "./views/new-board-view";

@@ -1,6 +1,11 @@
 import { SymbolView } from "expo-symbols";
 import { StyleSheet, View } from "react-native";
-
+import {
+  Skeleton,
+  SkeletonCircle,
+  SkeletonLine,
+  SkeletonRing,
+} from "@/shared/components/atoms/skeleton";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { Surface } from "@/shared/components/molecules/surface";
 import { useTheme } from "@/shared/hooks/use-theme";
@@ -126,6 +131,43 @@ function Stat({ value, label }: { value: string; label: string }) {
         {label}
       </ThemedText>
     </View>
+  );
+}
+
+const cardStats = ["planned", "events", "tasks"];
+
+export function MemberCardSkeleton({ index }: { index: number }) {
+  const { scheme } = useTheme();
+  const names = ["48%", "60%", "42%"] as const;
+
+  return (
+    <Surface style={styles.card}>
+      <View style={styles.head}>
+        <SkeletonCircle size={48} />
+        <View style={styles.identity}>
+          <SkeletonLine
+            variant="headline"
+            width={names[index % names.length]}
+          />
+          <SkeletonLine variant="footnote" width="66%" />
+          <SkeletonLine variant="footnote" width="38%" />
+        </View>
+        <Skeleton width={18} height={4} radius={radius.full} />
+      </View>
+      <View style={[styles.stats, { backgroundColor: groupedFill[scheme] }]}>
+        <SkeletonRing />
+        {cardStats.map((key) => (
+          <View key={key} style={styles.stat}>
+            <SkeletonLine variant="headline" width={40} />
+            <SkeletonLine variant="caption2" width={52} />
+          </View>
+        ))}
+      </View>
+      <View style={styles.footer}>
+        <SkeletonLine variant="caption1" width={84} />
+        <SkeletonLine variant="caption1" width={120} />
+      </View>
+    </Surface>
   );
 }
 

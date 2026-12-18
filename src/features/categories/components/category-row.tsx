@@ -1,6 +1,6 @@
 import { SymbolView } from "expo-symbols";
 import { StyleSheet, View } from "react-native";
-
+import { Skeleton, SkeletonLine } from "@/shared/components/atoms/skeleton";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { spacing } from "@/shared/theme";
@@ -58,6 +58,33 @@ export function CategoryRow({
         weight="semibold"
         tintColor={colors.mutedForeground}
       />
+    </View>
+  );
+}
+
+export function CategoryRowSkeleton({ index }: { index: number }) {
+  const widths = ["46%", "58%", "38%", "52%", "42%"] as const;
+
+  return (
+    <View style={styles.row}>
+      <View style={styles.mark}>
+        <Skeleton
+          width={categoryMarkSize}
+          height={categoryMarkSize}
+          radius={6}
+        />
+      </View>
+      <View style={styles.main}>
+        <View style={styles.top}>
+          <View style={styles.name}>
+            <SkeletonLine width={widths[index % widths.length]} />
+          </View>
+          <SkeletonLine variant="subheadline" width={44} />
+        </View>
+        <Skeleton height={4} radius={2} />
+        <SkeletonLine variant="caption1" width="72%" />
+      </View>
+      <Skeleton width={8} height={13} radius={2} />
     </View>
   );
 }

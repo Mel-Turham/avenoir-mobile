@@ -4,12 +4,16 @@ import { Fragment, useMemo, useState } from "react";
 import { Platform, ScrollView, StyleSheet, View } from "react-native";
 
 import { useSettings } from "@/features/settings";
+import { useWorkspace } from "@/features/workspace";
 import { Button } from "@/shared/components/atoms/button";
 import { Divider } from "@/shared/components/atoms/divider";
 import { EmptyState } from "@/shared/components/molecules/empty-state";
+import { InboxRowSkeleton } from "@/shared/components/molecules/inbox-row-skeleton";
 import { SearchField } from "@/shared/components/molecules/search-field";
 import { SwipeActions } from "@/shared/components/molecules/swipe-actions";
+import { useFirstLoad } from "@/shared/hooks/use-first-load";
 import { useMaterialIcons } from "@/shared/hooks/use-material-icons";
+import { usePullRefresh } from "@/shared/hooks/use-pull-refresh";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { screenBottom, spacing } from "@/shared/theme";
 import { normalizeText } from "@/shared/utils/text";
@@ -20,6 +24,8 @@ import { messagePreview } from "../helpers/format";
 import { useChat } from "../hooks/use-chat";
 import { markRead, markUnread, togglePin } from "../store/chat-store";
 import type { ChatFilter } from "../types";
+
+const skeletonKeys = ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8"];
 
 export function ConversationsView() {
   const { colors } = useTheme();
@@ -34,6 +40,9 @@ export function ConversationsView() {
     colors.foreground,
   );
 
+  const { workspace } = useWorkspace();
+  const { loading, reload } = useFirstLoad(`conversations-${workspace.id}`);
+  const refresh = usePullRefresh(reload);
   const term = normalizeText(query.trim());
   const visible = summaries.filter((summary) => {
     if (filter !== "all" && summary.conversation.kind !== filter) return false;
@@ -84,6 +93,7 @@ export function ConversationsView() {
       </Stack.Toolbar>
 
       <ScrollView
+        refreshControl={refresh}
         contentInsetAdjustmentBehavior="automatic"
         stickyHeaderIndices={[0]}
         keyboardDismissMode="on-drag"
@@ -98,7 +108,19 @@ export function ConversationsView() {
             onChangeText={setQuery}
           />
         </View>
-        {summaries.length === 0 ? (
+        {loading ? (
+          <>
+            <ChatFilterChips value={filter} onChange={setFilter} />
+            <View style={styles.list}>
+              {skeletonKeys.map((key, index) => (
+                <Fragment key={key}>
+                  {index > 0 ? <Divider style={styles.divider} /> : null}
+                  <InboxRowSkeleton index={index} />
+                </Fragment>
+              ))}
+            </View>
+          </>
+        ) : summaries.length === 0 ? (
           <EmptyState
             illustration="chat"
             title="Aucune discussion"

@@ -1,6 +1,6 @@
 import { SymbolView } from "expo-symbols";
-import { FlatList, Platform, StyleSheet, View } from "react-native";
-
+import { FlatList, Platform, ScrollView, StyleSheet, View } from "react-native";
+import { Skeleton, SkeletonLine } from "@/shared/components/atoms/skeleton";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { Surface } from "@/shared/components/molecules/surface";
 import { useTheme } from "@/shared/hooks/use-theme";
@@ -76,6 +76,34 @@ export function KpiStrip({ items }: { items: Kpi[] }) {
       style={styles.list}
       contentContainerStyle={styles.content}
     />
+  );
+}
+
+const skeletonCards = ["k1", "k2", "k3"];
+
+export function KpiStripSkeleton() {
+  return (
+    <ScrollView
+      horizontal
+      scrollEnabled={false}
+      showsHorizontalScrollIndicator={false}
+      style={styles.list}
+      contentContainerStyle={styles.content}
+    >
+      {skeletonCards.map((key) => (
+        <Surface key={key} radius={radius["2xl"]} style={styles.card}>
+          <View style={styles.label}>
+            <Skeleton width={16} height={16} radius={radius.sm} />
+            <SkeletonLine variant="footnote" width={64} />
+          </View>
+          <View>
+            <SkeletonLine variant="title2" width={70} />
+            <SkeletonLine variant="caption1" width="92%" />
+            <SkeletonLine variant="caption1" width="58%" />
+          </View>
+        </Surface>
+      ))}
+    </ScrollView>
   );
 }
 

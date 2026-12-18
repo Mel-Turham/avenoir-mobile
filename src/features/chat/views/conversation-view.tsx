@@ -11,6 +11,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useSettings } from "@/features/settings";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
+import { useFirstLoad } from "@/shared/hooks/use-first-load";
 import { useMaterialIcons } from "@/shared/hooks/use-material-icons";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { spacing } from "@/shared/theme";
@@ -19,7 +20,11 @@ import { ChatBackdrop } from "../components/chat-backdrop";
 import { ChatTitle } from "../components/chat-title";
 import { Composer, type OutgoingMessage } from "../components/composer";
 import { EdgeBlur } from "../components/edge-blur";
-import { avatarSize, MessageThread } from "../components/message-thread";
+import {
+  avatarSize,
+  MessageThread,
+  MessageThreadSkeleton,
+} from "../components/message-thread";
 import { GroupChatContext } from "../helpers/avatar-variant";
 import { groupMessages } from "../helpers/format";
 import { useChat } from "../hooks/use-chat";
@@ -32,6 +37,7 @@ export function ConversationView() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const { settings } = useSettings();
+  const { loading } = useFirstLoad(`conversation-${id}`);
   const { summaries, state, meId, memberOf } = useChat();
   const scroll = useRef<ComponentRef<typeof KeyboardChatScrollView>>(null);
   const [composerHeight, setComposerHeight] = useState(64);
@@ -166,14 +172,18 @@ export function ConversationView() {
             { paddingTop: 60, paddingBottom: composerHeight + spacing[3] },
           ]}
         >
-          <MessageThread
-            conversation={conversation}
-            sections={sections}
-            meId={meId}
-            memberOf={memberOf}
-            now={now}
-            timeFormat={settings.timeFormat}
-          />
+          {loading ? (
+            <MessageThreadSkeleton />
+          ) : (
+            <MessageThread
+              conversation={conversation}
+              sections={sections}
+              meId={meId}
+              memberOf={memberOf}
+              now={now}
+              timeFormat={settings.timeFormat}
+            />
+          )}
           {recorders.length ? (
             <ActivityIndicator
               members={recorders}

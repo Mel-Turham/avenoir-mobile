@@ -4,7 +4,9 @@ import { Platform, ScrollView, StyleSheet } from "react-native";
 
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { EmptyState } from "@/shared/components/molecules/empty-state";
+import { useFirstLoad } from "@/shared/hooks/use-first-load";
 import { useMaterialIcons } from "@/shared/hooks/use-material-icons";
+import { usePullRefresh } from "@/shared/hooks/use-pull-refresh";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { screenBottom, spacing } from "@/shared/theme";
 
@@ -12,7 +14,10 @@ import {
   type InvitationFilter,
   InvitationFilterChips,
 } from "../components/invitation-filter";
-import { InvitationList } from "../components/invitation-list";
+import {
+  InvitationList,
+  InvitationListSkeleton,
+} from "../components/invitation-list";
 import { invitationStatus, invitationStatusLabels } from "../helpers/members";
 import { useTeam } from "../hooks/use-team";
 
@@ -33,6 +38,8 @@ const empty: Record<InvitationFilter, string> = {
 export function InvitationsView() {
   const { colors } = useTheme();
   const { workspace, invitations, now, canManage } = useTeam();
+  const { loading, reload } = useFirstLoad(`invitations-${workspace.id}`);
+  const refresh = usePullRefresh(reload);
   const icons = useMaterialIcons({ invite: "person_add" }, colors.foreground);
   const [filter, setFilter] = useState<InvitationFilter>("pending");
   const statuses = invitations.map((invitation) =>
@@ -68,6 +75,7 @@ export function InvitationsView() {
         </Stack.Toolbar>
       ) : null}
       <ScrollView
+        refreshControl={refresh}
         contentInsetAdjustmentBehavior="automatic"
         showsVerticalScrollIndicator={false}
         style={{ backgroundColor: colors.background }}
@@ -84,7 +92,9 @@ export function InvitationsView() {
           counts={counts}
           onChange={setFilter}
         />
-        {visible.length ? (
+        {loading ? (
+          <InvitationListSkeleton />
+        ) : visible.length ? (
           <InvitationList
             workspaceId={workspace.id}
             invitations={visible}

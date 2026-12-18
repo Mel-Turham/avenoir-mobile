@@ -2,7 +2,7 @@ import * as Haptics from "expo-haptics";
 import { useId, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import Svg, { Defs, G, Line, Pattern, Rect } from "react-native-svg";
-
+import { Skeleton } from "@/shared/components/atoms/skeleton";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { radius, spacing } from "@/shared/theme";
@@ -247,7 +247,65 @@ export function HatchedBarChart({
   );
 }
 
+const skeletonBars = [
+  { key: "s1", value: 0.55 },
+  { key: "s2", value: 0.8 },
+  { key: "s3", value: 0.4 },
+  { key: "s4", value: 0.95 },
+  { key: "s5", value: 0.65 },
+  { key: "s6", value: 0.2 },
+  { key: "s7", value: 0.3 },
+];
+const skeletonTicks = ["t0", "t1", "t2", "t3"];
+
+export function HatchedBarChartSkeleton({
+  plotHeight = defaultPlotHeight,
+}: {
+  plotHeight?: number;
+}) {
+  return (
+    <View style={styles.chart}>
+      <View style={[styles.axis, styles.skeletonAxis, { height: plotHeight }]}>
+        {skeletonTicks.map((key) => (
+          <Skeleton key={key} width={24} height={9} />
+        ))}
+      </View>
+      <View style={styles.plot}>
+        <View style={[styles.skeletonBars, { height: plotHeight }]}>
+          {skeletonBars.map((bar) => (
+            <View key={bar.key} style={styles.skeletonSlot}>
+              <Skeleton
+                width="62%"
+                height={plotHeight * bar.value}
+                radius={radius.sm}
+              />
+            </View>
+          ))}
+        </View>
+        <View style={styles.labels}>
+          {skeletonBars.map((bar) => (
+            <View key={bar.key} style={styles.skeletonSlot}>
+              <Skeleton width={18} height={9} />
+            </View>
+          ))}
+        </View>
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  skeletonAxis: {
+    justifyContent: "space-between",
+  },
+  skeletonBars: {
+    flexDirection: "row",
+    alignItems: "flex-end",
+  },
+  skeletonSlot: {
+    flex: 1,
+    alignItems: "center",
+  },
   chart: {
     flexDirection: "row",
     gap: spacing[1],

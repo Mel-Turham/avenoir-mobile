@@ -5,10 +5,17 @@ import { Fragment, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 
 import { Divider } from "@/shared/components/atoms/divider";
+import {
+  Skeleton,
+  SkeletonLine,
+  SkeletonRing,
+} from "@/shared/components/atoms/skeleton";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { ConfirmDialog } from "@/shared/components/molecules/confirm-dialog";
 import { EmptyState } from "@/shared/components/molecules/empty-state";
 import { Surface } from "@/shared/components/molecules/surface";
+import { useFirstLoad } from "@/shared/hooks/use-first-load";
+import { usePullRefresh } from "@/shared/hooks/use-pull-refresh";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { radius, screenBottom, spacing } from "@/shared/theme";
 import type { Glyph } from "@/shared/types/glyph";
@@ -40,6 +47,8 @@ export function MemberView() {
   const { colors } = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { workspace, entries, canManage, timeFormat } = useTeam();
+  const { loading, reload } = useFirstLoad(`member-${id}`);
+  const refresh = usePullRefresh(reload);
   const [removing, setRemoving] = useState(false);
   const entry = entries.find((item) => item.member.id === id);
 
@@ -167,6 +176,7 @@ export function MemberView() {
       </Stack.Toolbar>
 
       <ScrollView
+        refreshControl={refresh}
         contentInsetAdjustmentBehavior="automatic"
         showsVerticalScrollIndicator={false}
         style={{ backgroundColor: colors.background }}
@@ -198,7 +208,6 @@ export function MemberView() {
             </ThemedText>
           </View>
         </View>
-
         <View style={styles.quick}>
           {quick.map((item) => (
             <Pressable
@@ -229,129 +238,137 @@ export function MemberView() {
             </Pressable>
           ))}
         </View>
-
-        <Surface radius={radius["2xl"]} style={styles.group}>
-          {details.map((item, index) => (
-            <Fragment key={item.key}>
-              {index > 0 ? <Divider style={styles.divider} /> : null}
-              <Pressable
-                disabled={!item.onPress}
-                onPress={item.onPress}
-                style={styles.detail}
-              >
-                <SymbolView
-                  name={item.icon}
-                  size={17}
-                  tintColor={colors.mutedForeground}
-                  style={styles.icon}
-                />
-                <View style={styles.flex}>
-                  <ThemedText variant="caption1" tone="muted">
-                    {item.label}
-                  </ThemedText>
-                  <ThemedText
-                    variant="body"
-                    tone={item.onPress ? "primary" : "default"}
-                    numberOfLines={1}
+        {loading ? (
+          <MemberDetailsSkeleton />
+        ) : (
+          <>
+            <Surface radius={radius["2xl"]} style={styles.group}>
+              {details.map((item, index) => (
+                <Fragment key={item.key}>
+                  {index > 0 ? <Divider style={styles.divider} /> : null}
+                  <Pressable
+                    disabled={!item.onPress}
+                    onPress={item.onPress}
+                    style={styles.detail}
                   >
-                    {item.value}
-                  </ThemedText>
-                </View>
-              </Pressable>
-            </Fragment>
-          ))}
-        </Surface>
-
-        <View style={styles.section}>
-          <ThemedText variant="footnote" tone="muted" style={styles.label}>
-            CETTE SEMAINE
-          </ThemedText>
-          <Surface radius={radius["2xl"]} style={styles.week}>
-            <LoadRing value={stats.load} size={64} stroke={6} />
-            <Stat value={formatDuration(stats.weekMinutes)} label="Planifié" />
-            <Stat value={String(stats.weekEvents)} label="Événements" />
-            <Stat value={String(stats.openTasks)} label="Tâches ouvertes" />
-          </Surface>
-        </View>
-
-        <View style={styles.section}>
-          <ThemedText variant="footnote" tone="muted" style={styles.label}>
-            PROCHAINS ÉVÉNEMENTS
-          </ThemedText>
-          <Surface radius={radius["2xl"]} style={styles.group}>
-            {stats.upcoming.length === 0 ? (
-              <EmptyState
-                illustration="calendar"
-                width={110}
-                message="Aucun événement à venir"
-              />
-            ) : (
-              stats.upcoming.map((event, index) => (
-                <Fragment key={event.id}>
-                  {index > 0 ? <Divider style={styles.divider} /> : null}
-                  <View style={styles.detail}>
-                    <View
-                      style={[
-                        styles.bar,
-                        { backgroundColor: colors.system[event.color] },
-                      ]}
+                    <SymbolView
+                      name={item.icon}
+                      size={17}
+                      tintColor={colors.mutedForeground}
+                      style={styles.icon}
                     />
                     <View style={styles.flex}>
-                      <ThemedText variant="body" numberOfLines={1}>
-                        {event.title}
+                      <ThemedText variant="caption1" tone="muted">
+                        {item.label}
                       </ThemedText>
-                      <ThemedText variant="footnote" tone="muted">
-                        {shortDay(event.start)} ·{" "}
-                        {event.allDay
-                          ? "Toute la journée"
-                          : formatClock(event.start, timeFormat)}
+                      <ThemedText
+                        variant="body"
+                        tone={item.onPress ? "primary" : "default"}
+                        numberOfLines={1}
+                      >
+                        {item.value}
                       </ThemedText>
                     </View>
-                  </View>
+                  </Pressable>
                 </Fragment>
-              ))
-            )}
-          </Surface>
-        </View>
+              ))}
+            </Surface>
 
-        <View style={styles.section}>
-          <ThemedText variant="footnote" tone="muted" style={styles.label}>
-            {`TÂCHES OUVERTES · ${stats.openTasks}`}
-          </ThemedText>
-          <Surface radius={radius["2xl"]} style={styles.group}>
-            {stats.open.length === 0 ? (
-              <EmptyState
-                illustration="done"
-                width={110}
-                message="Aucune tâche ouverte"
-              />
-            ) : (
-              stats.open.map((task, index) => (
-                <Fragment key={task.id}>
-                  {index > 0 ? <Divider style={styles.divider} /> : null}
-                  <View style={styles.detail}>
-                    <View
-                      style={[
-                        styles.circle,
-                        { borderColor: colors.system[task.color] },
-                      ]}
-                    />
-                    <View style={styles.flex}>
-                      <ThemedText variant="body" numberOfLines={1}>
-                        {task.title}
-                      </ThemedText>
-                      <ThemedText variant="footnote" tone="muted">
-                        {task.dueDate
-                          ? `Échéance ${shortDay(task.dueDate)}`
-                          : "Sans échéance"}
-                      </ThemedText>
-                    </View>
-                  </View>
-                </Fragment>
-              ))
-            )}
-          </Surface>
-        </View>
+            <View style={styles.section}>
+              <ThemedText variant="footnote" tone="muted" style={styles.label}>
+                CETTE SEMAINE
+              </ThemedText>
+              <Surface radius={radius["2xl"]} style={styles.week}>
+                <LoadRing value={stats.load} size={64} stroke={6} />
+                <Stat
+                  value={formatDuration(stats.weekMinutes)}
+                  label="Planifié"
+                />
+                <Stat value={String(stats.weekEvents)} label="Événements" />
+                <Stat value={String(stats.openTasks)} label="Tâches ouvertes" />
+              </Surface>
+            </View>
+
+            <View style={styles.section}>
+              <ThemedText variant="footnote" tone="muted" style={styles.label}>
+                PROCHAINS ÉVÉNEMENTS
+              </ThemedText>
+              <Surface radius={radius["2xl"]} style={styles.group}>
+                {stats.upcoming.length === 0 ? (
+                  <EmptyState
+                    illustration="calendar"
+                    width={110}
+                    message="Aucun événement à venir"
+                  />
+                ) : (
+                  stats.upcoming.map((event, index) => (
+                    <Fragment key={event.id}>
+                      {index > 0 ? <Divider style={styles.divider} /> : null}
+                      <View style={styles.detail}>
+                        <View
+                          style={[
+                            styles.bar,
+                            { backgroundColor: colors.system[event.color] },
+                          ]}
+                        />
+                        <View style={styles.flex}>
+                          <ThemedText variant="body" numberOfLines={1}>
+                            {event.title}
+                          </ThemedText>
+                          <ThemedText variant="footnote" tone="muted">
+                            {shortDay(event.start)} ·{" "}
+                            {event.allDay
+                              ? "Toute la journée"
+                              : formatClock(event.start, timeFormat)}
+                          </ThemedText>
+                        </View>
+                      </View>
+                    </Fragment>
+                  ))
+                )}
+              </Surface>
+            </View>
+
+            <View style={styles.section}>
+              <ThemedText variant="footnote" tone="muted" style={styles.label}>
+                {`TÂCHES OUVERTES · ${stats.openTasks}`}
+              </ThemedText>
+              <Surface radius={radius["2xl"]} style={styles.group}>
+                {stats.open.length === 0 ? (
+                  <EmptyState
+                    illustration="done"
+                    width={110}
+                    message="Aucune tâche ouverte"
+                  />
+                ) : (
+                  stats.open.map((task, index) => (
+                    <Fragment key={task.id}>
+                      {index > 0 ? <Divider style={styles.divider} /> : null}
+                      <View style={styles.detail}>
+                        <View
+                          style={[
+                            styles.circle,
+                            { borderColor: colors.system[task.color] },
+                          ]}
+                        />
+                        <View style={styles.flex}>
+                          <ThemedText variant="body" numberOfLines={1}>
+                            {task.title}
+                          </ThemedText>
+                          <ThemedText variant="footnote" tone="muted">
+                            {task.dueDate
+                              ? `Échéance ${shortDay(task.dueDate)}`
+                              : "Sans échéance"}
+                          </ThemedText>
+                        </View>
+                      </View>
+                    </Fragment>
+                  ))
+                )}
+              </Surface>
+            </View>
+          </>
+        )}
       </ScrollView>
 
       <ConfirmDialog
@@ -366,6 +383,71 @@ export function MemberView() {
         }}
         onDismiss={() => setRemoving(false)}
       />
+    </>
+  );
+}
+
+const skeletonDetails = ["d1", "d2", "d3"];
+const skeletonUpcoming = ["u1", "u2"];
+const skeletonStats = ["planned", "events", "tasks"];
+
+function MemberDetailsSkeleton() {
+  return (
+    <>
+      <Surface radius={radius["2xl"]} style={styles.group}>
+        {skeletonDetails.map((key, index) => (
+          <Fragment key={key}>
+            {index > 0 ? <Divider style={styles.divider} /> : null}
+            <View style={styles.detail}>
+              <View style={styles.icon}>
+                <Skeleton width={18} height={18} radius={radius.sm} />
+              </View>
+              <View style={styles.flex}>
+                <SkeletonLine variant="caption1" width={64} />
+                <SkeletonLine width={index === 1 ? "44%" : "58%"} />
+              </View>
+            </View>
+          </Fragment>
+        ))}
+      </Surface>
+      <View style={styles.section}>
+        <View style={styles.label}>
+          <SkeletonLine variant="footnote" width={96} />
+        </View>
+        <Surface radius={radius["2xl"]} style={styles.week}>
+          <SkeletonRing size={64} stroke={6} />
+          {skeletonStats.map((key) => (
+            <View key={key} style={styles.stat}>
+              <SkeletonLine variant="title3" width={40} />
+              <SkeletonLine variant="caption2" width={56} />
+            </View>
+          ))}
+        </Surface>
+      </View>
+      <View style={styles.section}>
+        <View style={styles.label}>
+          <SkeletonLine variant="footnote" width={140} />
+        </View>
+        <Surface radius={radius["2xl"]} style={styles.group}>
+          {skeletonUpcoming.map((key, index) => (
+            <Fragment key={key}>
+              {index > 0 ? <Divider style={styles.divider} /> : null}
+              <View style={styles.detail}>
+                <Skeleton
+                  width={4}
+                  height={34}
+                  radius={2}
+                  style={styles.barSlot}
+                />
+                <View style={styles.flex}>
+                  <SkeletonLine width={index ? "48%" : "62%"} />
+                  <SkeletonLine variant="footnote" width="30%" />
+                </View>
+              </View>
+            </Fragment>
+          ))}
+        </Surface>
+      </View>
     </>
   );
 }
@@ -472,6 +554,9 @@ const styles = StyleSheet.create({
     width: 4,
     height: 34,
     borderRadius: 2,
+    marginHorizontal: 8,
+  },
+  barSlot: {
     marginHorizontal: 8,
   },
   circle: {

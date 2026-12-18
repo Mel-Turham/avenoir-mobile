@@ -21,6 +21,7 @@ import {
   DetailRow,
   SectionLabel,
 } from "../components/detail-group";
+import { taskStart } from "../helpers/calendar";
 import { addDays, nextWeekday, referenceToday, toKey } from "../helpers/dates";
 import { priorityMeta, priorityOrder, surfaces } from "../helpers/meta";
 import {
@@ -58,33 +59,48 @@ function formatTime(date: Date) {
 export function NewTaskView({ switcher }: { switcher?: ReactNode }) {
   const { colors, scheme } = useTheme();
   const insets = useSafeAreaInsets();
-  const params = useLocalSearchParams<{ status?: TaskStatus }>();
-  const { add, columns } = useTasks();
-  const [title, setTitle] = useState("");
-  const [details, setDetails] = useState("");
-  const [priority, setPriority] = useState<TaskPriority>("medium");
+  const params = useLocalSearchParams<{ status?: TaskStatus; id?: string }>();
+  const { add, update, columns, tasks } = useTasks();
+  const existing = params.id
+    ? tasks.find((task) => task.id === params.id)
+    : undefined;
+  const [title, setTitle] = useState(existing?.title ?? "");
+  const [details, setDetails] = useState(existing?.description ?? "");
+  const [priority, setPriority] = useState<TaskPriority>(
+    existing?.priority ?? "medium",
+  );
   const [status, setStatus] = useState<TaskStatus>(
-    params.status ?? columns[0]?.id ?? "todo",
+    existing?.status ?? params.status ?? columns[0]?.id ?? "todo",
   );
   const categories = useCategories();
-  const [category, setCategory] = useState<string>(categories[0]?.id ?? "");
-  const [assignee, setAssignee] = useState<string>(noneValue);
-  const [date, setDate] = useState<Date | null>(null);
-  const [timed, setTimed] = useState(false);
+  const [category, setCategory] = useState<string>(
+    existing?.categoryId ?? categories[0]?.id ?? "",
+  );
+  const [assignee, setAssignee] = useState<string>(
+    existing?.assigneeId ?? noneValue,
+  );
+  const [date, setDate] = useState<Date | null>(() =>
+    existing?.dueDate
+      ? (taskStart(existing) ?? atTime(existing.dueDate, 9, 0))
+      : null,
+  );
+  const [timed, setTimed] = useState(Boolean(existing?.dueTime));
   const ready = title.trim().length > 0;
 
   function save() {
     if (!ready) return;
-    add({
+    const values = {
       title: title.trim(),
       description: details.trim() || undefined,
       status,
       priority,
       categoryId: category,
-      dueDate: date ?? undefined,
+      dueDate: date ? atTime(date, 0, 0) : undefined,
       dueTime: date && timed ? formatTime(date) : undefined,
       assigneeId: assignee === noneValue ? undefined : assignee,
-    });
+    };
+    if (existing) update(existing.id, values);
+    else add(values);
     router.back();
   }
 
@@ -100,8 +116,8 @@ export function NewTaskView({ switcher }: { switcher?: ReactNode }) {
       ]}
     >
       <SheetHeader
-        title="Nouvelle tâche"
-        confirmLabel="Créer la tâche"
+        title={existing ? "Modifier la tâche" : "Nouvelle tâche"}
+        confirmLabel={existing ? "Enregistrer" : "Créer la tâche"}
         ready={ready}
         onConfirm={save}
       />
@@ -112,6 +128,7 @@ export function NewTaskView({ switcher }: { switcher?: ReactNode }) {
           <TextInput
             accessibilityLabel="Titre de la tâche"
             placeholder="Titre de la tâche"
+            defaultValue={title}
             placeholderTextColor={colors.placeholder}
             selectionColor={colors.primary}
             onChangeText={setTitle}
@@ -127,6 +144,7 @@ export function NewTaskView({ switcher }: { switcher?: ReactNode }) {
           <TextInput
             accessibilityLabel="Détails"
             placeholder="Détails, liens…"
+            defaultValue={details}
             placeholderTextColor={colors.placeholder}
             selectionColor={colors.primary}
             multiline

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { isTaskCompleted, type Task } from "@/features/tasks";
@@ -12,6 +13,7 @@ import type { CalendarEvent } from "../types";
 import { eventTone } from "./event-tone";
 
 type MonthViewProps = {
+  availableHeight?: number;
   month: Date;
   weeks: Date[][];
   events: CalendarEvent[];
@@ -29,13 +31,25 @@ export function MonthView({
   tasks,
   weekendDays,
   onSelectDay,
+  availableHeight,
 }: MonthViewProps) {
+  const [headerHeight, setHeaderHeight] = useState(0);
+  const rowHeight =
+    availableHeight === undefined
+      ? 122
+      : Math.max(
+          96,
+          Math.floor((availableHeight - headerHeight) / weeks.length),
+        );
   const { colors, scheme } = useTheme();
   const grid = withAlpha(colors.foreground, scheme === "dark" ? 0.16 : 0.12);
 
   return (
     <View style={styles.month}>
-      <View style={styles.row}>
+      <View
+        style={styles.row}
+        onLayout={(event) => setHeaderHeight(event.nativeEvent.layout.height)}
+      >
         {weeks[0].map((day) => (
           <ThemedText
             key={day.getDay()}
@@ -47,10 +61,15 @@ export function MonthView({
           </ThemedText>
         ))}
       </View>
-      {weeks.map((week) => (
+      {weeks.map((week, weekIndex) => (
         <View
           key={week[0].toISOString()}
-          style={[styles.row, styles.week, { borderColor: grid }]}
+          style={[
+            styles.row,
+            styles.week,
+            weekIndex === weeks.length - 1 && styles.lastWeek,
+            { borderColor: grid },
+          ]}
         >
           {week.map((day, index) => {
             const inMonth = day.getMonth() === month.getMonth();
@@ -67,7 +86,7 @@ export function MonthView({
                 style={[
                   styles.cell,
                   index < week.length - 1 && styles.divided,
-                  { borderColor: grid },
+                  { borderColor: grid, minHeight: rowHeight },
                 ]}
               >
                 <View
@@ -176,6 +195,9 @@ const styles = StyleSheet.create({
   week: {
     borderTopWidth: 1,
   },
+  lastWeek: {
+    borderBottomWidth: 1,
+  },
   divided: {
     borderRightWidth: 1,
   },
@@ -190,7 +212,6 @@ const styles = StyleSheet.create({
   },
   cell: {
     flex: 1,
-    minHeight: 122,
     alignItems: "center",
     gap: 4,
     paddingHorizontal: 1.5,

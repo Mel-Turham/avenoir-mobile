@@ -69,3 +69,6 @@ export function listTime(date: Date, now: Date, timeFormat: "12h" | "24h") {
     year: "2-digit",
   });
 }
+
+export const wait = (ms: number) =>
+  new Promise<void>((resolve) => setTimeout(resolve, ms));

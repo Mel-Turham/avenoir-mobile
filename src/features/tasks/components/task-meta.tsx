@@ -2,6 +2,7 @@ import { SymbolView } from "expo-symbols";
 import { StyleSheet, View } from "react-native";
 
 import { categoryOf } from "@/features/categories";
+import { Skeleton, SkeletonLine } from "@/shared/components/atoms/skeleton";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { radius, spacing } from "@/shared/theme";
@@ -61,6 +62,20 @@ export function TaskMeta({
           </ThemedText>
         </View>
       ) : null}
+    </View>
+  );
+}
+
+export function TaskMetaSkeleton({ pill = false }: { pill?: boolean }) {
+  return (
+    <View style={styles.meta}>
+      {pill ? (
+        <Skeleton width={72} height={18} radius={radius.full} />
+      ) : (
+        <SkeletonLine variant="caption2" width={64} />
+      )}
+      <Skeleton width={14} height={10} radius={2} />
+      <SkeletonLine variant="caption2" width={44} />
     </View>
   );
 }

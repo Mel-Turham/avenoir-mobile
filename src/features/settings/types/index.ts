@@ -100,4 +100,5 @@ export type SettingsSection =
   | "region"
   | "notifications"
   | "integrations"
-  | "snackbar";
+  | "snackbar"
+  | "skeleton";

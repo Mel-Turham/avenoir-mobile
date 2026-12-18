@@ -3,7 +3,7 @@ import { type ComponentRef, memo, type ReactNode, type Ref } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
 import Animated, { FadeIn, type SharedValue } from "react-native-reanimated";
-
+import { Skeleton } from "@/shared/components/atoms/skeleton";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { EmptyState } from "@/shared/components/molecules/empty-state";
 import { useTheme } from "@/shared/hooks/use-theme";
@@ -14,9 +14,9 @@ import { cardGap } from "../helpers/board-dnd";
 import { surfaces } from "../helpers/meta";
 import { useLongPressDrag } from "../helpers/use-long-press-drag";
 import type { Task, TaskColumn, TaskStatus } from "../types";
-import { BoardCard } from "./board-card";
+import { BoardCard, BoardCardSkeleton } from "./board-card";
 import { cardLayout, DraggableCard, type DragStart } from "./draggable-card";
-import { StatusLabel } from "./status-label";
+import { StatusLabel, StatusLabelSkeleton } from "./status-label";
 
 type BoardColumnProps = {
   column: TaskColumn;
@@ -213,6 +213,45 @@ export const BoardColumn = memo(function BoardColumn({
     </View>
   );
 });
+
+const skeletonCards = ["k1", "k2", "k3"];
+
+export function BoardColumnSkeleton({
+  width,
+  height,
+}: {
+  width: number;
+  height: number;
+}) {
+  const { scheme } = useTheme();
+
+  return (
+    <View
+      style={[
+        styles.column,
+        {
+          width,
+          height,
+          backgroundColor: surfaces[scheme].column,
+          borderColor: "transparent",
+        },
+      ]}
+    >
+      <View style={styles.header}>
+        <StatusLabelSkeleton />
+        <View style={styles.actions}>
+          <Skeleton width={15} height={15} radius={4} />
+          <Skeleton width={15} height={15} radius={4} />
+        </View>
+      </View>
+      <View style={styles.cards}>
+        {skeletonCards.map((key, index) => (
+          <BoardCardSkeleton key={key} index={index} />
+        ))}
+      </View>
+    </View>
+  );
+}
 
 const styles = StyleSheet.create({
   hidden: {

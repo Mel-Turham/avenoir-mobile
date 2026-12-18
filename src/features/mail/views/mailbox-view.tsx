@@ -1,22 +1,19 @@
 import * as Haptics from "expo-haptics";
 import { router, Stack } from "expo-router";
 import { Fragment, useMemo, useState } from "react";
-import {
-  Platform,
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  View,
-} from "react-native";
+import { Platform, ScrollView, StyleSheet, View } from "react-native";
 
 import { Button } from "@/shared/components/atoms/button";
 import { Divider } from "@/shared/components/atoms/divider";
 import { EmptyState } from "@/shared/components/molecules/empty-state";
 import { FilterChips } from "@/shared/components/molecules/filter-chips";
+import { InboxRowSkeleton } from "@/shared/components/molecules/inbox-row-skeleton";
 import { SearchField } from "@/shared/components/molecules/search-field";
 import { SelectMenu } from "@/shared/components/molecules/select-menu";
 import { SwipeActions } from "@/shared/components/molecules/swipe-actions";
+import { useFirstLoad } from "@/shared/hooks/use-first-load";
 import { useMaterialIcons } from "@/shared/hooks/use-material-icons";
+import { usePullRefresh } from "@/shared/hooks/use-pull-refresh";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { screenBottom, spacing } from "@/shared/theme";
 import { snackbar } from "@/shared/utils/snackbar";
@@ -48,14 +45,17 @@ function matches(mail: Mail, term: string) {
   ].some((value) => normalizeText(value).includes(term));
 }
 
+const mailSkeletons = ["m1", "m2", "m3", "m4", "m5", "m6", "m7", "m8"];
+
 export function MailboxView() {
+  const { loading, reload } = useFirstLoad("mailbox");
+  const refresh = usePullRefresh(reload);
   const { colors } = useTheme();
   const { accounts, mails, timeFormat } = useMail();
   const [scope, setScope] = useState<string>(UNIFIED_INBOX);
   const [folder, setFolder] = useState<MailFolderRole>("inbox");
   const [filter, setFilter] = useState<MailFilter>("all");
   const [query, setQuery] = useState("");
-  const [refreshing, setRefreshing] = useState(false);
   const now = useMemo(() => new Date(), []);
   const ios = Platform.OS === "ios";
   const icons = useMaterialIcons(
@@ -103,11 +103,6 @@ export function MailboxView() {
     });
   }
 
-  function refresh() {
-    setRefreshing(true);
-    setTimeout(() => setRefreshing(false), 900);
-  }
-
   const compose = () => router.push("/messages/mail/compose");
 
   if (accounts.length === 0) {
@@ -115,6 +110,7 @@ export function MailboxView() {
       <>
         <Stack.Screen options={{ title: "E-mails" }} />
         <ScrollView
+          refreshControl={refresh}
           contentInsetAdjustmentBehavior="automatic"
           style={{ backgroundColor: colors.background }}
           contentContainerStyle={styles.scroll}
@@ -165,15 +161,13 @@ export function MailboxView() {
       </Stack.Toolbar>
 
       <ScrollView
+        refreshControl={refresh}
         contentInsetAdjustmentBehavior="automatic"
         stickyHeaderIndices={[0]}
         keyboardDismissMode="on-drag"
         showsVerticalScrollIndicator={false}
         style={{ backgroundColor: colors.background }}
         contentContainerStyle={styles.scroll}
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={refresh} />
-        }
       >
         <View style={[styles.header, { backgroundColor: colors.background }]}>
           <SearchField
@@ -250,7 +244,16 @@ export function MailboxView() {
           />
         </ScrollView>
 
-        {visible.length === 0 ? (
+        {loading ? (
+          <View style={styles.list}>
+            {mailSkeletons.map((key, index) => (
+              <Fragment key={key}>
+                {index > 0 ? <Divider style={styles.divider} /> : null}
+                <InboxRowSkeleton index={index} lines={2} />
+              </Fragment>
+            ))}
+          </View>
+        ) : visible.length === 0 ? (
           <EmptyState
             illustration={
               term ? "search" : filter === "unread" ? "done" : "inbox"

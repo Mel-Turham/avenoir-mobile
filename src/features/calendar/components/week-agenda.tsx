@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 
 import type { TimeFormat } from "@/features/settings";
 import type { Task } from "@/features/tasks";
+import { SkeletonLine } from "@/shared/components/atoms/skeleton";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { spacing } from "@/shared/theme";
@@ -19,7 +20,7 @@ import {
 } from "../helpers/dates";
 import { dayItems, type GridItem, gridItemStart } from "../helpers/events";
 import type { CalendarEvent } from "../types";
-import { AgendaRow } from "./event-card";
+import { AgendaRow, AgendaRowSkeleton } from "./event-card";
 import { NowLine } from "./now-line";
 import { TaskChip } from "./task-chip";
 
@@ -186,6 +187,30 @@ function PastChevron({ open }: { open: boolean }) {
   );
 }
 
+const skeletonDays = [
+  { key: "w1", rows: ["e1", "e2"] },
+  { key: "w2", rows: ["e3"] },
+  { key: "w3", rows: ["e4", "e5"] },
+];
+
+export function WeekAgendaSkeleton() {
+  return (
+    <View style={styles.agenda}>
+      {skeletonDays.map((day) => (
+        <View key={day.key} style={styles.section}>
+          <View style={[styles.sectionHeader, styles.skeletonHeader]}>
+            <SkeletonLine variant="headline" width={104} />
+            <SkeletonLine variant="subheadline" width={56} />
+          </View>
+          {day.rows.map((key, index) => (
+            <AgendaRowSkeleton key={key} index={index} />
+          ))}
+        </View>
+      ))}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   agenda: {
     gap: spacing[6],
@@ -228,5 +253,8 @@ const styles = StyleSheet.create({
   },
   sectionLabel: {
     fontWeight: "600",
+  },
+  skeletonHeader: {
+    alignItems: "center",
   },
 });

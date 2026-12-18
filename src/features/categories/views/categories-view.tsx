@@ -14,14 +14,19 @@ import { SearchField } from "@/shared/components/molecules/search-field";
 import { SegmentedControl } from "@/shared/components/molecules/segmented-control";
 import { SelectMenu } from "@/shared/components/molecules/select-menu";
 import { Surface } from "@/shared/components/molecules/surface";
+import { useFirstLoad } from "@/shared/hooks/use-first-load";
 import { useMaterialIcons } from "@/shared/hooks/use-material-icons";
+import { usePullRefresh } from "@/shared/hooks/use-pull-refresh";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { screenBottom, spacing } from "@/shared/theme";
-import { CategoryCard } from "../components/category-card";
+import {
+  CategoryCard,
+  CategoryCardSkeleton,
+} from "../components/category-card";
 import { CategoryLink } from "../components/category-link";
 import { categoryMarkSize } from "../components/category-mark";
 import type { CategoryActions } from "../components/category-menu";
-import { CategoryRow } from "../components/category-row";
+import { CategoryRow, CategoryRowSkeleton } from "../components/category-row";
 import { CATEGORY_NAME_MAX } from "../helpers/limits";
 import {
   type CategorySortKey,
@@ -54,6 +59,8 @@ type CategoriesViewProps = {
   onReassign: (fromId: string, toId: string) => void;
 };
 
+const skeletonKeys = ["c1", "c2", "c3", "c4", "c5"];
+
 export function CategoriesView({
   events,
   tasks,
@@ -63,6 +70,8 @@ export function CategoriesView({
   const { colors } = useTheme();
   const { settings } = useSettings();
   const categories = useCategories();
+  const { loading, reload } = useFirstLoad("categories");
+  const refresh = usePullRefresh(reload);
   const [query, setQuery] = useState("");
   const [sortKey, setSortKey] = useState<CategorySortKey>("week");
   const [dir, setDir] = useState<SortDirection>("desc");
@@ -215,6 +224,7 @@ export function CategoriesView({
       ) : null}
 
       <ScrollView
+        refreshControl={refresh}
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
@@ -314,7 +324,31 @@ export function CategoriesView({
               />
             </View>
 
-            {visible.length === 0 ? (
+            {loading ? (
+              layout === "cards" ? (
+                <View style={styles.cards}>
+                  {skeletonKeys.slice(0, 3).map((key) => (
+                    <CategoryCardSkeleton key={key} />
+                  ))}
+                </View>
+              ) : (
+                <Surface>
+                  {skeletonKeys.map((key, index) => (
+                    <View key={key}>
+                      {index > 0 ? (
+                        <View
+                          style={[
+                            styles.separator,
+                            { backgroundColor: colors.border },
+                          ]}
+                        />
+                      ) : null}
+                      <CategoryRowSkeleton index={index} />
+                    </View>
+                  ))}
+                </Surface>
+              )
+            ) : visible.length === 0 ? (
               <EmptyState
                 illustration="search"
                 title="Aucun résultat"

@@ -3,6 +3,10 @@ import { Children, Fragment, type ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { Divider } from "@/shared/components/atoms/divider";
+import {
+  SkeletonCircle,
+  SkeletonLine,
+} from "@/shared/components/atoms/skeleton";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { EmptyState } from "@/shared/components/molecules/empty-state";
 import { Surface } from "@/shared/components/molecules/surface";
@@ -114,6 +118,41 @@ export function ActivityRow({
 }
 
 const markerWidth = 18;
+
+const activityWidths = ["64%", "52%", "72%", "46%", "58%"] as const;
+
+export function ActivityRowSkeleton({ index }: { index: number }) {
+  return (
+    <View style={styles.row}>
+      <View style={styles.marker}>
+        <SkeletonCircle size={18} />
+      </View>
+      <View style={styles.text}>
+        <SkeletonLine width={activityWidths[index % activityWidths.length]} />
+        <SkeletonLine variant="footnote" width="40%" />
+      </View>
+    </View>
+  );
+}
+
+const skeletonRows = ["a1", "a2", "a3", "a4", "a5"];
+
+export function ActivityListSkeleton({ rows = 3 }: { rows?: number }) {
+  return (
+    <Surface style={styles.card}>
+      <View style={styles.head}>
+        <SkeletonLine variant="headline" width={80} />
+        <SkeletonLine variant="subheadline" width={64} />
+      </View>
+      {skeletonRows.slice(0, rows).map((key, index) => (
+        <Fragment key={key}>
+          {index > 0 ? <Divider style={styles.divider} /> : null}
+          <ActivityRowSkeleton index={index} />
+        </Fragment>
+      ))}
+    </Surface>
+  );
+}
 
 const styles = StyleSheet.create({
   card: {
