@@ -1,23 +1,103 @@
 import { router, Stack } from "expo-router";
-import { ScrollView, StyleSheet } from "react-native";
+import { SymbolView } from "expo-symbols";
+import { useMemo, useState } from "react";
+import { Platform, ScrollView, StyleSheet, View } from "react-native";
 
+import { useSettings } from "@/features/settings";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
-import { KpiGrid } from "@/shared/components/molecules/kpi-grid";
+import { HatchedBarChart } from "@/shared/components/molecules/hatched-bar-chart";
+import { KpiStrip } from "@/shared/components/molecules/kpi-strip";
+import { SegmentedControl } from "@/shared/components/molecules/segmented-control";
+import { Surface } from "@/shared/components/molecules/surface";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { spacing } from "@/shared/theme";
-import { formatDuration } from "@/shared/utils/time";
 
 import { AchievementRow } from "../components/achievement-row";
 import { ActivityList } from "../components/activity-list";
-import { PerformanceCard } from "../components/performance-card";
-import { WeekCard } from "../components/week-card";
+import { summarizeActivity } from "../helpers/activity";
 import { useMyActivity } from "../hooks/use-my-activity";
+import type { ActivityPeriod } from "../types";
 
 const previewCount = 5;
 
+const roundedFont = Platform.select({
+  ios: "ui-rounded",
+  default: undefined,
+});
+
+const periods: Record<
+  ActivityPeriod,
+  { label: string; current: string; previous: string; step: number }
+> = {
+  week: {
+    label: "Semaine",
+    current: "Cette semaine",
+    previous: "la semaine dernière",
+    step: 4,
+  },
+  month: {
+    label: "Mois",
+    current: "Ce mois-ci",
+    previous: "le mois dernier",
+    step: 8,
+  },
+  year: {
+    label: "Année",
+    current: "Cette année",
+    previous: "l’an dernier",
+    step: 40,
+  },
+};
+
+function plural(count: number, word: string) {
+  return `${count} ${word}${count > 1 ? "s" : ""}`;
+}
+
 export function MyActivityView() {
   const { colors } = useTheme();
-  const { stats, now } = useMyActivity();
+  const { settings } = useSettings();
+  const { achievements, completions, now } = useMyActivity();
+  const [period, setPeriod] = useState<ActivityPeriod>("week");
+  const meta = periods[period];
+
+  const summary = useMemo(
+    () =>
+      summarizeActivity({
+        completions,
+        period,
+        now,
+        weekStartsOn: settings.weekStartsOn,
+      }),
+    [completions, period, now, settings.weekStartsOn],
+  );
+
+  const done = achievements.filter(
+    (item) =>
+      item.date.getTime() >= summary.range.start.getTime() &&
+      item.date.getTime() < summary.range.end.getTime(),
+  );
+  const delta = summary.total - summary.previous;
+  const trend =
+    delta > 0
+      ? {
+          icon: { ios: "arrow.up.right", android: "trending_up" } as const,
+          color: colors.system.green,
+          text: `${delta} de plus qu’à ce stade ${meta.previous}`,
+        }
+      : delta < 0
+        ? {
+            icon: {
+              ios: "arrow.down.right",
+              android: "trending_down",
+            } as const,
+            color: colors.system.orange,
+            text: `${-delta} de moins qu’à ce stade ${meta.previous}`,
+          }
+        : {
+            icon: { ios: "equal", android: "drag_handle" } as const,
+            color: colors.mutedForeground,
+            text: `Autant qu’à ce stade ${meta.previous}`,
+          };
 
   return (
     <>
@@ -28,76 +108,114 @@ export function MyActivityView() {
         style={{ backgroundColor: colors.background }}
         contentContainerStyle={styles.scroll}
       >
-        <ThemedText variant="subheadline" tone="muted">
-          Vos performances sur vos tâches et votre semaine.
-        </ThemedText>
+        <SegmentedControl
+          value={period}
+          onChange={setPeriod}
+          options={(Object.keys(periods) as ActivityPeriod[]).map((value) => ({
+            value,
+            label: periods[value].label,
+          }))}
+        />
 
-        <PerformanceCard stats={stats} />
-
-        <KpiGrid
+        <KpiStrip
           items={[
             {
-              key: "done",
-              label: "Terminées",
-              value: String(stats.doneTasks),
-              caption: `sur ${stats.totalTasks} tâches`,
-              icon: { ios: "checkmark.circle.fill", android: "check_circle" },
+              key: "streak",
+              label: "Série",
+              value: plural(summary.streak, "jour"),
+              caption: summary.streak
+                ? "d’affilée avec une tâche terminée"
+                : "Terminez une tâche pour la lancer",
+              icon: { ios: "flame.fill", android: "local_fire_department" },
+              color: "orange",
+            },
+            {
+              key: "on-time",
+              label: "À l’heure",
+              value:
+                summary.onTime === null
+                  ? "—"
+                  : `${Math.round(summary.onTime * 100)} %`,
+              caption: "terminées avant l’échéance",
+              icon: { ios: "clock.fill", android: "schedule" },
               color: "green",
             },
             {
-              key: "overdue",
-              label: "En retard",
-              value: String(stats.overdue),
-              caption: stats.overdue ? "échéances dépassées" : "aucun retard",
-              icon: {
-                ios: "exclamationmark.circle.fill",
-                android: "error",
-              },
-              color: stats.overdue ? "red" : "gray",
+              key: "priority",
+              label: "Prioritaires",
+              value: String(summary.highPriority),
+              caption: "tâches haute priorité bouclées",
+              icon: { ios: "flag.fill", android: "flag" },
+              color: "red",
             },
             {
-              key: "week",
-              label: "Échéances tenues",
-              value: `${stats.doneThisWeek}/${stats.dueThisWeek}`,
-              caption: "prévues cette semaine",
-              icon: { ios: "flag.checkered", android: "flag" },
-              color: "purple",
-            },
-            {
-              key: "held",
-              label: "Événements tenus",
-              value: String(stats.heldEvents),
-              caption: `${formatDuration(stats.spentMinutes)} passées`,
-              icon: { ios: "calendar", android: "calendar_today" },
+              key: "rhythm",
+              label: "Rythme",
+              value: summary.perActiveDay.toLocaleString("fr-FR", {
+                maximumFractionDigits: 1,
+              }),
+              caption: `tâches par jour actif · ${plural(summary.activeDays, "jour")}`,
+              icon: { ios: "bolt.fill", android: "bolt" },
               color: "blue",
             },
           ]}
         />
 
-        <WeekCard
-          weekDays={stats.weekDays}
-          dailyMinutes={stats.dailyMinutes}
-          total={stats.spentMinutes}
-          now={now}
-        />
+        <Surface style={styles.card}>
+          <View style={styles.summary}>
+            <ThemedText variant="subheadline" tone="muted">
+              {meta.current}
+            </ThemedText>
+            <View style={styles.total}>
+              <ThemedText variant="largeTitle" style={styles.count}>
+                {summary.total}
+              </ThemedText>
+              <ThemedText variant="body" tone="muted">
+                {summary.total > 1 ? "tâches terminées" : "tâche terminée"}
+              </ThemedText>
+            </View>
+            <View style={styles.trend}>
+              <SymbolView
+                name={trend.icon}
+                size={13}
+                weight="semibold"
+                tintColor={trend.color}
+              />
+              <ThemedText variant="footnote" style={{ color: trend.color }}>
+                {trend.text}
+              </ThemedText>
+            </View>
+          </View>
+          <HatchedBarChart
+            key={period}
+            bars={summary.bars}
+            step={meta.step}
+            formatTick={(value) => String(Math.round(value))}
+            formatValue={(value) => plural(value, "tâche")}
+          />
+        </Surface>
 
         <ActivityList
           title="Réalisé"
-          empty="Rien d’accompli pour l’instant cette semaine."
+          empty="Les tâches que vous terminez apparaîtront ici."
           onShowAll={
-            stats.achievements.length > previewCount
-              ? () => router.push("/home/achievements")
+            done.length > previewCount
+              ? () =>
+                  router.push({
+                    pathname: "/home/achievements",
+                    params: { period },
+                  })
               : undefined
           }
         >
-          {stats.achievements.slice(0, previewCount).map((item) => (
+          {done.slice(0, previewCount).map((item) => (
             <AchievementRow
               key={item.key}
               item={item}
               onPress={() =>
                 router.push({
                   pathname: "/home/achievements",
-                  params: { focus: item.key },
+                  params: { focus: item.key, period },
                 })
               }
             />
@@ -114,5 +232,27 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing[4],
     paddingTop: spacing[1],
     paddingBottom: spacing[16],
+  },
+  card: {
+    gap: spacing[5],
+    padding: spacing[4],
+  },
+  summary: {
+    gap: spacing[1],
+  },
+  total: {
+    flexDirection: "row",
+    alignItems: "baseline",
+    gap: spacing[2],
+  },
+  count: {
+    fontFamily: roundedFont,
+    fontWeight: "700",
+    fontVariant: ["tabular-nums"],
+  },
+  trend: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing[1],
   },
 });

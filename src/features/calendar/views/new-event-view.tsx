@@ -13,10 +13,6 @@ import { Divider } from "@/shared/components/atoms/divider";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { Toggle } from "@/shared/components/atoms/toggle";
 import { DateField } from "@/shared/components/molecules/date-field";
-import {
-  FocusRing,
-  useFieldFocus,
-} from "@/shared/components/molecules/focus-ring";
 import { SelectMenu } from "@/shared/components/molecules/select-menu";
 import { SheetHeader } from "@/shared/components/molecules/sheet-header";
 import { useTheme } from "@/shared/hooks/use-theme";
@@ -117,7 +113,6 @@ export function NewEventView({
     router.back();
   }
 
-  const notesFocus = useFieldFocus();
   const field = {
     placeholderTextColor: colors.placeholder,
     selectionColor: colors.primary,
@@ -305,12 +300,9 @@ export function NewEventView({
       <View
         style={[styles.card, styles.notes, { backgroundColor: surface.group }]}
       >
-        <FocusRing focus={notesFocus} radius={radius.xl} />
         <Host matchContents={{ vertical: true }}>
           <TextInput
             accessibilityLabel="Description"
-            onFocus={notesFocus.onFocus}
-            onBlur={notesFocus.onBlur}
             placeholder="Ordre du jour, notes…"
             multiline
             defaultValue={description}

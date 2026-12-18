@@ -8,7 +8,7 @@ import { groupedFill } from "@/shared/utils/color";
 
 import { type CategoryStats, formatDuration } from "../helpers/stats";
 import type { Category } from "../types";
-import { CategoryMark } from "./category-mark";
+import { CategoryMark, categoryMarkSize } from "./category-mark";
 
 export function CategoryRow({
   category,
@@ -71,9 +71,9 @@ const styles = StyleSheet.create({
     paddingVertical: spacing[3],
   },
   mark: {
-    width: 16,
+    width: categoryMarkSize + 2,
     alignSelf: "flex-start",
-    paddingTop: 3,
+    paddingTop: 1,
     alignItems: "center",
   },
   main: {

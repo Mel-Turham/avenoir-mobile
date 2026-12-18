@@ -7,6 +7,7 @@ import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { Divider } from "@/shared/components/atoms/divider";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { ConfirmDialog } from "@/shared/components/molecules/confirm-dialog";
+import { EmptyState } from "@/shared/components/molecules/empty-state";
 import { Surface } from "@/shared/components/molecules/surface";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { radius, spacing } from "@/shared/theme";
@@ -14,6 +15,7 @@ import type { Glyph } from "@/shared/types/glyph";
 import { withAlpha } from "@/shared/utils/color";
 import { formatClock, formatDuration } from "@/shared/utils/time";
 
+import { shortDay } from "../components/achievement-row";
 import { LoadRing } from "../components/load-ring";
 import { MemberAvatar } from "../components/member-avatar";
 import { memberLinks } from "../components/member-menu";
@@ -32,14 +34,6 @@ function hour(value: number, timeFormat: "12h" | "24h") {
   const date = new Date();
   date.setHours(value, 0, 0, 0);
   return formatClock(date, timeFormat);
-}
-
-function dayLabel(date: Date) {
-  return date.toLocaleDateString("fr-FR", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-  });
 }
 
 export function MemberView() {
@@ -287,13 +281,11 @@ export function MemberView() {
           </ThemedText>
           <Surface radius={radius["2xl"]} style={styles.group}>
             {stats.upcoming.length === 0 ? (
-              <ThemedText
-                variant="subheadline"
-                tone="muted"
-                style={styles.emptyRow}
-              >
-                Aucun événement à venir
-              </ThemedText>
+              <EmptyState
+                illustration="calendar"
+                width={110}
+                message="Aucun événement à venir"
+              />
             ) : (
               stats.upcoming.map((event, index) => (
                 <Fragment key={event.id}>
@@ -310,7 +302,7 @@ export function MemberView() {
                         {event.title}
                       </ThemedText>
                       <ThemedText variant="footnote" tone="muted">
-                        {dayLabel(event.start)} ·{" "}
+                        {shortDay(event.start)} ·{" "}
                         {event.allDay
                           ? "Toute la journée"
                           : formatClock(event.start, timeFormat)}
@@ -329,13 +321,11 @@ export function MemberView() {
           </ThemedText>
           <Surface radius={radius["2xl"]} style={styles.group}>
             {stats.open.length === 0 ? (
-              <ThemedText
-                variant="subheadline"
-                tone="muted"
-                style={styles.emptyRow}
-              >
-                Aucune tâche ouverte
-              </ThemedText>
+              <EmptyState
+                illustration="done"
+                width={110}
+                message="Aucune tâche ouverte"
+              />
             ) : (
               stats.open.map((task, index) => (
                 <Fragment key={task.id}>
@@ -353,7 +343,7 @@ export function MemberView() {
                       </ThemedText>
                       <ThemedText variant="footnote" tone="muted">
                         {task.dueDate
-                          ? `Échéance ${dayLabel(task.dueDate)}`
+                          ? `Échéance ${shortDay(task.dueDate)}`
                           : "Sans échéance"}
                       </ThemedText>
                     </View>
@@ -478,9 +468,6 @@ const styles = StyleSheet.create({
   },
   stat: {
     alignItems: "center",
-  },
-  emptyRow: {
-    padding: spacing[4],
   },
   bar: {
     width: 4,

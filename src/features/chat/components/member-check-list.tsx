@@ -7,6 +7,7 @@ import type { TeamMember } from "@/features/team";
 import { Avatar } from "@/shared/components/atoms/avatar";
 import { Divider } from "@/shared/components/atoms/divider";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
+import { EmptyState } from "@/shared/components/molecules/empty-state";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { radius, spacing, surfaces } from "@/shared/theme";
 import { withAlpha } from "@/shared/utils/color";
@@ -84,9 +85,11 @@ export function MemberCheckList({
         );
       })}
       {members.length === 0 ? (
-        <ThemedText variant="subheadline" tone="muted" style={styles.none}>
-          Aucun membre ne correspond.
-        </ThemedText>
+        <EmptyState
+          illustration="search"
+          title="Aucun résultat"
+          message="Aucun membre ne correspond à votre recherche."
+        />
       ) : null}
     </View>
   );
@@ -119,9 +122,5 @@ const styles = StyleSheet.create({
   },
   divider: {
     marginLeft: spacing[4] + avatarSize + spacing[3],
-  },
-  none: {
-    textAlign: "center",
-    paddingVertical: spacing[6],
   },
 });

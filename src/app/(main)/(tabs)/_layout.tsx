@@ -1,8 +1,10 @@
 import { useSegments } from "expo-router";
 import { NativeTabs } from "expo-router/native-tabs";
+import { useState } from "react";
 
 import { useWorkspace } from "@/features/workspace";
 import { useTheme } from "@/shared/hooks/use-theme";
+import { tabRoute } from "@/shared/navigation/tab-sheets";
 import { useSnackbarInset } from "@/shared/utils/snackbar";
 
 const tabBarClearance = 64;
@@ -11,13 +13,22 @@ function Tabs() {
   const { colors } = useTheme();
   const { workspace } = useWorkspace();
   const personal = workspace.kind === "personal";
-  const segments = useSegments() as string[];
-  const inConversation =
-    segments.includes("messages") && segments.at(-1) === "[id]";
-  useSnackbarInset(inConversation ? 0 : tabBarClearance);
+  const current = tabRoute(useSegments() as string[]);
+  const [nested, setNested] = useState(false);
+  const hidden = current && !current.sheet ? current.route !== "" : nested;
+  if (hidden !== nested) setNested(hidden);
+  useSnackbarInset(hidden ? 0 : tabBarClearance);
 
   return (
-    <NativeTabs tintColor={colors.primary} hidden={inConversation}>
+    <NativeTabs
+      tintColor={colors.primary}
+      iconColor={{ default: colors.mutedForeground, selected: colors.primary }}
+      labelStyle={{
+        default: { color: colors.mutedForeground },
+        selected: { color: colors.primary },
+      }}
+      hidden={hidden}
+    >
       <NativeTabs.Trigger name="home">
         <NativeTabs.Trigger.Icon
           sf={{ default: "square.grid.2x2", selected: "square.grid.2x2.fill" }}

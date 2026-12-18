@@ -83,7 +83,7 @@ export const teamMembers: TeamMember[] = [
   },
   {
     key: "lea",
-    name: "Léa Martin",
+    name: "Mel Turham",
     role: "Design",
     color: "indigo",
     presence: "available",

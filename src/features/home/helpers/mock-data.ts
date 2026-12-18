@@ -1,130 +1,12 @@
 import { people } from "@/shared/data/people";
 
-import type {
-  AgendaEvent,
-  Kpi,
-  PriorityTask,
-  SplitDay,
-  TeamMember,
-  WeekDay,
-  WorkCategory,
-} from "../types";
+import type { SplitDay, TeamMember, WeekDay, WorkCategory } from "../types";
 
 export const currentUser = {
-  firstName: "Léa",
+  firstName: "Mel",
   person: "LM",
-  email: "lea.martin@exemple.com",
+  email: "mel.turham@exemple.com",
 };
-
-export const kpis: Kpi[] = [
-  {
-    key: "today",
-    label: "Aujourd’hui",
-    value: "3",
-    caption: "événements restants",
-    icon: { ios: "calendar", android: "calendar_today" },
-    color: "blue",
-  },
-  {
-    key: "week",
-    label: "Cette semaine",
-    value: "18 h 30",
-    caption: "sur 14 événements",
-    icon: { ios: "clock.fill", android: "schedule" },
-    color: "purple",
-  },
-  {
-    key: "open",
-    label: "Tâches ouvertes",
-    value: "12",
-    caption: "dont 5 pour vous",
-    icon: { ios: "list.bullet.rectangle.fill", android: "list_alt" },
-    color: "orange",
-  },
-  {
-    key: "progress",
-    label: "Progression",
-    value: "64 %",
-    caption: "16 sur 25 terminées",
-    icon: { ios: "checkmark.circle.fill", android: "check_circle" },
-    color: "green",
-  },
-];
-
-export const agenda: AgendaEvent[] = [
-  {
-    id: "standup",
-    title: "Point quotidien",
-    start: "09:00",
-    end: "09:30",
-    place: "Visio",
-    color: "indigo",
-    status: "past",
-  },
-  {
-    id: "design-review",
-    title: "Revue design",
-    start: "10:00",
-    end: "11:00",
-    place: "Salle Atlas",
-    color: "blue",
-    status: "live",
-    progress: 0.55,
-    attendees: ["LM", "TK", "SA"],
-  },
-  {
-    id: "sprint-review",
-    title: "Revue sprint",
-    start: "14:00",
-    end: "15:00",
-    place: "Visio",
-    color: "green",
-    status: "upcoming",
-  },
-  {
-    id: "one-on-one",
-    title: "Un-à-un avec Théo",
-    start: "16:30",
-    end: "17:00",
-    place: "Bureau 2",
-    color: "orange",
-    status: "upcoming",
-  },
-];
-
-export const priorityTasks: PriorityTask[] = [
-  {
-    id: "mockups",
-    title: "Valider les maquettes mobile",
-    priority: "urgent",
-    due: "Hier",
-    overdue: true,
-    owner: "LM",
-  },
-  {
-    id: "demo",
-    title: "Préparer la démo client",
-    priority: "high",
-    due: "Aujourd’hui",
-    owner: "LM",
-  },
-  {
-    id: "outlook",
-    title: "Corriger la synchro Outlook",
-    priority: "high",
-    due: "Demain",
-    owner: "HP",
-  },
-  {
-    id: "notes",
-    title: "Rédiger les notes de version 2.4",
-    priority: "medium",
-    due: "Lun. 7 déc.",
-    owner: "SA",
-  },
-];
-
-export const taskProgress = { done: 16, total: 25 };
 
 export const week: WeekDay[] = [
   { key: "mon", label: "L", hours: 3.5 },
@@ -135,14 +17,6 @@ export const week: WeekDay[] = [
   { key: "sat", label: "S", hours: 0, today: true },
   { key: "sun", label: "D", hours: 0 },
 ];
-
-export const weekSummary = {
-  planned: "18 h 30",
-  capacity: "35 h",
-  load: 0.53,
-  events: 14,
-  openTasks: 5,
-};
 
 export const team: TeamMember[] = [
   { person: "LM", status: "Product designer", presence: "available", load: 53 },
@@ -223,6 +97,13 @@ export const split: SplitDay[] = [
 ];
 
 export const splitSummary = { total: "18 h 30", peak: "5 h", peakDay: "mardi" };
+
+export const monthHours = [
+  { key: "w1", label: "S1", value: 22 },
+  { key: "w2", label: "S2", value: 31 },
+  { key: "w3", label: "S3", value: 26 },
+  { key: "w4", label: "S4", value: 18.5, current: true },
+];
 
 export const unreadNotifications = 3;
 

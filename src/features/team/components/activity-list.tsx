@@ -4,9 +4,10 @@ import { Pressable, StyleSheet, View } from "react-native";
 
 import { Divider } from "@/shared/components/atoms/divider";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
+import { EmptyState } from "@/shared/components/molecules/empty-state";
 import { Surface } from "@/shared/components/molecules/surface";
 import { useTheme } from "@/shared/hooks/use-theme";
-import { spacing } from "@/shared/theme";
+import { spacing, type } from "@/shared/theme";
 import { withAlpha } from "@/shared/utils/color";
 
 export function ActivityList({
@@ -47,9 +48,7 @@ export function ActivityList({
         ) : null}
       </View>
       {rows.length === 0 ? (
-        <ThemedText variant="subheadline" tone="muted" style={styles.empty}>
-          {empty}
-        </ThemedText>
+        <EmptyState illustration="sleep" width={110} message={empty} />
       ) : (
         rows.map((row, index) => (
           <Fragment key={(row as { key?: string }).key ?? index}>
@@ -64,22 +63,21 @@ export function ActivityList({
 
 export function ActivityRow({
   color,
-  marker,
   title,
   detail,
   onPress,
 }: {
   color: string;
-  marker: "bar" | "check";
   title: string;
   detail: string;
-  onPress: () => void;
+  onPress?: () => void;
 }) {
   const { colors } = useTheme();
 
   return (
     <Pressable
-      accessibilityRole="button"
+      disabled={!onPress}
+      accessibilityRole={onPress ? "button" : undefined}
       accessibilityLabel={`${title}, ${detail}`}
       onPress={onPress}
       style={({ pressed }) => [
@@ -88,15 +86,11 @@ export function ActivityRow({
       ]}
     >
       <View style={styles.marker}>
-        {marker === "bar" ? (
-          <View style={[styles.bar, { backgroundColor: color }]} />
-        ) : (
-          <SymbolView
-            name={{ ios: "checkmark.circle.fill", android: "check_circle" }}
-            size={18}
-            tintColor={color}
-          />
-        )}
+        <SymbolView
+          name={{ ios: "checkmark.circle.fill", android: "check_circle" }}
+          size={18}
+          tintColor={color}
+        />
       </View>
       <View style={styles.text}>
         <ThemedText variant="body" numberOfLines={1}>
@@ -106,12 +100,15 @@ export function ActivityRow({
           {detail}
         </ThemedText>
       </View>
-      <SymbolView
-        name={{ ios: "chevron.right", android: "chevron_right" }}
-        size={12}
-        weight="semibold"
-        tintColor={colors.placeholder}
-      />
+      {onPress ? (
+        <SymbolView
+          name={{ ios: "chevron.right", android: "chevron_right" }}
+          size={12}
+          weight="semibold"
+          tintColor={colors.placeholder}
+          style={styles.chevron}
+        />
+      ) : null}
     </Pressable>
   );
 }
@@ -136,25 +133,21 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: spacing[1],
   },
-  empty: {
-    paddingHorizontal: spacing[4],
-    paddingBottom: spacing[3],
-  },
   row: {
     flexDirection: "row",
-    alignItems: "center",
+    alignItems: "flex-start",
     gap: spacing[3],
     paddingHorizontal: spacing[4],
     paddingVertical: spacing[3],
   },
   marker: {
     width: markerWidth,
+    height: type.body.lineHeight,
     alignItems: "center",
+    justifyContent: "center",
   },
-  bar: {
-    width: 4,
-    height: 34,
-    borderRadius: 2,
+  chevron: {
+    alignSelf: "center",
   },
   text: {
     flex: 1,

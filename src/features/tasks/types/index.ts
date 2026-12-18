@@ -30,6 +30,7 @@ export type Task = {
   status: TaskStatus;
   priority: TaskPriority;
   completed?: boolean;
+  completedAt?: Date;
   dueDate?: Date;
   dueTime?: string;
   categoryId: string;

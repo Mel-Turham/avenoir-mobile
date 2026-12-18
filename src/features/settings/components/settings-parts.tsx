@@ -1,19 +1,14 @@
 import { Stack } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { Children, Fragment, isValidElement, type ReactNode } from "react";
-import {
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  View,
-} from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 
 import { Badge } from "@/shared/components/atoms/badge";
+import { IconTile, iconTiled } from "@/shared/components/atoms/icon-tile";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { Toggle } from "@/shared/components/atoms/toggle";
 import { useTheme } from "@/shared/hooks/use-theme";
-import { gloss, radius, spacing, surfaces as tones } from "@/shared/theme";
+import { radius, spacing, surfaces as tones } from "@/shared/theme";
 import type { Glyph } from "@/shared/types/glyph";
 import { withAlpha } from "@/shared/utils/color";
 
@@ -104,7 +99,7 @@ export function SettingsGroup({
   );
 }
 
-const tiled = Platform.OS === "ios";
+const tiled = iconTiled;
 const tileSize = 30;
 const glyphSize = 20;
 
@@ -141,21 +136,13 @@ export function SettingsRow({
   onPress,
   children,
 }: SettingsRowProps) {
-  const { colors, scheme } = useTheme();
+  const { colors } = useTheme();
   const showChevron = chevron ?? (onPress !== undefined && !children);
 
   const content = (
     <>
       {icon && iconStyle === "tile" && tiled ? (
-        <View
-          style={[
-            styles.tile,
-            { backgroundColor: iconColor ?? colors.system.gray },
-            gloss(scheme),
-          ]}
-        >
-          <SymbolView name={icon} size={17} tintColor="#FFFFFF" />
-        </View>
+        <IconTile icon={icon} color={iconColor} size={tileSize} />
       ) : icon ? (
         <SymbolView
           name={icon}
@@ -270,14 +257,6 @@ const styles = StyleSheet.create({
   icon: {
     width: glyphSize,
     height: glyphSize,
-  },
-  tile: {
-    width: tileSize,
-    height: tileSize,
-    borderRadius: 7,
-    borderCurve: "continuous",
-    alignItems: "center",
-    justifyContent: "center",
   },
   text: {
     flex: 1,

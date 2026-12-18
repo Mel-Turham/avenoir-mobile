@@ -1,0 +1,107 @@
+import { SymbolView } from "expo-symbols";
+import { FlatList, Platform, StyleSheet, View } from "react-native";
+
+import { ThemedText } from "@/shared/components/atoms/themed-text";
+import { Surface } from "@/shared/components/molecules/surface";
+import { useTheme } from "@/shared/hooks/use-theme";
+import {
+  radius,
+  type SystemColor,
+  screenPadding,
+  spacing,
+} from "@/shared/theme";
+import type { Glyph } from "@/shared/types/glyph";
+
+export type Kpi = {
+  key: string;
+  label: string;
+  value: string;
+  caption: string;
+  icon: Glyph;
+  color: SystemColor;
+};
+
+const roundedFont = Platform.select({
+  ios: "ui-rounded",
+  default: undefined,
+});
+
+const cardWidth = 148;
+const gap = spacing[2];
+const shadowRoom = spacing[2];
+
+function KpiCard({ item }: { item: Kpi }) {
+  const { colors } = useTheme();
+
+  return (
+    <Surface
+      radius={radius["2xl"]}
+      style={styles.card}
+      accessible
+      accessibilityLabel={`${item.label} : ${item.value}, ${item.caption}`}
+    >
+      <View style={styles.label}>
+        <SymbolView
+          name={item.icon}
+          size={16}
+          tintColor={colors.system[item.color]}
+        />
+        <ThemedText variant="footnote" tone="muted" numberOfLines={1}>
+          {item.label}
+        </ThemedText>
+      </View>
+      <View>
+        <ThemedText variant="title2" numberOfLines={1} style={styles.value}>
+          {item.value}
+        </ThemedText>
+        <ThemedText variant="caption1" tone="muted" numberOfLines={2}>
+          {item.caption}
+        </ThemedText>
+      </View>
+    </Surface>
+  );
+}
+
+export function KpiStrip({ items }: { items: Kpi[] }) {
+  return (
+    <FlatList
+      horizontal
+      data={items}
+      keyExtractor={(item) => item.key}
+      renderItem={({ item }) => <KpiCard item={item} />}
+      showsHorizontalScrollIndicator={false}
+      snapToInterval={cardWidth + gap}
+      decelerationRate="fast"
+      style={styles.list}
+      contentContainerStyle={styles.content}
+    />
+  );
+}
+
+const styles = StyleSheet.create({
+  list: {
+    marginHorizontal: -screenPadding,
+    marginVertical: -shadowRoom,
+    flexGrow: 0,
+  },
+  content: {
+    gap,
+    paddingHorizontal: screenPadding,
+    paddingVertical: shadowRoom,
+  },
+  card: {
+    width: cardWidth,
+    justifyContent: "space-between",
+    gap: spacing[3],
+    padding: 14,
+  },
+  label: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing[1.5],
+  },
+  value: {
+    fontFamily: roundedFont,
+    fontWeight: "600",
+  },
+});

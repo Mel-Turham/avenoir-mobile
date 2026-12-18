@@ -1,10 +1,4 @@
-import * as Haptics from "expo-haptics";
-import { Pressable, ScrollView, StyleSheet } from "react-native";
-
-import { ThemedText } from "@/shared/components/atoms/themed-text";
-import { useTheme } from "@/shared/hooks/use-theme";
-import { radius, spacing } from "@/shared/theme";
-import { groupedFill, withAlpha } from "@/shared/utils/color";
+import { FilterChips } from "@/shared/components/molecules/filter-chips";
 
 export type StatusFilter = "all" | "available" | "busy" | "away";
 
@@ -24,79 +18,17 @@ export function StatusChips({
   counts: Record<StatusFilter, number>;
   onChange: (value: StatusFilter) => void;
 }) {
-  const { colors, scheme } = useTheme();
-
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      contentContainerStyle={styles.row}
-      style={styles.scroll}
-    >
-      {(Object.keys(labels) as StatusFilter[]).map((key) => {
-        const active = key === value;
-        return (
-          <Pressable
-            key={key}
-            accessibilityRole="button"
-            accessibilityState={{ selected: active }}
-            onPress={() => {
-              if (!active) Haptics.selectionAsync();
-              onChange(key);
-            }}
-            style={[
-              styles.chip,
-              {
-                backgroundColor: active ? colors.primary : groupedFill[scheme],
-              },
-            ]}
-          >
-            <ThemedText
-              variant="subheadline"
-              style={[
-                styles.label,
-                {
-                  color: active ? colors.primaryForeground : colors.foreground,
-                },
-              ]}
-            >
-              {labels[key]}
-            </ThemedText>
-            <ThemedText
-              variant="footnote"
-              style={{
-                color: active
-                  ? withAlpha(colors.primaryForeground, 0.8)
-                  : colors.mutedForeground,
-              }}
-            >
-              {counts[key]}
-            </ThemedText>
-          </Pressable>
-        );
-      })}
-    </ScrollView>
+    <FilterChips
+      scrollable
+      solid
+      value={value}
+      onChange={onChange}
+      options={(Object.keys(labels) as StatusFilter[]).map((key) => ({
+        value: key,
+        label: labels[key],
+        count: counts[key],
+      }))}
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  scroll: {
-    marginHorizontal: -spacing[4],
-    flexGrow: 0,
-  },
-  row: {
-    gap: spacing[2],
-    paddingHorizontal: spacing[4],
-  },
-  chip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing[1.5],
-    paddingHorizontal: spacing[3],
-    paddingVertical: 7,
-    borderRadius: radius.full,
-  },
-  label: {
-    fontWeight: "500",
-  },
-});

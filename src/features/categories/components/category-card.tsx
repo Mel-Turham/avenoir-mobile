@@ -12,7 +12,7 @@ import { mix, withAlpha } from "@/shared/utils/color";
 
 import { type CategoryStats, formatClock } from "../helpers/stats";
 import type { Category } from "../types";
-import { CategoryMark } from "./category-mark";
+import { CategoryMark, categoryMarkSize as markSize } from "./category-mark";
 import type { CategoryActions } from "./category-menu";
 import { CategoryMore } from "./category-more";
 
@@ -136,7 +136,7 @@ export function CategoryCard({
           variant="caption1"
           tone="muted"
           numberOfLines={1}
-          style={[styles.flex, styles.next]}
+          style={[styles.flex, people.length > 0 && styles.next]}
         >
           {next
             ? `Prochain : ${next.title} · ${shortDays[next.start.getDay()]}${next.allDay ? "" : ` ${formatClock(next.start, timeFormat)}`}`
@@ -176,12 +176,12 @@ const styles = StyleSheet.create({
     gap: spacing[2],
   },
   mark: {
-    width: 16,
+    width: markSize + 2,
     alignItems: "center",
   },
   description: {
     marginTop: -spacing[3],
-    paddingLeft: 16 + spacing[2],
+    paddingLeft: markSize + 2 + spacing[2],
     paddingRight: spacing[2],
   },
   flex: {

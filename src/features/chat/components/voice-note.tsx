@@ -13,7 +13,7 @@ import type { TeamMember } from "@/features/team";
 import { Avatar } from "@/shared/components/atoms/avatar";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { withAlpha } from "@/shared/utils/color";
-
+import { usePersonAvatarVariant } from "../helpers/avatar-variant";
 import { formatDuration } from "../helpers/format";
 import { waveformOf } from "../helpers/mock-data";
 import type { Attachment } from "../types";
@@ -124,6 +124,7 @@ export function VoiceNote({
   author?: TeamMember;
   meta?: ReactNode;
 }) {
+  const avatarVariant = usePersonAvatarVariant();
   const { colors } = useTheme();
   const fallback = attachment.duration ?? 0;
   const simulated = useSimulatedPlayback(fallback);
@@ -162,6 +163,7 @@ export function VoiceNote({
   const face = author ? (
     <View style={styles.face}>
       <Avatar
+        variant={avatarVariant}
         initials={author.initials}
         color={author.color}
         size={avatarSize}

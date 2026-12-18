@@ -8,7 +8,7 @@ export type Person = {
 };
 
 export const people: Record<string, Person> = {
-  LM: { id: "LM", name: "Léa Martin", initials: "LM", color: "green" },
+  LM: { id: "LM", name: "Mel Turham", initials: "MT", color: "green" },
   SA: { id: "SA", name: "Sarah Amrani", initials: "SA", color: "pink" },
   HP: { id: "HP", name: "Hugo Petit", initials: "HP", color: "indigo" },
   TK: { id: "TK", name: "Théo Klein", initials: "TK", color: "orange" },

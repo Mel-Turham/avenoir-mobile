@@ -177,6 +177,39 @@ const week: Record<number, Template[]> = {
       categoryId: "cat-personal",
       attendeeIds: ["m-1"],
     },
+    {
+      title: "Séance de yoga",
+      start: [12, 30],
+      end: [13, 30],
+      categoryId: "cat-sport",
+      attendeeIds: ["m-1"],
+      location: "Studio Prana",
+    },
+    {
+      title: "Dîner entre amis",
+      start: [20, 0],
+      end: [22, 30],
+      categoryId: "cat-personal",
+      attendeeIds: ["m-1"],
+      location: "Chez Camille",
+    },
+  ],
+  6: [
+    {
+      title: "Brunch en famille",
+      start: [11, 0],
+      end: [13, 0],
+      categoryId: "cat-personal",
+      attendeeIds: ["m-1"],
+      location: "Café des Arts",
+    },
+    {
+      title: "Préparer la semaine",
+      start: [17, 0],
+      end: [17, 45],
+      categoryId: "cat-focus",
+      attendeeIds: ["m-1"],
+    },
   ],
 };
 

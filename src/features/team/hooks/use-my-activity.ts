@@ -1,59 +1,69 @@
 import { useMemo } from "react";
 
-import { members, useEvents } from "@/features/calendar";
+import { members } from "@/features/calendar";
 import { categoryOf } from "@/features/categories";
-import { useSettings } from "@/features/settings";
 import { isTaskCompleted, useTasks } from "@/features/tasks";
+import { startOfDay } from "@/shared/utils/time";
 
-import { computeActivity } from "../helpers/member-stats";
+import { completionHistory } from "../helpers/mock-history";
+import type { Achievement, Completion } from "../types";
 
 const me = members[0];
 
 export function useMyActivity() {
-  const { events } = useEvents();
   const { tasks } = useTasks();
-  const { settings } = useSettings();
   const now = useMemo(() => new Date(), []);
+  const history = useMemo(() => completionHistory(now), [now]);
 
-  const stats = useMemo(
-    () =>
-      computeActivity({
-        now,
-        weekStartsOn: settings.weekStartsOn,
-        events: events
-          .filter((event) => event.attendeeIds.includes(me.id))
-          .map((event) => ({
-            id: event.id,
-            title: event.title,
-            start: event.start,
-            end: event.end,
-            allDay: event.allDay,
-            status: event.status,
-            color: categoryOf(event.categoryId).color,
-            categoryName: categoryOf(event.categoryId).name,
-            location: event.location,
-            description: event.description,
-            attendees: event.attendeeIds
-              .filter((id) => id !== me.id)
-              .map(
-                (id) => members.find((member) => member.id === id)?.name ?? id,
-              ),
-          })),
-        tasks: tasks
-          .filter((task) => !task.assigneeId || task.assigneeId === me.initials)
-          .map((task) => ({
-            id: task.id,
-            title: task.title,
-            done: isTaskCompleted(task),
-            priority: task.priority,
-            dueDate: task.dueDate,
-            color: categoryOf(task.categoryId).color,
-            categoryName: categoryOf(task.categoryId).name,
-            description: task.description,
-          })),
-      }),
-    [events, tasks, now, settings.weekStartsOn],
-  );
+  return useMemo(() => {
+    const achievements: Achievement[] = tasks
+      .filter(
+        (task) =>
+          isTaskCompleted(task) &&
+          (!task.assigneeId || task.assigneeId === me.initials) &&
+          (task.completedAt ?? task.dueDate),
+      )
+      .map((task) => {
+        const category = categoryOf(task.categoryId);
+        return {
+          key: task.id,
+          id: task.id,
+          title: task.title,
+          date: task.completedAt ?? task.dueDate ?? now,
+          priority: task.priority,
+          color: category.color,
+          categoryName: category.name,
+          onTime: task.dueDate
+            ? startOfDay(task.completedAt ?? task.dueDate).getTime() <=
+              task.dueDate.getTime()
+            : undefined,
+        };
+      })
+      .concat(
+        history.map((item) => {
+          const category = categoryOf(item.categoryId);
+          return {
+            key: item.id,
+            id: item.id,
+            title: item.title,
+            date: item.date,
+            priority: item.priority,
+            color: category.color,
+            categoryName: category.name,
+            onTime: item.onTime,
+            archived: true,
+          };
+        }),
+      )
+      .sort((a, b) => b.date.getTime() - a.date.getTime());
 
-  return { stats, now };
+    const completions: Completion[] = achievements.map((item) => ({
+      id: item.id,
+      date: item.date,
+      priority: item.priority,
+      onTime: item.onTime,
+    }));
+
+    return { achievements, completions, now };
+  }, [tasks, history, now]);
 }

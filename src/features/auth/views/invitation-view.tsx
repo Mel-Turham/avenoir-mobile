@@ -34,7 +34,7 @@ export function InvitationView() {
         icon={<StatusIcon icon={{ ios: "envelope", android: "mail" }} />}
         title="Rejoindre Studio Nord"
       >
-        <ThemedText style={styles.strong}>Léa Martin</ThemedText> vous invite en
+        <ThemedText style={styles.strong}>Sarah Kone</ThemedText> vous invite en
         tant que membre. L’invitation a été envoyée à{" "}
         <ThemedText style={styles.strong}>vous@exemple.com</ThemedText>.
       </StatusMessage>

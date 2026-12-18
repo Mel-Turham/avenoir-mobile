@@ -5,10 +5,6 @@ import { StyleSheet, TextInput, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 
 import { ThemedText } from "@/shared/components/atoms/themed-text";
-import {
-  FocusRing,
-  useFieldFocus,
-} from "@/shared/components/molecules/focus-ring";
 import { IdentityPicture } from "@/shared/components/molecules/identity-picture";
 import { SheetHeader } from "@/shared/components/molecules/sheet-header";
 import { useTheme } from "@/shared/hooks/use-theme";
@@ -33,8 +29,6 @@ export function EditGroupView() {
     conversation?.description ?? "",
   );
   const [image, setImage] = useState(conversation?.image);
-  const nameFocus = useFieldFocus();
-  const descriptionFocus = useFieldFocus();
   const field = fieldStyle(colors, scheme, false);
 
   if (!conversation) return null;
@@ -90,13 +84,10 @@ export function EditGroupView() {
           NOM DU GROUPE
         </ThemedText>
         <View style={[styles.field, box]}>
-          <FocusRing focus={nameFocus} radius={fieldRadius} />
           <TextInput
             accessibilityLabel="Nom du groupe"
             value={name}
             onChangeText={setName}
-            onFocus={nameFocus.onFocus}
-            onBlur={nameFocus.onBlur}
             placeholder="Nom du groupe"
             placeholderTextColor={colors.placeholder}
             selectionColor={colors.primary}
@@ -112,13 +103,10 @@ export function EditGroupView() {
           DESCRIPTION
         </ThemedText>
         <View style={[styles.field, styles.area, box]}>
-          <FocusRing focus={descriptionFocus} radius={fieldRadius} />
           <TextInput
             accessibilityLabel="Description du groupe"
             value={description}
             onChangeText={setDescription}
-            onFocus={descriptionFocus.onFocus}
-            onBlur={descriptionFocus.onBlur}
             placeholder="À quoi sert ce groupe ?"
             placeholderTextColor={colors.placeholder}
             selectionColor={colors.primary}

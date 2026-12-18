@@ -9,8 +9,6 @@ import { controlHeight, fieldRadius, spacing, type } from "@/shared/theme";
 
 import { fieldStyle } from "@/shared/utils/field-style";
 
-import { FocusRing, useFieldFocus } from "./focus-ring";
-
 type TextFieldProps = Pick<
   TextInputProps,
   | "placeholder"
@@ -43,7 +41,6 @@ export function TextField({
 }: TextFieldProps) {
   const { colors, scheme } = useTheme();
   const [hidden, setHidden] = useState(true);
-  const focus = useFieldFocus();
   const rest = fieldStyle(colors, scheme, false);
 
   return (
@@ -64,7 +61,6 @@ export function TextField({
           },
         ]}
       >
-        <FocusRing focus={focus} radius={fieldRadius} />
         <Host matchContents={{ vertical: true }} style={styles.host}>
           <TextInput
             accessibilityLabel={label}
@@ -77,11 +73,7 @@ export function TextField({
               fontSize: type.body.fontSize,
               color: colors.foreground,
             }}
-            onFocus={() => {
-              focus.onFocus();
-              onFocus?.();
-            }}
-            onBlur={focus.onBlur}
+            onFocus={onFocus}
             {...props}
           />
         </Host>

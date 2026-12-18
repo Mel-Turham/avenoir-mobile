@@ -9,7 +9,7 @@ import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { ContextMenu } from "@/shared/components/molecules/context-menu";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { spacing } from "@/shared/theme";
-
+import { usePersonAvatarVariant } from "../helpers/avatar-variant";
 import { dayLabel } from "../helpers/format";
 import { deleteMessage } from "../state/chat-store";
 import type { Conversation, DaySection } from "../types";
@@ -34,6 +34,7 @@ export function MessageThread({
   now: Date;
   timeFormat: "12h" | "24h";
 }) {
+  const avatarVariant = usePersonAvatarVariant();
   const { colors } = useTheme();
   const [viewer, setViewer] = useState<ViewerState>(null);
   const group = conversation.kind === "group";
@@ -91,6 +92,7 @@ export function MessageThread({
                           <View style={styles.avatarSlot}>
                             {first && author ? (
                               <Avatar
+                                variant={avatarVariant}
                                 initials={author.initials}
                                 color={author.color}
                                 size={avatarSize}

@@ -48,10 +48,18 @@ export function LoadRing({
       </Svg>
       <View style={styles.center}>
         <ThemedText
-          variant={size >= 60 ? "subheadline" : "caption2"}
-          style={styles.value}
+          style={[
+            styles.value,
+            { fontSize: size * 0.23, lineHeight: size * 0.3 },
+          ]}
         >
-          {Math.round(value * 100)} %
+          {Math.round(value * 100)}
+          <ThemedText
+            tone="muted"
+            style={[styles.unit, { fontSize: size * 0.16 }]}
+          >
+            %
+          </ThemedText>
         </ThemedText>
       </View>
     </View>
@@ -70,5 +78,8 @@ const styles = StyleSheet.create({
   value: {
     fontWeight: "600",
     fontVariant: ["tabular-nums"],
+  },
+  unit: {
+    fontWeight: "500",
   },
 });

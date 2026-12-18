@@ -54,7 +54,7 @@ export function DraggableCard({
 
   return (
     <Animated.View
-      layout={active ? undefined : cardLayout}
+      layout={active || settling ? undefined : cardLayout}
       entering={settling ? undefined : FadeIn.duration(150)}
       style={active ? styles.collapsed : undefined}
     >

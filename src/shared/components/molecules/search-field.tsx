@@ -6,8 +6,6 @@ import { useTheme } from "@/shared/hooks/use-theme";
 import { controlHeight, fieldRadius, spacing, type } from "@/shared/theme";
 import { fieldStyle } from "@/shared/utils/field-style";
 
-import { FocusRing, useFieldFocus } from "./focus-ring";
-
 type SearchFieldProps = {
   placeholder: string;
   accessibilityLabel: string;
@@ -20,7 +18,6 @@ export function SearchField({
   onChangeText,
 }: SearchFieldProps) {
   const { colors, scheme } = useTheme();
-  const focus = useFieldFocus();
   const field = fieldStyle(colors, scheme, false);
 
   return (
@@ -33,7 +30,6 @@ export function SearchField({
         },
       ]}
     >
-      <FocusRing focus={focus} radius={fieldRadius} />
       <SymbolView
         name={{ ios: "magnifyingglass", android: "search" }}
         size={17}
@@ -43,8 +39,6 @@ export function SearchField({
         <Host matchContents={{ vertical: true }}>
           <TextInput
             accessibilityLabel={accessibilityLabel}
-            onFocus={focus.onFocus}
-            onBlur={focus.onBlur}
             placeholder={placeholder}
             placeholderTextColor={colors.placeholder}
             selectionColor={colors.primary}

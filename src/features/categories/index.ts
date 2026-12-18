@@ -1,3 +1,4 @@
+export { categoryIcons } from "./helpers/icons";
 export {
   categoryOf,
   getCategories,

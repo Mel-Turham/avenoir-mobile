@@ -5,9 +5,11 @@ import { useTheme } from "@/shared/hooks/use-theme";
 import { categoryIcons } from "../helpers/icons";
 import type { Category } from "../types";
 
+export const categoryMarkSize = 20;
+
 export function CategoryMark({
   category,
-  size = 14,
+  size = categoryMarkSize,
 }: {
   category: Category;
   size?: number;

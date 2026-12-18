@@ -1,10 +1,12 @@
 import { members, useEvents } from "@/features/calendar";
 import { CategoriesView } from "@/features/categories";
 import { isTaskCompleted, useTasks } from "@/features/tasks";
+import { useWorkspace } from "@/features/workspace";
 
 export default function CategoriesScreen() {
   const { events, saveEvent } = useEvents();
   const { tasks, update } = useTasks();
+  const { workspace } = useWorkspace();
 
   return (
     <CategoriesView
@@ -13,7 +15,7 @@ export default function CategoriesScreen() {
         categoryId: task.categoryId,
         done: isTaskCompleted(task),
       }))}
-      people={members}
+      people={workspace.kind === "team" ? members : []}
       onReassign={(fromId, toId) => {
         for (const event of events) {
           if (event.categoryId === fromId) {

@@ -4,18 +4,20 @@ import { ScrollView, StyleSheet, View } from "react-native";
 import Animated, { FadeInLeft, FadeInRight } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { EventDetailView } from "@/features/calendar";
+import { useSettings } from "@/features/settings";
 import { TaskDetailView } from "@/features/tasks";
 import { Divider } from "@/shared/components/atoms/divider";
 import { IconButton } from "@/shared/components/atoms/icon-button";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
+import { EmptyState } from "@/shared/components/molecules/empty-state";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { radius, spacing, surfaces } from "@/shared/theme";
 import { startOfDay } from "@/shared/utils/time";
 
 import { AchievementRow } from "../components/achievement-row";
+import { rangeOf } from "../helpers/activity";
 import { useMyActivity } from "../hooks/use-my-activity";
-import type { Achievement } from "../types";
+import type { Achievement, ActivityPeriod } from "../types";
 
 const dayMs = 86_400_000;
 
@@ -29,8 +31,7 @@ const backward = FadeInLeft.duration(220).withInitialValues({
   transform: [{ translateX: -16 }],
 });
 
-function sectionLabel(date: Date | undefined, today: number) {
-  if (!date) return "Sans date";
+function sectionLabel(date: Date, today: number) {
   const day = startOfDay(date).getTime();
   if (day === today) return "Aujourd’hui";
   if (day === today - dayMs) return "Hier";
@@ -44,15 +45,25 @@ function sectionLabel(date: Date | undefined, today: number) {
 export function AchievementsView() {
   const { scheme } = useTheme();
   const insets = useSafeAreaInsets();
-  const { stats, now } = useMyActivity();
-  const { focus } = useLocalSearchParams<{ focus?: string }>();
+  const { achievements: all, now } = useMyActivity();
+  const { settings } = useSettings();
+  const { focus, period = "week" } = useLocalSearchParams<{
+    focus?: string;
+    period?: ActivityPeriod;
+  }>();
+  const range = rangeOf(period, now, settings.weekStartsOn);
+  const achievements = all.filter(
+    (item) =>
+      item.date.getTime() >= range.start.getTime() &&
+      item.date.getTime() < range.end.getTime(),
+  );
   const [selectedKey, setSelectedKey] = useState(focus ?? null);
-  const selected = stats.achievements.find((item) => item.key === selectedKey);
+  const selected = achievements.find((item) => item.key === selectedKey);
   const today = startOfDay(now).getTime();
   const back = () => setSelectedKey(null);
 
   const sections: { label: string; items: Achievement[] }[] = [];
-  for (const item of stats.achievements) {
+  for (const item of achievements) {
     const label = sectionLabel(item.date, today);
     const last = sections.at(-1);
     if (last?.label === label) last.items.push(item);
@@ -69,11 +80,7 @@ export function AchievementsView() {
     >
       {selected ? (
         <Animated.View key={selected.key} entering={forward}>
-          {selected.kind === "event" ? (
-            <EventDetailView id={selected.id} onBack={back} />
-          ) : (
-            <TaskDetailView id={selected.id} onBack={back} />
-          )}
+          <TaskDetailView id={selected.id} onBack={back} />
         </Animated.View>
       ) : (
         <Animated.View entering={backward} style={styles.list}>
@@ -89,6 +96,13 @@ export function AchievementsView() {
             <View style={styles.spacer} />
           </View>
 
+          {sections.length === 0 ? (
+            <EmptyState
+              illustration="done"
+              title="Rien de terminé pour l’instant"
+              message="Les tâches que vous cochez sur cette période apparaîtront ici."
+            />
+          ) : null}
           {sections.map((section) => (
             <View key={section.label} style={styles.section}>
               <ThemedText variant="footnote" tone="muted" style={styles.label}>

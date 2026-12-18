@@ -1,40 +1,38 @@
 import { router, Stack } from "expo-router";
+import { useState } from "react";
 import { ScrollView, StyleSheet } from "react-native";
 
-import { categoryOf, useEvents } from "@/features/calendar";
+import { isSameDay, useEvents, WeekStrip, weekDays } from "@/features/calendar";
+import { useSettings } from "@/features/settings";
 import { useWorkspace } from "@/features/workspace";
-import { ThemedText } from "@/shared/components/atoms/themed-text";
-import { KpiGrid } from "@/shared/components/molecules/kpi-grid";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { spacing } from "@/shared/theme";
 
 import { AccountMenu } from "../components/account-menu";
-import { AgendaCard } from "../components/agenda-card";
+import { DayHeroCard } from "../components/day-hero-card";
 import { HomeToolbar } from "../components/home-toolbar";
-import { PriorityTasksCard } from "../components/priority-tasks-card";
+import { HoursChartCard } from "../components/hours-chart-card";
+import { type QuickAction, QuickActions } from "../components/quick-actions";
 import { TeamNowCard } from "../components/team-now-card";
-import { WeekLoadCard } from "../components/week-load-card";
+import { UpcomingList } from "../components/upcoming-list";
 import { WeekSplitCard } from "../components/week-split-card";
-import { formatToday } from "../helpers/format";
+import {
+  countByDay,
+  dayCapacityHours,
+  dayLabel,
+  summarizeDay,
+} from "../helpers/day";
 import {
   categories,
   currentUser,
-  kpis,
+  monthHours,
   people,
-  priorityTasks,
   split,
   splitSummary,
-  taskProgress,
   team,
   unreadNotifications,
   week,
-  weekSummary,
 } from "../helpers/mock-data";
-import type { AgendaEvent } from "../types";
-
-function clock(date: Date) {
-  return `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
-}
 
 export function HomeView() {
   const { colors } = useTheme();
@@ -42,30 +40,13 @@ export function HomeView() {
   const isTeam = workspace.kind === "team";
   const me = people[currentUser.person];
   const { events } = useEvents();
-  const now = new Date();
-  const schedule: AgendaEvent[] = events
-    .filter(
-      (event) =>
-        !event.allDay && event.start.toDateString() === now.toDateString(),
-    )
-    .sort((a, b) => a.start.getTime() - b.start.getTime())
-    .map((event) => {
-      const startMs = event.start.getTime();
-      const endMs = event.end.getTime();
-      const live = startMs <= now.getTime() && now.getTime() < endMs;
-      return {
-        id: event.id,
-        title: event.title,
-        start: clock(event.start),
-        end: clock(event.end),
-        place: event.location ?? "",
-        color: categoryOf(event.categoryId).color,
-        status: live ? "live" : endMs <= now.getTime() ? "past" : "upcoming",
-        progress: live
-          ? (now.getTime() - startMs) / (endMs - startMs)
-          : undefined,
-      };
-    });
+  const [now] = useState(() => new Date());
+  const [selected, setSelected] = useState(now);
+  const { settings } = useSettings();
+  const days = weekDays(now, settings.weekStartsOn);
+  const day = summarizeDay(events, selected, now, settings.timeFormat);
+  const label = dayLabel(selected, now);
+  const isToday = isSameDay(selected, now);
 
   return (
     <>
@@ -103,35 +84,100 @@ export function HomeView() {
         style={{ backgroundColor: colors.background }}
         contentContainerStyle={styles.content}
       >
-        <ThemedText variant="footnote" tone="muted" style={styles.eyebrow}>
-          {formatToday()}
-        </ThemedText>
-        <KpiGrid items={kpis} />
-        <AgendaCard
-          events={schedule}
+        <WeekStrip
+          days={days}
+          selected={selected}
+          counts={countByDay(events, days)}
+          onSelect={setSelected}
+        />
+        <DayHeroCard
+          label={label}
+          planned={day.planned}
+          capacity={dayCapacityHours}
+          remaining={day.remaining}
+          done={day.done}
+          total={day.total}
+        />
+        <QuickActions
+          actions={[
+            {
+              key: "event",
+              color: "red",
+              label: "Événement",
+              icon: { ios: "calendar.badge.plus", android: "event" },
+              onPress: () =>
+                router.push({
+                  pathname: "/home/create",
+                  params: { kind: "event" },
+                }),
+            },
+            {
+              key: "categories",
+              color: "indigo",
+              label: "Catégories",
+              icon: { ios: "square.grid.2x2.fill", android: "category" },
+              onPress: () => router.push("/home/categories"),
+            },
+            ...((isTeam
+              ? [
+                  {
+                    key: "team",
+                    color: "green",
+                    label: "Équipe",
+                    icon: { ios: "person.2.fill", android: "groups" },
+                    onPress: () => router.push("/home/team"),
+                  },
+                  {
+                    key: "invite",
+                    color: "orange",
+                    label: "Inviter",
+                    icon: { ios: "person.badge.plus", android: "person_add" },
+                    onPress: () => router.push("/home/invite"),
+                  },
+                ]
+              : [
+                  {
+                    key: "activity",
+                    color: "green",
+                    label: "Activité",
+                    icon: { ios: "chart.xyaxis.line", android: "monitoring" },
+                    onPress: () => router.push("/home/activity"),
+                  },
+                  {
+                    key: "achievements",
+                    color: "orange",
+                    label: "Succès",
+                    icon: { ios: "trophy.fill", android: "emoji_events" },
+                    onPress: () => router.push("/home/achievements"),
+                  },
+                ]) satisfies QuickAction[]),
+          ]}
+        />
+        <UpcomingList
+          title={isToday ? "Programme du jour" : label}
+          events={day.agenda}
+          emptyLabel={
+            isToday
+              ? "Plus rien de prévu aujourd’hui"
+              : "Rien de prévu ce jour-là"
+          }
           onOpenCalendar={() => router.navigate("/calendar")}
         />
-        <PriorityTasksCard
-          tasks={
-            isTeam
-              ? priorityTasks
-              : priorityTasks.filter(
-                  (task) => task.owner === currentUser.person,
-                )
-          }
-          progress={taskProgress}
-          subtitle={
-            isTeam ? "Les plus urgentes de l’équipe" : "Vos plus urgentes"
-          }
-          onSeeAll={() => router.navigate("/tasks")}
+        <HoursChartCard
+          week={week.map((item) => ({
+            key: item.key,
+            label: item.label,
+            value: item.hours,
+            current: item.today,
+          }))}
+          month={monthHours}
         />
-        <WeekLoadCard days={week} summary={weekSummary} />
-        {isTeam ? <TeamNowCard members={team} /> : null}
         <WeekSplitCard
           days={split}
           categories={categories}
           summary={splitSummary}
         />
+        {isTeam ? <TeamNowCard members={team} /> : null}
       </ScrollView>
     </>
   );
@@ -139,11 +185,8 @@ export function HomeView() {
 
 const styles = StyleSheet.create({
   content: {
-    gap: spacing[4],
+    gap: spacing[5],
     paddingHorizontal: spacing[4],
     paddingBottom: spacing[8],
-  },
-  eyebrow: {
-    fontWeight: "500",
   },
 });
