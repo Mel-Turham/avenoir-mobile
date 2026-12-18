@@ -6,11 +6,18 @@ import { isSameDay, useEvents, WeekStrip, weekDays } from "@/features/calendar";
 import { useUnreadNotifications } from "@/features/notifications";
 import { useSettings } from "@/features/settings";
 import { useWorkspace } from "@/features/workspace";
+import { useFirstLoad } from "@/shared/hooks/use-first-load";
+import { usePullRefresh } from "@/shared/hooks/use-pull-refresh";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { screenBottom, spacing } from "@/shared/theme";
 
 import { AccountMenu } from "../components/account-menu";
 import { DayHeroCard } from "../components/day-hero-card";
+import {
+  DayHeroSkeleton,
+  HoursChartSkeleton,
+  UpcomingSkeleton,
+} from "../components/home-skeletons";
 import { HomeToolbar } from "../components/home-toolbar";
 import { HoursChartCard } from "../components/hours-chart-card";
 import { type QuickAction, QuickActions } from "../components/quick-actions";
@@ -37,6 +44,8 @@ import {
 export function HomeView() {
   const { colors } = useTheme();
   const { workspace } = useWorkspace();
+  const { loading, reload } = useFirstLoad(`home-${workspace.id}`);
+  const refresh = usePullRefresh(reload);
   const isTeam = workspace.kind === "team";
   const me = people[currentUser.person];
   const { events } = useEvents();
@@ -81,6 +90,7 @@ export function HomeView() {
         </Stack.Toolbar.View>
       </Stack.Toolbar>
       <ScrollView
+        refreshControl={refresh}
         contentInsetAdjustmentBehavior="automatic"
         showsVerticalScrollIndicator={false}
         style={{ backgroundColor: colors.background }}
@@ -92,14 +102,18 @@ export function HomeView() {
           counts={countByDay(events, days)}
           onSelect={setSelected}
         />
-        <DayHeroCard
-          label={label}
-          planned={day.planned}
-          capacity={dayCapacityHours}
-          remaining={day.remaining}
-          done={day.done}
-          total={day.total}
-        />
+        {loading ? (
+          <DayHeroSkeleton />
+        ) : (
+          <DayHeroCard
+            label={label}
+            planned={day.planned}
+            capacity={dayCapacityHours}
+            remaining={day.remaining}
+            done={day.done}
+            total={day.total}
+          />
+        )}
         <QuickActions
           actions={[
             {
@@ -155,31 +169,40 @@ export function HomeView() {
                 ]) satisfies QuickAction[]),
           ]}
         />
-        <UpcomingList
-          title={isToday ? "Programme du jour" : label}
-          events={day.agenda}
-          emptyLabel={
-            isToday
-              ? "Plus rien de prévu aujourd’hui"
-              : "Rien de prévu ce jour-là"
-          }
-          onOpenCalendar={() => router.navigate("/calendar")}
-        />
-        <HoursChartCard
-          week={week.map((item) => ({
-            key: item.key,
-            label: item.label,
-            value: item.hours,
-            current: item.today,
-          }))}
-          month={monthHours}
-        />
-        <WeekSplitCard
-          days={split}
-          categories={categories}
-          summary={splitSummary}
-        />
-        {isTeam ? <TeamNowCard members={team} /> : null}
+        {loading ? (
+          <>
+            <UpcomingSkeleton />
+            <HoursChartSkeleton />
+          </>
+        ) : (
+          <>
+            <UpcomingList
+              title={isToday ? "Programme du jour" : label}
+              events={day.agenda}
+              emptyLabel={
+                isToday
+                  ? "Plus rien de prévu aujourd’hui"
+                  : "Rien de prévu ce jour-là"
+              }
+              onOpenCalendar={() => router.navigate("/calendar")}
+            />
+            <HoursChartCard
+              week={week.map((item) => ({
+                key: item.key,
+                label: item.label,
+                value: item.hours,
+                current: item.today,
+              }))}
+              month={monthHours}
+            />
+            <WeekSplitCard
+              days={split}
+              categories={categories}
+              summary={splitSummary}
+            />
+            {isTeam ? <TeamNowCard members={team} /> : null}
+          </>
+        )}
       </ScrollView>
     </>
   );

@@ -1,5 +1,8 @@
 import { Pressable, StyleSheet, View } from "react-native";
-
+import {
+  SkeletonCircle,
+  SkeletonLine,
+} from "@/shared/components/atoms/skeleton";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { radius, spacing } from "@/shared/theme";
@@ -7,7 +10,7 @@ import { isTaskCompleted, surfaces } from "../helpers/meta";
 import type { Task } from "../types";
 import { TaskAssignee } from "./task-assignee";
 import { TaskCheck } from "./task-check";
-import { TaskMeta } from "./task-meta";
+import { TaskMeta, TaskMetaSkeleton } from "./task-meta";
 
 type BoardCardProps = {
   task: Task;
@@ -60,6 +63,43 @@ export function BoardCard({ task, onOpen, onToggle }: BoardCardProps) {
         <TaskAssignee assignee={task.assigneeId} />
       </View>
     </Pressable>
+  );
+}
+
+const cardWidths = ["78%", "64%", "84%"] as const;
+
+export function BoardCardSkeleton({ index }: { index: number }) {
+  const { scheme, shadows } = useTheme();
+
+  return (
+    <View
+      style={[
+        styles.card,
+        {
+          backgroundColor: surfaces[scheme].card,
+          boxShadow: scheme === "light" ? shadows.card : undefined,
+        },
+      ]}
+    >
+      <View style={styles.head}>
+        <SkeletonCircle size={20} />
+        <View style={styles.title}>
+          <SkeletonLine
+            variant="subheadline"
+            width={cardWidths[index % cardWidths.length]}
+          />
+        </View>
+      </View>
+      <View style={styles.indent}>
+        <SkeletonLine variant="footnote" width="88%" />
+      </View>
+      <View style={[styles.foot, styles.indent]}>
+        <View style={styles.flex}>
+          <TaskMetaSkeleton pill />
+        </View>
+        <SkeletonCircle size={22} />
+      </View>
+    </View>
   );
 }
 

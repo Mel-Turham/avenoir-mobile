@@ -1,9 +1,14 @@
 import { SymbolView } from "expo-symbols";
 import { StyleSheet, View } from "react-native";
-
+import {
+  Skeleton,
+  SkeletonCircle,
+  SkeletonLine,
+  SkeletonRing,
+} from "@/shared/components/atoms/skeleton";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { useTheme } from "@/shared/hooks/use-theme";
-import { spacing } from "@/shared/theme";
+import { radius, spacing } from "@/shared/theme";
 
 import type { TeamEntry } from "../types";
 import { LoadRing } from "./load-ring";
@@ -51,6 +56,25 @@ export function MemberRow({
         />
       </View>
     </MemberLink>
+  );
+}
+
+const memberWidths = ["52%", "40%", "60%", "46%", "56%", "44%"] as const;
+
+export function MemberRowSkeleton({ index }: { index: number }) {
+  const { colors } = useTheme();
+
+  return (
+    <View style={[styles.row, { backgroundColor: colors.card }]}>
+      <SkeletonCircle size={40} />
+      <View style={styles.identity}>
+        <SkeletonLine width={memberWidths[index % memberWidths.length]} />
+        <SkeletonLine variant="footnote" width="68%" />
+      </View>
+      <Skeleton width={30} height={16} radius={radius.sm} />
+      <SkeletonRing size={38} stroke={3.5} />
+      <Skeleton width={7} height={12} radius={2} />
+    </View>
   );
 }
 

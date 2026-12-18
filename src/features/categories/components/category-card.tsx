@@ -1,6 +1,7 @@
 import { Platform, StyleSheet, View } from "react-native";
 
 import type { TimeFormat } from "@/features/settings";
+import { Skeleton, SkeletonLine } from "@/shared/components/atoms/skeleton";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import {
   type AvatarPerson,
@@ -160,6 +161,73 @@ function Count({ value, label }: { value: number; label: string }) {
   );
 }
 
+const skeletonBars = [0.5, 0.8, 0.35, 1, 0.6, 0.2, 0.4];
+const skeletonDays = ["d1", "d2", "d3", "d4", "d5", "d6", "d7"];
+const skeletonCounts = ["upcoming", "week", "tasks"];
+
+export function CategoryCardSkeleton() {
+  const { colors, scheme } = useTheme();
+  const dark = scheme === "dark";
+  const base = dark ? colors.card : colors.background;
+
+  return (
+    <View
+      style={[
+        styles.card,
+        { backgroundColor: mix(colors.system.gray, base, dark ? 0.2 : 0.1) },
+      ]}
+    >
+      <View style={styles.header}>
+        <View style={styles.mark}>
+          <Skeleton width={markSize} height={markSize} radius={radius.sm} />
+        </View>
+        <View style={styles.flex}>
+          <SkeletonLine variant="headline" width="52%" />
+        </View>
+        <Skeleton width={92} height={22} radius={radius.full} />
+        <View style={styles.moreSlot}>
+          <Skeleton width={18} height={4} radius={radius.full} />
+        </View>
+      </View>
+      <View style={styles.description}>
+        <SkeletonLine variant="footnote" width="78%" />
+      </View>
+      <View style={styles.body}>
+        <View style={styles.chart}>
+          {skeletonDays.map((key, index) => (
+            <View key={key} style={styles.column}>
+              <View style={styles.barSlot}>
+                <Skeleton
+                  width={9}
+                  height={Math.max(skeletonBars[index] * chartHeight, 4)}
+                  radius={2.5}
+                />
+              </View>
+              <View style={styles.letterSlot}>
+                <Skeleton width={6} height={7} radius={2} />
+              </View>
+            </View>
+          ))}
+        </View>
+        <View style={styles.counts}>
+          {skeletonCounts.map((key) => (
+            <View key={key} style={styles.count}>
+              <SkeletonLine variant="title3" width={22} />
+              <SkeletonLine variant="caption2" width={46} />
+            </View>
+          ))}
+        </View>
+      </View>
+      <View style={styles.footer}>
+        <Skeleton width={50} height={22} radius={radius.full} />
+        <View style={[styles.flex, styles.nextSlot]}>
+          <SkeletonLine variant="caption1" width="70%" />
+        </View>
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   card: {
     gap: spacing[4],
@@ -249,5 +317,18 @@ const styles = StyleSheet.create({
   },
   next: {
     textAlign: "right",
+  },
+  moreSlot: {
+    width: 32,
+    height: 28,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  letterSlot: {
+    height: 11,
+    justifyContent: "center",
+  },
+  nextSlot: {
+    alignItems: "flex-end",
   },
 });

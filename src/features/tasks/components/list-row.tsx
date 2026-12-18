@@ -1,5 +1,8 @@
 import { Pressable, StyleSheet, View } from "react-native";
-
+import {
+  SkeletonCircle,
+  SkeletonLine,
+} from "@/shared/components/atoms/skeleton";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { spacing } from "@/shared/theme";
@@ -8,7 +11,7 @@ import { isTaskCompleted } from "../helpers/meta";
 import type { Task } from "../types";
 import { TaskAssignee } from "./task-assignee";
 import { TaskCheck } from "./task-check";
-import { TaskMeta } from "./task-meta";
+import { TaskMeta, TaskMetaSkeleton } from "./task-meta";
 
 type ListRowProps = {
   task: Task;
@@ -49,6 +52,26 @@ export function ListRow({ task, onOpen, onToggle }: ListRowProps) {
       </View>
       <TaskAssignee assignee={task.assigneeId} size={26} />
     </Pressable>
+  );
+}
+
+const rowWidths = ["62%", "48%", "70%", "54%"] as const;
+
+export function ListRowSkeleton({ index }: { index: number }) {
+  const { colors } = useTheme();
+
+  return (
+    <View style={[styles.row, { backgroundColor: colors.card }]}>
+      <SkeletonCircle size={22} />
+      <View style={styles.text}>
+        <SkeletonLine
+          variant="subheadline"
+          width={rowWidths[index % rowWidths.length]}
+        />
+        <TaskMetaSkeleton />
+      </View>
+      <SkeletonCircle size={26} />
+    </View>
   );
 }
 

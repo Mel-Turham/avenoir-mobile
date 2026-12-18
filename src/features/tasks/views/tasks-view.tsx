@@ -8,17 +8,18 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { ConfirmDialog } from "@/shared/components/molecules/confirm-dialog";
 import { SegmentedControl } from "@/shared/components/molecules/segmented-control";
+import { useFirstLoad } from "@/shared/hooks/use-first-load";
 import { useMaterialIcons } from "@/shared/hooks/use-material-icons";
+import { usePullRefresh } from "@/shared/hooks/use-pull-refresh";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { screenBottom, spacing } from "@/shared/theme";
 
-import { BoardView } from "../components/board-view";
+import { BoardView, BoardViewSkeleton } from "../components/board-view";
 import { defaultFilters, FilterBar } from "../components/filter-bar";
-import { ListView } from "../components/list-view";
+import { ListView, ListViewSkeleton } from "../components/list-view";
 import { isInPeriod, isOverdue } from "../helpers/dates";
 import { isTaskCompleted } from "../helpers/meta";
 import { useTasks } from "../providers/tasks-provider";
@@ -29,6 +30,8 @@ const tabBar = 64;
 const filterHeight = 62;
 
 export function TasksView() {
+  const { loading, reload } = useFirstLoad("tasks");
+  const refresh = usePullRefresh(reload);
   const { colors } = useTheme();
   const { tasks, columns, toggleDone, postpone, remove, move } = useTasks();
   const icons = useMaterialIcons(
@@ -103,6 +106,7 @@ export function TasksView() {
         />
       </Stack.Toolbar>
       <ScrollView
+        refreshControl={refresh}
         contentInsetAdjustmentBehavior="automatic"
         showsVerticalScrollIndicator={false}
         style={{ backgroundColor: colors.background }}
@@ -124,7 +128,13 @@ export function TasksView() {
         <View onLayout={(event) => setBoardTop(event.nativeEvent.layout.y)}>
           <FilterBar filters={filters} onChange={setFilters} />
         </View>
-        {layout === "board" ? (
+        {loading ? (
+          layout === "board" ? (
+            <BoardViewSkeleton height={boardHeight} />
+          ) : (
+            <ListViewSkeleton />
+          )
+        ) : layout === "board" ? (
           <BoardView
             tasks={visible}
             columns={columns}

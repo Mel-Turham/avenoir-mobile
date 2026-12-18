@@ -1,14 +1,11 @@
 import { snackbar } from "@/shared/utils/snackbar";
-
+import { wait } from "@/shared/utils/time";
 import {
   SettingsGroup,
   SettingsRow,
   SettingsScreen,
 } from "../components/settings-parts";
 import { sectionMeta } from "../helpers/sections";
-
-const wait = (ms: number) =>
-  new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 type Demo = {
   key: string;

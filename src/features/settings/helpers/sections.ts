@@ -98,6 +98,15 @@ export const sectionGroups: SectionGroup[] = [
               } satisfies Glyph,
               color: "teal" as const,
             },
+            {
+              id: "skeleton" as const,
+              label: "Squelettes",
+              icon: {
+                ios: "rectangle.stack.fill",
+                android: "view_agenda",
+              } satisfies Glyph,
+              color: "indigo" as const,
+            },
           ],
         },
       ]

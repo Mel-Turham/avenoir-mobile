@@ -6,17 +6,21 @@ import { Platform, ScrollView, StyleSheet, View } from "react-native";
 import { teamMembers } from "@/features/team";
 import { useWorkspace } from "@/features/workspace";
 import { Divider } from "@/shared/components/atoms/divider";
+import { SkeletonLine } from "@/shared/components/atoms/skeleton";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { EmptyState } from "@/shared/components/molecules/empty-state";
 import { FilterChips } from "@/shared/components/molecules/filter-chips";
 import { SwipeActions } from "@/shared/components/molecules/swipe-actions";
+import { useFirstLoad } from "@/shared/hooks/use-first-load";
 import { useMaterialIcons } from "@/shared/hooks/use-material-icons";
+import { usePullRefresh } from "@/shared/hooks/use-pull-refresh";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { screenBottom, spacing } from "@/shared/theme";
 import { snackbar } from "@/shared/utils/snackbar";
 
 import {
   NotificationRow,
+  NotificationRowSkeleton,
   notificationRowInset,
 } from "../components/notification-row";
 import { dayGroup } from "../helpers/content";
@@ -56,9 +60,13 @@ const empty: Record<
   },
 };
 
+const skeletonKeys = ["n1", "n2", "n3", "n4", "n5", "n6"];
+
 export function NotificationsView() {
   const { colors } = useTheme();
   const { workspaces } = useWorkspace();
+  const { loading, reload } = useFirstLoad("notifications");
+  const refresh = usePullRefresh(reload);
   const notifications = useNotificationsState();
   const open = useOpenNotification();
   const [filter, setFilter] = useState<NotificationFilter>("all");
@@ -131,6 +139,7 @@ export function NotificationsView() {
         />
       </Stack.Toolbar>
       <ScrollView
+        refreshControl={refresh}
         contentInsetAdjustmentBehavior="automatic"
         showsVerticalScrollIndicator={false}
         style={{ backgroundColor: colors.background }}
@@ -150,7 +159,21 @@ export function NotificationsView() {
           ]}
         />
 
-        {groups.length === 0 ? (
+        {loading ? (
+          <View style={styles.group}>
+            <View style={styles.labelSlot}>
+              <SkeletonLine variant="footnote" width={84} />
+            </View>
+            <View style={styles.list}>
+              {skeletonKeys.map((key, index) => (
+                <Fragment key={key}>
+                  {index > 0 ? <Divider style={styles.divider} /> : null}
+                  <NotificationRowSkeleton index={index} />
+                </Fragment>
+              ))}
+            </View>
+          </View>
+        ) : groups.length === 0 ? (
           <EmptyState
             illustration={empty[filter].illustration}
             title={empty[filter].title}
@@ -245,6 +268,9 @@ const styles = StyleSheet.create({
   },
   label: {
     fontWeight: "600",
+  },
+  labelSlot: {
+    alignItems: "flex-start",
   },
   list: {
     marginHorizontal: -spacing[4],

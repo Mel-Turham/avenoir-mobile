@@ -10,11 +10,12 @@ import { Divider } from "@/shared/components/atoms/divider";
 import { IconButton } from "@/shared/components/atoms/icon-button";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { EmptyState } from "@/shared/components/molecules/empty-state";
+import { useFirstLoad } from "@/shared/hooks/use-first-load";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { radius, sheetBottom, spacing, surfaces } from "@/shared/theme";
 import { startOfDay } from "@/shared/utils/time";
-
 import { AchievementRow } from "../components/achievement-row";
+import { ActivityRowSkeleton } from "../components/activity-list";
 import { rangeOf } from "../helpers/activity";
 import { useMyActivity } from "../hooks/use-my-activity";
 import type { Achievement, ActivityPeriod } from "../types";
@@ -42,7 +43,10 @@ function sectionLabel(date: Date, today: number) {
   });
 }
 
+const skeletonRows = ["r1", "r2", "r3", "r4", "r5"];
+
 export function AchievementsView() {
+  const { loading } = useFirstLoad("achievements");
   const { scheme } = useTheme();
   const insets = useSafeAreaInsets();
   const { achievements: all, now } = useMyActivity();
@@ -96,14 +100,28 @@ export function AchievementsView() {
             <View style={styles.spacer} />
           </View>
 
-          {sections.length === 0 ? (
+          {loading ? (
+            <View
+              style={[
+                styles.group,
+                { backgroundColor: surfaces[scheme].group },
+              ]}
+            >
+              {skeletonRows.map((key, index) => (
+                <Fragment key={key}>
+                  {index > 0 ? <Divider style={styles.divider} /> : null}
+                  <ActivityRowSkeleton index={index} />
+                </Fragment>
+              ))}
+            </View>
+          ) : sections.length === 0 ? (
             <EmptyState
               illustration="done"
               title="Rien de terminé pour l’instant"
               message="Les tâches que vous cochez sur cette période apparaîtront ici."
             />
           ) : null}
-          {sections.map((section) => (
+          {(loading ? [] : sections).map((section) => (
             <View key={section.label} style={styles.section}>
               <ThemedText variant="footnote" tone="muted" style={styles.label}>
                 {section.label.toUpperCase()}

@@ -1,12 +1,16 @@
 import { SymbolView } from "expo-symbols";
 import { Linking, StyleSheet, View } from "react-native";
-
+import {
+  Skeleton,
+  SkeletonCircle,
+  SkeletonLine,
+} from "@/shared/components/atoms/skeleton";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { ActionMenu } from "@/shared/components/molecules/action-menu";
 import type { ActionMenuItem } from "@/shared/components/molecules/action-menu.types";
 import { ContextMenu } from "@/shared/components/molecules/context-menu";
 import { useTheme } from "@/shared/hooks/use-theme";
-import { spacing } from "@/shared/theme";
+import { radius, spacing } from "@/shared/theme";
 import { groupedFill } from "@/shared/utils/color";
 
 import { invitationStatus } from "../helpers/members";
@@ -106,6 +110,29 @@ export function InvitationRow({
   );
 }
 
+const emailWidths = ["64%", "52%", "72%", "58%"] as const;
+
+export function InvitationRowSkeleton({ index }: { index: number }) {
+  const { colors } = useTheme();
+
+  return (
+    <View style={[styles.row, { backgroundColor: colors.card }]}>
+      <SkeletonCircle size={40} />
+      <View style={styles.text}>
+        <SkeletonLine width={emailWidths[index % emailWidths.length]} />
+        <View style={styles.meta}>
+          <Skeleton width={54} height={18} radius={radius.full} />
+          <Skeleton width={68} height={18} radius={radius.full} />
+          <SkeletonLine variant="footnote" width={72} />
+        </View>
+      </View>
+      <View style={styles.menuSlot}>
+        <Skeleton width={18} height={4} radius={radius.full} />
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   row: {
     flexDirection: "row",
@@ -130,5 +157,11 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: spacing[1.5],
+  },
+  menuSlot: {
+    width: 40,
+    height: 40,
+    alignItems: "center",
+    justifyContent: "center",
   },
 });

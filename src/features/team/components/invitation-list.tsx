@@ -4,6 +4,7 @@ import { Fragment } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { Divider } from "@/shared/components/atoms/divider";
+import { SkeletonLine } from "@/shared/components/atoms/skeleton";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { Surface } from "@/shared/components/molecules/surface";
 import { useTheme } from "@/shared/hooks/use-theme";
@@ -11,7 +12,7 @@ import { spacing } from "@/shared/theme";
 
 import { cancelInvitation, resendInvitation } from "../store/team-store";
 import type { Invitation } from "../types";
-import { InvitationRow } from "./invitation-row";
+import { InvitationRow, InvitationRowSkeleton } from "./invitation-row";
 
 export function InvitationList({
   workspaceId,
@@ -84,6 +85,26 @@ export function InvitationList({
           prolonger sa validité.
         </ThemedText>
       ) : null}
+    </View>
+  );
+}
+
+const skeletonRows = ["i1", "i2", "i3", "i4"];
+
+export function InvitationListSkeleton({ rows = 4 }: { rows?: number }) {
+  return (
+    <View style={styles.section}>
+      <View style={styles.head}>
+        <SkeletonLine variant="footnote" width={150} />
+      </View>
+      <Surface style={styles.list}>
+        {skeletonRows.slice(0, rows).map((key, index) => (
+          <Fragment key={key}>
+            {index > 0 ? <Divider style={styles.divider} /> : null}
+            <InvitationRowSkeleton index={index} />
+          </Fragment>
+        ))}
+      </Surface>
     </View>
   );
 }

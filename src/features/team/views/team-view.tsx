@@ -12,13 +12,15 @@ import { SearchField } from "@/shared/components/molecules/search-field";
 import { SegmentedControl } from "@/shared/components/molecules/segmented-control";
 import { SelectMenu } from "@/shared/components/molecules/select-menu";
 import { Surface } from "@/shared/components/molecules/surface";
+import { useFirstLoad } from "@/shared/hooks/use-first-load";
 import { useMaterialIcons } from "@/shared/hooks/use-material-icons";
+import { usePullRefresh } from "@/shared/hooks/use-pull-refresh";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { screenBottom, spacing } from "@/shared/theme";
 
 import { InvitationList } from "../components/invitation-list";
-import { MemberCard } from "../components/member-card";
-import { MemberRow } from "../components/member-row";
+import { MemberCard, MemberCardSkeleton } from "../components/member-card";
+import { MemberRow, MemberRowSkeleton } from "../components/member-row";
 import { StatusChips, type StatusFilter } from "../components/status-chips";
 import { CURRENT_MEMBER_ID, departmentLabels } from "../helpers/members";
 import { useTeam } from "../hooks/use-team";
@@ -26,6 +28,8 @@ import { changeRole, removeMember } from "../store/team-store";
 import type { Department, TeamEntry } from "../types";
 
 type Layout = "cards" | "list";
+
+const skeletonKeys = ["t1", "t2", "t3", "t4", "t5", "t6"];
 
 export function TeamView() {
   const { colors } = useTheme();
@@ -37,6 +41,8 @@ export function TeamView() {
     canManage,
     timeFormat,
   } = useTeam();
+  const { loading, reload } = useFirstLoad(`team-${workspace.id}`);
+  const refresh = usePullRefresh(reload);
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<StatusFilter>("all");
   const [department, setDepartment] = useState<Department | "all">("all");
@@ -141,6 +147,7 @@ export function TeamView() {
 
       <ScrollView
         ref={scrollRef}
+        refreshControl={refresh}
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
@@ -231,7 +238,24 @@ export function TeamView() {
           </View>
         </View>
 
-        {visible.length === 0 ? (
+        {loading ? (
+          layout === "cards" ? (
+            <View style={styles.cards}>
+              {skeletonKeys.slice(0, 3).map((key, index) => (
+                <MemberCardSkeleton key={key} index={index} />
+              ))}
+            </View>
+          ) : (
+            <Surface style={styles.list}>
+              {skeletonKeys.map((key, index) => (
+                <Fragment key={key}>
+                  {index > 0 ? <Divider style={styles.memberDivider} /> : null}
+                  <MemberRowSkeleton index={index} />
+                </Fragment>
+              ))}
+            </Surface>
+          )
+        ) : visible.length === 0 ? (
           <EmptyState
             illustration="search"
             title="Aucun résultat"

@@ -11,8 +11,15 @@ import {
 } from "react-native";
 
 import { Divider } from "@/shared/components/atoms/divider";
+import {
+  Skeleton,
+  SkeletonCircle,
+  SkeletonLine,
+} from "@/shared/components/atoms/skeleton";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { EmptyState } from "@/shared/components/molecules/empty-state";
+import { useFirstLoad } from "@/shared/hooks/use-first-load";
+import { usePullRefresh } from "@/shared/hooks/use-pull-refresh";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { screenBottom, spacing } from "@/shared/theme";
 import { snackbar } from "@/shared/utils/snackbar";
@@ -48,10 +55,24 @@ function Recipients({ label, list }: { label: string; list: MailAddress[] }) {
   );
 }
 
+const bodyLines = [
+  { key: "l1", width: "96%" },
+  { key: "l2", width: "100%" },
+  { key: "l3", width: "88%" },
+  { key: "l4", width: "94%" },
+  { key: "l5", width: "62%" },
+  { key: "l6", width: "0%" },
+  { key: "l7", width: "92%" },
+  { key: "l8", width: "98%" },
+  { key: "l9", width: "70%" },
+] as const;
+
 export function MailReaderView({ id }: { id: string }) {
   const { colors } = useTheme();
   const { accounts, mails, timeFormat } = useMail();
   const [expanded, setExpanded] = useState(false);
+  const { loading, reload } = useFirstLoad(`mail-${id}`);
+  const refresh = usePullRefresh(reload);
   const mail = mails.find((item) => item.id === id);
   const ios = Platform.OS === "ios";
 
@@ -227,100 +248,132 @@ export function MailReaderView({ id }: { id: string }) {
       ) : null}
 
       <ScrollView
+        refreshControl={refresh}
         contentInsetAdjustmentBehavior="automatic"
         showsVerticalScrollIndicator={false}
         style={{ backgroundColor: colors.background }}
         contentContainerStyle={styles.scroll}
       >
-        <View style={styles.titleRow}>
-          <ThemedText
-            variant="title2"
-            accessibilityRole="header"
-            selectable
-            style={styles.subject}
-          >
-            {current.subject}
-          </ThemedText>
-          {current.flagged ? (
-            <SymbolView
-              name={{ ios: "flag.fill", android: "flag" }}
-              size={16}
-              tintColor={colors.system.orange}
-              style={styles.flag}
-            />
-          ) : null}
-        </View>
-
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={
-            expanded ? "Masquer les détails" : "Afficher les détails"
-          }
-          onPress={() => setExpanded((value) => !value)}
-          style={styles.sender}
-        >
-          <SenderAvatar address={current.from} size={44} />
-          <View style={styles.senderText}>
-            <View style={styles.senderTop}>
-              <ThemedText
-                variant="headline"
-                numberOfLines={1}
-                style={styles.flex}
-              >
-                {addressLabel(current.from)}
-              </ThemedText>
-              <ThemedText variant="footnote" tone="muted">
-                {listTime(current.date, new Date(), timeFormat)}
-              </ThemedText>
+        {loading ? (
+          <>
+            <View>
+              <SkeletonLine variant="title2" width="92%" />
+              <SkeletonLine variant="title2" width="54%" />
             </View>
-            <View style={styles.senderTop}>
-              <ThemedText
-                variant="footnote"
-                tone="muted"
-                numberOfLines={1}
-                style={styles.flex}
-              >
-                {toMe
-                  ? "À moi"
-                  : `À : ${current.to.map(addressLabel).join(", ")}${current.cc.length ? ` · Cc : ${current.cc.map(addressLabel).join(", ")}` : ""}`}
-              </ThemedText>
-              <SymbolView
-                name={
-                  expanded
-                    ? { ios: "chevron.up", android: "expand_less" }
-                    : { ios: "chevron.down", android: "expand_more" }
-                }
-                size={11}
-                weight="semibold"
-                tintColor={colors.mutedForeground}
-              />
+            <View style={styles.sender}>
+              <SkeletonCircle size={44} />
+              <View style={styles.senderText}>
+                <View style={styles.senderTop}>
+                  <View style={styles.flex}>
+                    <SkeletonLine variant="headline" width="48%" />
+                  </View>
+                  <SkeletonLine variant="footnote" width={40} />
+                </View>
+                <SkeletonLine variant="footnote" width="36%" />
+              </View>
             </View>
-          </View>
-        </Pressable>
+            <Divider />
+            <View>
+              {bodyLines.map((line) => (
+                <View key={line.key} style={styles.bodyLine}>
+                  <Skeleton width={line.width} height={12} />
+                </View>
+              ))}
+            </View>
+          </>
+        ) : (
+          <>
+            <View style={styles.titleRow}>
+              <ThemedText
+                variant="title2"
+                accessibilityRole="header"
+                selectable
+                style={styles.subject}
+              >
+                {current.subject}
+              </ThemedText>
+              {current.flagged ? (
+                <SymbolView
+                  name={{ ios: "flag.fill", android: "flag" }}
+                  size={16}
+                  tintColor={colors.system.orange}
+                  style={styles.flag}
+                />
+              ) : null}
+            </View>
 
-        {expanded ? (
-          <View style={styles.details}>
-            <Recipients label="De" list={[current.from]} />
-            <Recipients label="À" list={current.to} />
-            <Recipients label="Cc" list={current.cc} />
-            <ThemedText variant="footnote" tone="muted">
-              {fullDate(current.date, timeFormat)}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={
+                expanded ? "Masquer les détails" : "Afficher les détails"
+              }
+              onPress={() => setExpanded((value) => !value)}
+              style={styles.sender}
+            >
+              <SenderAvatar address={current.from} size={44} />
+              <View style={styles.senderText}>
+                <View style={styles.senderTop}>
+                  <ThemedText
+                    variant="headline"
+                    numberOfLines={1}
+                    style={styles.flex}
+                  >
+                    {addressLabel(current.from)}
+                  </ThemedText>
+                  <ThemedText variant="footnote" tone="muted">
+                    {listTime(current.date, new Date(), timeFormat)}
+                  </ThemedText>
+                </View>
+                <View style={styles.senderTop}>
+                  <ThemedText
+                    variant="footnote"
+                    tone="muted"
+                    numberOfLines={1}
+                    style={styles.flex}
+                  >
+                    {toMe
+                      ? "À moi"
+                      : `À : ${current.to.map(addressLabel).join(", ")}${current.cc.length ? ` · Cc : ${current.cc.map(addressLabel).join(", ")}` : ""}`}
+                  </ThemedText>
+                  <SymbolView
+                    name={
+                      expanded
+                        ? { ios: "chevron.up", android: "expand_less" }
+                        : { ios: "chevron.down", android: "expand_more" }
+                    }
+                    size={11}
+                    weight="semibold"
+                    tintColor={colors.mutedForeground}
+                  />
+                </View>
+              </View>
+            </Pressable>
+
+            {expanded ? (
+              <View style={styles.details}>
+                <Recipients label="De" list={[current.from]} />
+                <Recipients label="À" list={current.to} />
+                <Recipients label="Cc" list={current.cc} />
+                <ThemedText variant="footnote" tone="muted">
+                  {fullDate(current.date, timeFormat)}
+                </ThemedText>
+              </View>
+            ) : null}
+
+            <Divider />
+
+            <ThemedText variant="body" selectable style={styles.body}>
+              {current.body}
             </ThemedText>
-          </View>
-        ) : null}
 
-        <Divider />
-
-        <ThemedText variant="body" selectable style={styles.body}>
-          {current.body}
-        </ThemedText>
-
-        {current.attachments.length ? (
-          <AttachmentList
-            mailId={current.id}
-            attachments={current.attachments}
-          />
-        ) : null}
+            {current.attachments.length ? (
+              <AttachmentList
+                mailId={current.id}
+                attachments={current.attachments}
+              />
+            ) : null}
+          </>
+        )}
       </ScrollView>
     </>
   );
@@ -371,5 +424,9 @@ const styles = StyleSheet.create({
   },
   body: {
     lineHeight: 25,
+  },
+  bodyLine: {
+    height: 25,
+    justifyContent: "center",
   },
 });

@@ -5,6 +5,10 @@ import { roleLabels, type TeamMember } from "@/features/team";
 import type { Workspace } from "@/features/workspace";
 import { Avatar } from "@/shared/components/atoms/avatar";
 import { Button } from "@/shared/components/atoms/button";
+import {
+  SkeletonCircle,
+  SkeletonLine,
+} from "@/shared/components/atoms/skeleton";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { radius, type SystemColor, spacing } from "@/shared/theme";
@@ -295,6 +299,42 @@ export function NotificationRow({
           ) : null}
         </View>
       </Pressable>
+    </View>
+  );
+}
+
+const skeletonSentences = [
+  { first: "94%", second: "58%", card: false },
+  { first: "88%", second: "42%", card: true },
+  { first: "96%", second: "66%", card: false },
+  { first: "82%", second: "50%", card: true },
+] as const;
+
+export function NotificationRowSkeleton({ index }: { index: number }) {
+  const { colors } = useTheme();
+  const line = skeletonSentences[index % skeletonSentences.length];
+
+  return (
+    <View style={styles.row}>
+      <View style={styles.unread} />
+      <SkeletonCircle size={notificationAvatarSize} />
+      <View style={styles.body}>
+        <View style={styles.text}>
+          <View>
+            <SkeletonLine variant="subheadline" width={line.first} />
+            <SkeletonLine variant="subheadline" width={line.second} />
+          </View>
+          <SkeletonLine variant="caption1" width="34%" />
+        </View>
+        {line.card ? (
+          <View style={[styles.card, { backgroundColor: colors.muted }]}>
+            <SkeletonCircle size={32} />
+            <View style={styles.cardText}>
+              <SkeletonLine variant="subheadline" width="82%" />
+            </View>
+          </View>
+        ) : null}
+      </View>
     </View>
   );
 }

@@ -5,6 +5,11 @@ import { StyleSheet, Text, View } from "react-native";
 
 import type { TeamMember } from "@/features/team";
 import { Avatar } from "@/shared/components/atoms/avatar";
+import {
+  Skeleton,
+  SkeletonCircle,
+  SkeletonLine,
+} from "@/shared/components/atoms/skeleton";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { ContextMenu } from "@/shared/components/molecules/context-menu";
 import { useTheme } from "@/shared/hooks/use-theme";
@@ -194,7 +199,78 @@ export function MessageThread({
   );
 }
 
+const skeletonBlocks = [
+  {
+    key: "b1",
+    mine: false,
+    bubbles: [
+      { key: "m1", width: 210, height: 38 },
+      { key: "m2", width: 150, height: 38 },
+    ],
+  },
+  { key: "b2", mine: true, bubbles: [{ key: "m3", width: 180, height: 38 }] },
+  { key: "b3", mine: false, bubbles: [{ key: "m4", width: 240, height: 60 }] },
+  {
+    key: "b4",
+    mine: true,
+    bubbles: [
+      { key: "m5", width: 130, height: 38 },
+      { key: "m6", width: 220, height: 60 },
+    ],
+  },
+];
+
+export function MessageThreadSkeleton() {
+  return (
+    <View style={styles.thread}>
+      <View style={styles.section}>
+        <View style={styles.skeletonDay}>
+          <SkeletonLine variant="caption1" width={90} />
+        </View>
+        {skeletonBlocks.map((block) => (
+          <View key={block.key} style={styles.block}>
+            {block.bubbles.map((bubble, index) => (
+              <View
+                key={bubble.key}
+                style={[styles.row, block.mine ? styles.rowMine : null]}
+              >
+                {block.mine ? null : (
+                  <View style={styles.avatarSlot}>
+                    {index === 0 ? <SkeletonCircle size={avatarSize} /> : null}
+                  </View>
+                )}
+                <Skeleton
+                  width={bubble.width}
+                  height={bubble.height}
+                  radius={18}
+                  style={
+                    index === 0
+                      ? block.mine
+                        ? styles.skeletonCornerMine
+                        : styles.skeletonCornerOther
+                      : undefined
+                  }
+                />
+              </View>
+            ))}
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  skeletonDay: {
+    alignItems: "center",
+    marginBottom: spacing[1],
+  },
+  skeletonCornerMine: {
+    borderTopRightRadius: 4,
+  },
+  skeletonCornerOther: {
+    borderTopLeftRadius: 4,
+  },
   thread: {
     gap: spacing[4],
   },
