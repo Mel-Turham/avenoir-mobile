@@ -1,6 +1,7 @@
 import { Host } from "@expo/ui";
 import { DatePicker } from "@expo/ui/swift-ui";
 import {
+  clipShape,
   datePickerStyle,
   labelsHidden,
   tint,
@@ -23,6 +24,7 @@ export function DateField({ value, mode, onChange }: DateFieldProps) {
           datePickerStyle("compact"),
           labelsHidden(),
           tint(colors.primary),
+          clipShape("capsule"),
         ]}
       />
     </Host>
