@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-import { setTyping } from "../state/chat-store";
+import { setTyping } from "../store/chat-store";
 import type { Conversation } from "../types";
 
 const sizes = [0, 1, 2, 3, 3, 4, 5];

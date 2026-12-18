@@ -5,10 +5,10 @@ import { useTheme } from "@/shared/hooks/use-theme";
 import { spacing } from "@/shared/theme";
 import type { Glyph } from "@/shared/types/glyph";
 import { withAlpha } from "@/shared/utils/color";
+import { listTime } from "@/shared/utils/time";
 
 import {
   activityLabel,
-  listTime,
   messagePreview,
   type PreviewKind,
   receiptOf,

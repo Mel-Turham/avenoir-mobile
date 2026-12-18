@@ -22,7 +22,7 @@ import { MemberRow } from "../components/member-row";
 import { StatusChips, type StatusFilter } from "../components/status-chips";
 import { CURRENT_MEMBER_ID, departmentLabels } from "../helpers/members";
 import { useTeam } from "../hooks/use-team";
-import { changeRole, removeMember } from "../state/team-store";
+import { changeRole, removeMember } from "../store/team-store";
 import type { Department, TeamEntry } from "../types";
 
 type Layout = "cards" | "list";

@@ -9,7 +9,7 @@ import { Surface } from "@/shared/components/molecules/surface";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { spacing } from "@/shared/theme";
 
-import { cancelInvitation, resendInvitation } from "../state/team-store";
+import { cancelInvitation, resendInvitation } from "../store/team-store";
 import type { Invitation } from "../types";
 import { InvitationRow } from "./invitation-row";
 

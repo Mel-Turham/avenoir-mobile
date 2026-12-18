@@ -1,11 +1,11 @@
 import { isLiquidGlassAvailable } from "expo-glass-effect";
 import { Stack } from "expo-router";
-import type { ComponentProps } from "react";
+import { type ComponentProps, useMemo } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { useTheme } from "@/shared/hooks/use-theme";
 
-import { SheetBackdrop } from "./sheet-backdrop";
+import { announceSheet, SheetBackdrop } from "./sheet-backdrop";
 
 type StackProps = ComponentProps<typeof Stack>;
 
@@ -35,13 +35,47 @@ type TabStackProps = {
 
 export function TabStack({ children, name, sheets }: TabStackProps) {
   const options = useLargeTitleOptions();
-  const stack = <Stack screenOptions={options}>{children}</Stack>;
 
-  if (!name || !sheets?.length) return stack;
+  if (!name || !sheets?.length) {
+    return <Stack screenOptions={options}>{children}</Stack>;
+  }
+
+  return (
+    <SheetStack name={name} sheets={sheets} options={options}>
+      {children}
+    </SheetStack>
+  );
+}
+
+function SheetStack({
+  children,
+  name,
+  sheets,
+  options,
+}: {
+  children?: StackProps["children"];
+  name: string;
+  sheets: string[];
+  options: StackProps["screenOptions"];
+}) {
+  const listeners = useMemo<StackProps["screenListeners"]>(
+    () =>
+      ({ route }) =>
+        sheets.includes(route.name)
+          ? {
+              transitionStart: (event) =>
+                announceSheet(name, !event.data?.closing),
+              gestureCancel: () => announceSheet(name, null),
+            }
+          : {},
+    [name, sheets],
+  );
 
   return (
     <View style={styles.root}>
-      {stack}
+      <Stack screenOptions={options} screenListeners={listeners}>
+        {children}
+      </Stack>
       <SheetBackdrop stack={name} sheets={sheets} />
     </View>
   );

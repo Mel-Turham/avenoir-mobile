@@ -30,7 +30,7 @@ import { withAlpha } from "@/shared/utils/color";
 import { fieldStyle } from "@/shared/utils/field-style";
 
 import { useChat } from "../hooks/use-chat";
-import { createConversation } from "../state/chat-store";
+import { createConversation } from "../store/chat-store";
 
 const nameMax = 60;
 

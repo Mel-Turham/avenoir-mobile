@@ -6,24 +6,21 @@ import { Pressable, StyleSheet, View } from "react-native";
 
 import { Divider } from "@/shared/components/atoms/divider";
 import type { EmptyIllustrationName } from "@/shared/components/atoms/empty-illustration";
+import { FileBadge } from "@/shared/components/atoms/file-badge";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { EmptyState } from "@/shared/components/molecules/empty-state";
+import { FileGrid } from "@/shared/components/molecules/file-grid";
 import { SegmentedControl } from "@/shared/components/molecules/segmented-control";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { radius, spacing } from "@/shared/theme";
 import { withAlpha } from "@/shared/utils/color";
+import { fileType, formatFileSize } from "@/shared/utils/files";
 
-import {
-  fileType,
-  formatFileSize,
-  hostname,
-  shortDay,
-} from "../helpers/format";
+import { hostname, shortDay } from "../helpers/format";
 import { useChat } from "../hooks/use-chat";
 import type { Attachment } from "../types";
 import { DetailCard } from "./detail-parts";
 import { ImageViewer, type ViewerState } from "./image-viewer";
-import { FileBadge } from "./message-bubble";
 
 type Tab = "image" | "link" | "file";
 
@@ -112,6 +109,18 @@ export function SharedMedia({ conversationId }: { conversationId?: string }) {
             </Pressable>
           ))}
         </View>
+      ) : tab === "file" ? (
+        <FileGrid
+          items={items.map(({ attachment, sentAt }) => ({
+            id: attachment.id,
+            name: attachment.name,
+            size: attachment.size,
+            meta: shortDay(sentAt, now),
+            onPress: attachment.uri
+              ? () => WebBrowser.openBrowserAsync(attachment.uri ?? "")
+              : undefined,
+          }))}
+        />
       ) : (
         <DetailCard>
           {items.map(({ attachment, sentAt }, index) => {

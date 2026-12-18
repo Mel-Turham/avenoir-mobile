@@ -29,7 +29,7 @@ import { GroupChatContext } from "../helpers/avatar-variant";
 import { groupSlug } from "../helpers/format";
 import { onlineMemberIds, presenceLabel } from "../helpers/mock-data";
 import { useChat } from "../hooks/use-chat";
-import { leaveConversation, togglePin } from "../state/chat-store";
+import { leaveConversation, togglePin } from "../store/chat-store";
 
 const avatarSize = 40;
 const heroSize = 96;

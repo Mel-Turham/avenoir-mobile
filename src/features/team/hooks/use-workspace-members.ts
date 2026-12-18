@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import { useWorkspace } from "@/features/workspace";
 
 import { teamMembers } from "../helpers/members";
-import { useTeamState } from "../state/team-store";
+import { useTeamState } from "../store/team-store";
 import type { TeamMember } from "../types";
 
 export function useWorkspaceMembers(): TeamMember[] {

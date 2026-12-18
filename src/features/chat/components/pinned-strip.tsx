@@ -6,7 +6,7 @@ import { useTheme } from "@/shared/hooks/use-theme";
 import { spacing } from "@/shared/theme";
 
 import type { ConversationSummary } from "../hooks/use-chat";
-import { markRead, markUnread, togglePin } from "../state/chat-store";
+import { markRead, markUnread, togglePin } from "../store/chat-store";
 import { TypingDots } from "./activity-indicator";
 import { ConversationAvatar } from "./conversation-avatar";
 

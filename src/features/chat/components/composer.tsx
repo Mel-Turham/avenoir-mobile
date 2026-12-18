@@ -22,22 +22,18 @@ import {
   type ViewStyle,
 } from "react-native";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
-
+import { FileBadge } from "@/shared/components/atoms/file-badge";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { radius, spacing, type } from "@/shared/theme";
 import { withAlpha } from "@/shared/utils/color";
+import { formatFileSize } from "@/shared/utils/files";
 
-import {
-  firstUrl,
-  formatDuration,
-  formatFileSize,
-  hostname,
-} from "../helpers/format";
+import { firstUrl, formatDuration, hostname } from "../helpers/format";
 import { useLinkPreview } from "../helpers/link-preview";
 import { useVoiceRecorder } from "../hooks/use-voice-recorder";
 import type { Attachment } from "../types";
-import { FileBadge } from "./message-bubble";
+
 import { ProgressRing } from "./progress-ring";
 import { RecordingDot, RecordingLevels } from "./recording-levels";
 

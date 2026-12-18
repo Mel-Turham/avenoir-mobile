@@ -7,7 +7,7 @@ import {
 } from "@/features/team";
 import { useWorkspace } from "@/features/workspace";
 
-import { ensureChat, useChatState } from "../state/chat-store";
+import { ensureChat, useChatState } from "../store/chat-store";
 import type { Conversation, Message } from "../types";
 
 export type ConversationSummary = {

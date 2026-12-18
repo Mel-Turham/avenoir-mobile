@@ -12,7 +12,7 @@ import { spacing } from "@/shared/theme";
 
 import { MemberCheckList } from "../components/member-check-list";
 import { useChat } from "../hooks/use-chat";
-import { addMembers } from "../state/chat-store";
+import { addMembers } from "../store/chat-store";
 
 function normalize(text: string) {
   return text

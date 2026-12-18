@@ -2,7 +2,7 @@ export const tabSheets = {
   home: ["create", "category", "workspaces", "new-workspace", "achievements"],
   calendar: ["[id]", "new", "task/[id]"],
   tasks: ["[id]", "new", "new-board"],
-  messages: ["new", "edit/[id]", "add/[id]"],
+  messages: ["new", "edit/[id]", "add/[id]", "mail/compose", "mail/attachment"],
   settings: [],
 } satisfies Record<string, string[]>;
 

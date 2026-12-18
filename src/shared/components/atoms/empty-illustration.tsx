@@ -246,11 +246,11 @@ export function EmptyIllustration({
   const { colors, scheme } = useTheme();
   const dark = scheme === "dark";
   const ink: Ink = {
-    line: colors.primary,
-    tint: mix(colors.primary, colors.card, dark ? 0.24 : 0.12),
+    line: mix(colors.mutedForeground, colors.card, dark ? 0.8 : 0.7),
+    tint: mix(colors.mutedForeground, colors.card, dark ? 0.26 : 0.16),
     paper: colors.card,
   };
-  const bar = withAlpha(colors.primary, dark ? 0.12 : 0.07);
+  const bar = withAlpha(colors.mutedForeground, dark ? 0.14 : 0.09);
   const reduced = useReducedMotion();
 
   const height = (width * 90) / 120;

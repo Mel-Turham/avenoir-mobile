@@ -2,7 +2,6 @@ export { WeekStrip } from "./components/week-strip";
 export { categoryOf } from "./helpers/categories";
 export {
   addDays,
-  capitalize,
   formatDuration,
   formatTime,
   isSameDay,

@@ -21,6 +21,29 @@ export default function MessagesLayout() {
       <Stack.Screen name="[id]" />
       <Stack.Screen name="info/[id]" />
       <Stack.Screen name="person/[id]" />
+      <Stack.Screen name="mail/[id]" />
+      <Stack.Screen
+        name="mail/compose"
+        options={{
+          headerShown: false,
+          presentation: "formSheet",
+          sheetAllowedDetents: [0.92],
+          sheetGrabberVisible: true,
+          sheetCornerRadius: 34,
+          contentStyle: { backgroundColor: surfaces[scheme].sheet },
+        }}
+      />
+      <Stack.Screen
+        name="mail/attachment"
+        options={{
+          headerShown: false,
+          presentation: "formSheet",
+          sheetAllowedDetents: "fitToContents",
+          sheetGrabberVisible: true,
+          sheetCornerRadius: 34,
+          contentStyle: { backgroundColor: surfaces[scheme].sheet },
+        }}
+      />
       <Stack.Screen
         name="new"
         options={{

@@ -28,7 +28,7 @@ import {
   isNameTaken,
   saveCategory,
   useCategories,
-} from "../state/categories-store";
+} from "../store/categories-store";
 import type { CategoryColor } from "../types";
 
 export function CategoryFormView() {

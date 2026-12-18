@@ -26,7 +26,8 @@ const roundedFont = Platform.select({
   default: undefined,
 });
 
-const cardWidth = 148;
+export const kpiCardWidth = 148;
+const cardWidth = kpiCardWidth;
 const gap = spacing[2];
 const shadowRoom = spacing[2];
 

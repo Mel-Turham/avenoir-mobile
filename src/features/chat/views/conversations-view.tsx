@@ -1,6 +1,6 @@
 import * as Haptics from "expo-haptics";
 import { router, Stack } from "expo-router";
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, type ReactNode, useMemo, useState } from "react";
 import { Platform, ScrollView, StyleSheet, View } from "react-native";
 
 import { useSettings } from "@/features/settings";
@@ -18,7 +18,7 @@ import { ConversationRow } from "../components/conversation-row";
 import { PinnedStrip } from "../components/pinned-strip";
 import { messagePreview } from "../helpers/format";
 import { useChat } from "../hooks/use-chat";
-import { markRead, markUnread, togglePin } from "../state/chat-store";
+import { markRead, markUnread, togglePin } from "../store/chat-store";
 import type { ChatFilter } from "../types";
 
 function normalize(text: string) {
@@ -28,7 +28,7 @@ function normalize(text: string) {
     .toLowerCase();
 }
 
-export function ConversationsView() {
+export function ConversationsView({ switcher }: { switcher?: ReactNode }) {
   const { colors } = useTheme();
   const { settings } = useSettings();
   const { summaries, meId } = useChat();
@@ -97,6 +97,7 @@ export function ConversationsView() {
         contentContainerStyle={styles.scroll}
       >
         <View style={[styles.search, { backgroundColor: colors.background }]}>
+          {switcher}
           <SearchField
             placeholder="Rechercher…"
             accessibilityLabel="Rechercher une discussion"
@@ -205,6 +206,7 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   search: {
+    gap: spacing[3],
     marginHorizontal: -spacing[4],
     paddingHorizontal: spacing[4],
     paddingVertical: spacing[2],

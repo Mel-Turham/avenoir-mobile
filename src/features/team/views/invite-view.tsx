@@ -24,7 +24,7 @@ import { withAlpha } from "@/shared/utils/color";
 import { fieldStyle } from "@/shared/utils/field-style";
 import { roleDescriptions, roleLabels } from "../helpers/members";
 import { useTeam } from "../hooks/use-team";
-import { invite } from "../state/team-store";
+import { invite } from "../store/team-store";
 import type { Invitation } from "../types";
 
 const MAX_INVITES = 20;

@@ -14,7 +14,7 @@ import {
   taskAssignees,
   teamMembers,
 } from "../helpers/members";
-import { useTeamState } from "../state/team-store";
+import { useTeamState } from "../store/team-store";
 import type { TeamEntry } from "../types";
 
 export function useTeam() {

@@ -28,7 +28,7 @@ import {
   statusColors,
 } from "../helpers/members";
 import { useTeam } from "../hooks/use-team";
-import { changeRole, removeMember } from "../state/team-store";
+import { changeRole, removeMember } from "../store/team-store";
 
 function hour(value: number, timeFormat: "12h" | "24h") {
   const date = new Date();

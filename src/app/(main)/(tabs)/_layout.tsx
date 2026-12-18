@@ -2,6 +2,7 @@ import { useSegments } from "expo-router";
 import { NativeTabs } from "expo-router/native-tabs";
 import { useState } from "react";
 
+import { useInboxUnread } from "@/features/mail";
 import { useWorkspace } from "@/features/workspace";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { tabRoute } from "@/shared/navigation/tab-sheets";
@@ -13,6 +14,7 @@ function Tabs() {
   const { colors } = useTheme();
   const { workspace } = useWorkspace();
   const personal = workspace.kind === "personal";
+  const unreadMail = useInboxUnread();
   const current = tabRoute(useSegments() as string[]);
   const [nested, setNested] = useState(false);
   const hidden = current && !current.sheet ? current.route !== "" : nested;
@@ -57,7 +59,7 @@ function Tabs() {
           {personal ? "E-mails" : "Messages"}
         </NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Badge>
-          {personal ? "2" : "3"}
+          {personal ? (unreadMail ? String(unreadMail) : undefined) : "3"}
         </NativeTabs.Trigger.Badge>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="settings">

@@ -1,3 +1,5 @@
+import { capitalize } from "@/shared/utils/time";
+
 const dayMs = 86_400_000;
 
 export const referenceToday = new Date(2026, 11, 5);
@@ -30,10 +32,6 @@ export function daysFromToday(date: Date) {
 export function nextWeekday(weekday: number) {
   const offset = (weekday - referenceToday.getDay() + 7) % 7 || 7;
   return addDays(referenceToday, offset);
-}
-
-function capitalize(value: string) {
-  return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
 export function formatDue(date: Date) {
