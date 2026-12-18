@@ -1,7 +1,6 @@
 import { Stack } from "expo-router";
 
 import { useSheetOptions } from "@/shared/navigation/sheet-options";
-import { tabSheets } from "@/shared/navigation/tab-sheets";
 import { TabStack } from "@/shared/navigation/tab-stack";
 
 export const unstable_settings = { anchor: "index" };
@@ -10,7 +9,7 @@ export default function HomeLayout() {
   const sheet = useSheetOptions();
 
   return (
-    <TabStack name="home" sheets={tabSheets.home}>
+    <TabStack>
       <Stack.Screen name="index" options={{ animation: "none" }} />
       <Stack.Screen name="categories" />
       <Stack.Screen name="activity" />

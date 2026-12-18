@@ -2,7 +2,6 @@ import { Stack } from "expo-router";
 
 import { useWorkspace } from "@/features/workspace";
 import { useSheetOptions } from "@/shared/navigation/sheet-options";
-import { tabSheets } from "@/shared/navigation/tab-sheets";
 import { TabStack } from "@/shared/navigation/tab-stack";
 
 export const unstable_settings = { anchor: "index" };
@@ -12,7 +11,7 @@ export default function MessagesLayout() {
   const sheet = useSheetOptions();
 
   return (
-    <TabStack name="messages" sheets={tabSheets.messages}>
+    <TabStack>
       <Stack.Screen
         name="index"
         options={{
