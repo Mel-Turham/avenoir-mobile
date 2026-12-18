@@ -1,88 +1,30 @@
 import { Stack } from "expo-router";
 
-import { useTheme } from "@/shared/hooks/use-theme";
+import { useSheetOptions } from "@/shared/navigation/sheet-options";
 import { tabSheets } from "@/shared/navigation/tab-sheets";
 import { TabStack } from "@/shared/navigation/tab-stack";
-import { surfaces } from "@/shared/theme";
+
+export const unstable_settings = { initialRouteName: "index" };
 
 export default function HomeLayout() {
-  const { scheme } = useTheme();
+  const sheet = useSheetOptions();
 
   return (
     <TabStack name="home" sheets={tabSheets.home}>
-      <Stack.Screen name="index" />
+      <Stack.Screen name="index" options={{ animation: "none" }} />
       <Stack.Screen name="categories" />
       <Stack.Screen name="activity" />
       <Stack.Screen name="team" />
       <Stack.Screen name="member/[id]" />
       <Stack.Screen name="invitations" />
       <Stack.Screen name="calendar" />
-      <Stack.Screen
-        name="create"
-        options={{
-          headerShown: false,
-          presentation: "formSheet",
-          sheetAllowedDetents: "fitToContents",
-          sheetGrabberVisible: true,
-          sheetCornerRadius: 34,
-          contentStyle: { backgroundColor: surfaces[scheme].sheet },
-        }}
-      />
-      <Stack.Screen
-        name="category"
-        options={{
-          headerShown: false,
-          presentation: "formSheet",
-          sheetAllowedDetents: [0.92],
-          sheetGrabberVisible: true,
-          sheetCornerRadius: 34,
-          contentStyle: { backgroundColor: surfaces[scheme].sheet },
-        }}
-      />
-      <Stack.Screen
-        name="workspaces"
-        options={{
-          headerShown: false,
-          presentation: "formSheet",
-          sheetAllowedDetents: "fitToContents",
-          sheetGrabberVisible: true,
-          sheetCornerRadius: 34,
-          contentStyle: { backgroundColor: surfaces[scheme].sheet },
-        }}
-      />
-      <Stack.Screen
-        name="new-workspace"
-        options={{
-          headerShown: false,
-          presentation: "formSheet",
-          sheetAllowedDetents: [0.92],
-          sheetGrabberVisible: true,
-          sheetCornerRadius: 34,
-          contentStyle: { backgroundColor: surfaces[scheme].sheet },
-        }}
-      />
-      <Stack.Screen
-        name="achievements"
-        options={{
-          headerShown: false,
-          presentation: "formSheet",
-          sheetAllowedDetents: [0.6, 0.92],
-          sheetGrabberVisible: true,
-          sheetCornerRadius: 34,
-          contentStyle: { backgroundColor: surfaces[scheme].sheet },
-        }}
-      />
-      <Stack.Screen
-        name="invite"
-        options={{
-          headerShown: false,
-          presentation: "formSheet",
-          sheetAllowedDetents: [0.92],
-          sheetGrabberVisible: true,
-          sheetCornerRadius: 34,
-          contentStyle: { backgroundColor: surfaces[scheme].sheet },
-        }}
-      />
+      <Stack.Screen name="notifications" />
+      <Stack.Screen name="create" options={sheet()} />
+      <Stack.Screen name="category" options={sheet([0.92])} />
+      <Stack.Screen name="workspaces" options={sheet()} />
+      <Stack.Screen name="new-workspace" options={sheet([0.92])} />
+      <Stack.Screen name="achievements" options={sheet([0.6, 0.92])} />
+      <Stack.Screen name="invite" options={sheet([0.92])} />
     </TabStack>
   );
 }

@@ -20,9 +20,10 @@ type HatchedBarChartProps = {
   step: number;
   formatTick: (value: number) => string;
   formatValue: (value: number) => string;
+  plotHeight?: number;
 };
 
-const plotHeight = 150;
+const defaultPlotHeight = 150;
 const axisWidth = 32;
 const ticks = 4;
 
@@ -49,6 +50,7 @@ export function HatchedBarChart({
   step,
   formatTick,
   formatValue,
+  plotHeight = defaultPlotHeight,
 }: HatchedBarChartProps) {
   const { colors } = useTheme();
   const id = useId().replace(/:/g, "");
@@ -77,7 +79,7 @@ export function HatchedBarChart({
 
   return (
     <View style={styles.chart}>
-      <View style={styles.axis}>
+      <View style={[styles.axis, { height: plotHeight }]}>
         {tickValues.map((tick) => (
           <ThemedText
             key={tick}
@@ -93,7 +95,7 @@ export function HatchedBarChart({
         style={styles.plot}
         onLayout={(event) => setPlotWidth(event.nativeEvent.layout.width)}
       >
-        <View style={styles.canvas}>
+        <View style={{ height: plotHeight }}>
           {plotWidth > 0 ? (
             <Svg width={plotWidth} height={plotHeight}>
               <Defs>
@@ -206,7 +208,7 @@ export function HatchedBarChart({
             </View>
           ) : null}
           <View style={StyleSheet.absoluteFill}>
-            <View style={styles.hits}>
+            <View style={[styles.hits, { height: plotHeight }]}>
               {bars.map((bar, index) => (
                 <Pressable
                   key={bar.key}
@@ -252,7 +254,6 @@ const styles = StyleSheet.create({
   },
   axis: {
     width: axisWidth,
-    height: plotHeight,
   },
   tick: {
     position: "absolute",
@@ -273,12 +274,8 @@ const styles = StyleSheet.create({
   tooltipText: {
     fontWeight: "600",
   },
-  canvas: {
-    height: plotHeight,
-  },
   hits: {
     flexDirection: "row",
-    height: plotHeight,
   },
   hit: {
     flex: 1,

@@ -15,3 +15,7 @@ export const spacing = {
 } as const;
 
 export const screenPadding = spacing[4];
+
+export const screenBottom = 104;
+
+export const sheetBottom = spacing[8];

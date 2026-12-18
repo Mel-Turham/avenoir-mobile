@@ -14,7 +14,7 @@ import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { SelectMenu } from "@/shared/components/molecules/select-menu";
 import { SheetHeader } from "@/shared/components/molecules/sheet-header";
 import { useTheme } from "@/shared/hooks/use-theme";
-import { radius, spacing, surfaces, type } from "@/shared/theme";
+import { radius, sheetBottom, spacing, surfaces, type } from "@/shared/theme";
 import { snackbar } from "@/shared/utils/snackbar";
 
 import {
@@ -134,7 +134,7 @@ export function MailComposeView() {
       style={{ backgroundColor: surfaces[scheme].sheet }}
       contentContainerStyle={[
         styles.sheet,
-        { paddingBottom: insets.bottom + spacing[4] },
+        { paddingBottom: insets.bottom + sheetBottom },
       ]}
     >
       <SheetHeader

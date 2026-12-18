@@ -10,7 +10,7 @@ import { KpiStrip } from "@/shared/components/molecules/kpi-strip";
 import { SegmentedControl } from "@/shared/components/molecules/segmented-control";
 import { Surface } from "@/shared/components/molecules/surface";
 import { useTheme } from "@/shared/hooks/use-theme";
-import { spacing } from "@/shared/theme";
+import { screenBottom, spacing } from "@/shared/theme";
 
 import { AchievementRow } from "../components/achievement-row";
 import { ActivityList } from "../components/activity-list";
@@ -231,7 +231,7 @@ const styles = StyleSheet.create({
     gap: spacing[4],
     paddingHorizontal: spacing[4],
     paddingTop: spacing[1],
-    paddingBottom: spacing[16],
+    paddingBottom: screenBottom,
   },
   card: {
     gap: spacing[5],

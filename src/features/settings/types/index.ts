@@ -61,12 +61,34 @@ export type MailBrand = "gmail" | "outlook" | "other";
 
 export type MailRealtime = "push" | "polling";
 
+export type MailSecurity = "tls" | "starttls";
+
+export type MailServer = {
+  host: string;
+  port: number;
+  security: MailSecurity;
+};
+
+export type MailServerSettings = {
+  username: string;
+  imap: MailServer;
+  smtp: MailServer;
+};
+
 export type MailAccount = {
   id: string;
   email: string;
   label?: string;
   brand: MailBrand;
   realtime: MailRealtime;
+  settings?: MailServerSettings;
+};
+
+export type MailAccountInput = {
+  email: string;
+  label?: string;
+  brand: MailBrand;
+  settings?: MailServerSettings;
 };
 
 export type SettingsSection =

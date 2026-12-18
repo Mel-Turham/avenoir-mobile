@@ -1,6 +1,6 @@
 import type { ColorScheme } from "@/shared/hooks/use-theme";
 import type { Colors } from "@/shared/theme";
-import { mix } from "@/shared/utils/color";
+import { mix, systemTint } from "@/shared/utils/color";
 
 import { categoryOf } from "../helpers/categories";
 
@@ -10,10 +10,7 @@ export function eventTone(
   categoryId: string,
 ) {
   const category = categoryOf(categoryId);
-  const accent =
-    category.color === "gray"
-      ? colors.mutedForeground
-      : colors.system[category.color];
+  const accent = systemTint(colors, category.color);
   const dark = scheme === "dark";
   const base = dark ? colors.card : colors.background;
   const fill = mix(accent, base, dark ? 0.16 : 0.09);

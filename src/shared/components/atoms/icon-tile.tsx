@@ -4,6 +4,7 @@ import { Platform, StyleSheet, View } from "react-native";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { gloss } from "@/shared/theme";
 import type { Glyph } from "@/shared/types/glyph";
+import { GlossRim } from "./gloss-rim";
 
 type IconTileProps = {
   icon: Glyph;
@@ -43,6 +44,7 @@ export function IconTile({ icon, color, size = 30 }: IconTileProps) {
         size={size * 0.56}
         tintColor={colors.primaryForeground}
       />
+      <GlossRim radius={Math.round(size * 0.24)} />
     </View>
   );
 }

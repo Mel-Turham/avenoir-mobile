@@ -8,7 +8,12 @@ import { IconTile, iconTiled } from "@/shared/components/atoms/icon-tile";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { Toggle } from "@/shared/components/atoms/toggle";
 import { useTheme } from "@/shared/hooks/use-theme";
-import { radius, spacing, surfaces as tones } from "@/shared/theme";
+import {
+  radius,
+  screenBottom,
+  spacing,
+  surfaces as tones,
+} from "@/shared/theme";
 import type { Glyph } from "@/shared/types/glyph";
 import { withAlpha } from "@/shared/utils/color";
 
@@ -22,11 +27,9 @@ export function useSettingsSurfaces() {
 
 export function SettingsScreen({
   title,
-  description,
   children,
 }: {
   title: string;
-  description?: string;
   children: ReactNode;
 }) {
   const surfaces = useSettingsSurfaces();
@@ -42,11 +45,6 @@ export function SettingsScreen({
         style={{ backgroundColor: surfaces.screen }}
         contentContainerStyle={styles.screen}
       >
-        {description ? (
-          <ThemedText variant="footnote" tone="muted" style={styles.intro}>
-            {description}
-          </ThemedText>
-        ) : null}
         {children}
       </ScrollView>
     </>
@@ -200,11 +198,13 @@ export function SettingsRow({
 export function SettingsSwitch({
   value,
   onChange,
+  size,
 }: {
   value: boolean;
   onChange: (value: boolean) => void;
+  size?: "regular" | "small";
 }) {
-  return <Toggle value={value} onChange={onChange} />;
+  return <Toggle value={value} onChange={onChange} size={size} />;
 }
 
 export function StatusBadge({
@@ -221,12 +221,8 @@ const styles = StyleSheet.create({
   screen: {
     gap: spacing[6],
     paddingHorizontal: spacing[4],
-    paddingBottom: spacing[12],
-  },
-  intro: {
-    marginTop: -spacing[2],
-    marginBottom: -spacing[2],
-    paddingHorizontal: spacing[1],
+    paddingTop: spacing[2],
+    paddingBottom: screenBottom,
   },
   block: {
     gap: spacing[1.5],

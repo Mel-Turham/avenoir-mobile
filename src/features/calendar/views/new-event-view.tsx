@@ -16,7 +16,7 @@ import { DateField } from "@/shared/components/molecules/date-field";
 import { SelectMenu } from "@/shared/components/molecules/select-menu";
 import { SheetHeader } from "@/shared/components/molecules/sheet-header";
 import { useTheme } from "@/shared/hooks/use-theme";
-import { radius, spacing, type } from "@/shared/theme";
+import { radius, sheetBottom, spacing, type } from "@/shared/theme";
 
 import { ParticipantsMenu } from "../components/participants-menu";
 import { statusMeta, statusOrder } from "../helpers/categories";
@@ -126,7 +126,7 @@ export function NewEventView({
       style={{ backgroundColor: surface.sheet }}
       contentContainerStyle={[
         styles.sheet,
-        { paddingBottom: insets.bottom + spacing[4] },
+        { paddingBottom: insets.bottom + sheetBottom },
       ]}
     >
       <SheetHeader

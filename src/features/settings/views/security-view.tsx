@@ -43,7 +43,7 @@ export function SecurityView() {
   const others = sessions.filter((session) => !session.current);
 
   return (
-    <SettingsScreen title={meta.label} description={meta.description}>
+    <SettingsScreen title={meta.label}>
       <SettingsGroup label="Connexion">
         <SettingsRow
           title="Google"

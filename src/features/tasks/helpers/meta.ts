@@ -95,15 +95,6 @@ export function listOrder(columns: TaskColumn[]) {
   return [...first, ...rest, ...(ids.includes("done") ? ["done"] : [])];
 }
 
-export function slugify(value: string) {
-  return value
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "_")
-    .replace(/^_+|_+$/g, "");
-}
-
 export const priorityOrder: TaskPriority[] = ["low", "medium", "high"];
 
 export const priorityMeta: Record<

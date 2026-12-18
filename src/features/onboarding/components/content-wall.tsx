@@ -12,6 +12,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 
+import { GlossRim } from "@/shared/components/atoms/gloss-rim";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { Surface } from "@/shared/components/molecules/surface";
 import { useTheme } from "@/shared/hooks/use-theme";
@@ -31,7 +32,7 @@ const rowCount = 5;
 const pixelsPerSecond = 18;
 
 function Tile({ tile }: { tile: WallTile }) {
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
   const tint =
     tile.color === "primary" ? colors.primary : colors.system[tile.color];
 
@@ -60,6 +61,11 @@ function Tile({ tile }: { tile: WallTile }) {
           {tile.meta}
         </ThemedText>
       </View>
+      <GlossRim
+        radius={radius["2xl"]}
+        color={scheme === "light" ? tint : undefined}
+        intensity={0.5}
+      />
     </Surface>
   );
 }

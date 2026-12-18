@@ -7,6 +7,7 @@ import { ConfirmDialog } from "@/shared/components/molecules/confirm-dialog";
 import { IdentityPicture } from "@/shared/components/molecules/identity-picture";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { type SystemColor, spacing } from "@/shared/theme";
+import { systemTint } from "@/shared/utils/color";
 import { InlineField } from "../components/inline-field";
 import {
   SettingsGroup,
@@ -33,18 +34,16 @@ export function WorkspaceView() {
   const [confirming, setConfirming] = useState(false);
   const meta = sectionMeta.workspace;
   const team = workspace.kind === "team";
-  const tint = (color: SystemColor) =>
-    color === "gray" ? colors.mutedForeground : colors.system[color];
+  const tint = (color: SystemColor) => systemTint(colors, color);
 
   return (
-    <SettingsScreen title={meta.label} description={meta.description}>
+    <SettingsScreen title={meta.label}>
       <IdentityPicture
         initials={workspace.initials}
         color={tint(workspace.color)}
         image={workspace.image}
         shape="rounded"
         actionLabel="Ajouter une image"
-        caption="JPEG, PNG ou WebP, 5 Mo maximum. Sinon, l’initiale s’affiche sur la couleur de l’espace."
         onChange={(image) => updateWorkspace(workspace.id, { image })}
       />
       <SettingsGroup label="Identité" footer="80 caractères maximum.">

@@ -37,7 +37,8 @@ export function Button({
 }: ButtonProps) {
   const { colors } = useTheme();
   const fill = frame({ maxWidth: Number.POSITIVE_INFINITY });
-  const primary = variant !== "secondary";
+  const ghost = variant === "ghost";
+  const primary = variant === "primary" || variant === "destructive";
   const accent =
     variant === "destructive" ? colors.destructive : colors.primary;
 
@@ -50,10 +51,12 @@ export function Button({
       <SwiftUIButton
         onPress={loading ? undefined : onPress}
         modifiers={[
-          buttonStyle(primary ? "glassProminent" : "glass"),
+          buttonStyle(
+            ghost ? "borderless" : primary ? "glassProminent" : "glass",
+          ),
           buttonBorderShape("capsule"),
-          controlSize("large"),
-          tint(primary ? accent : colors.foreground),
+          controlSize(size === "small" ? "regular" : "large"),
+          tint(primary || ghost ? accent : colors.foreground),
           disabledModifier(Boolean(disabled) && !loading),
         ]}
       >
@@ -61,7 +64,13 @@ export function Button({
           <HStack modifiers={[fill]}>
             <RNHostView matchContents>
               <FadeArc
-                color={primary ? colors.primaryForeground : colors.foreground}
+                color={
+                  primary
+                    ? colors.primaryForeground
+                    : ghost
+                      ? colors.primary
+                      : colors.foreground
+                }
                 accessibilityLabel={loadingLabel}
               />
             </RNHostView>

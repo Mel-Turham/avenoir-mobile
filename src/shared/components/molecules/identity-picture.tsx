@@ -2,6 +2,7 @@ import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
 import { StyleSheet, Text, View } from "react-native";
 
+import { GlossRim } from "@/shared/components/atoms/gloss-rim";
 import { PillButton } from "@/shared/components/atoms/pill-button";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { useTheme } from "@/shared/hooks/use-theme";
@@ -13,7 +14,7 @@ type IdentityPictureProps = {
   image?: string;
   shape: "circle" | "rounded";
   actionLabel: string;
-  caption: string;
+  caption?: string;
   onChange: (uri: string) => void;
   onRemove?: () => void;
 };
@@ -62,6 +63,7 @@ export function IdentityPicture({
         ) : (
           <Text style={[styles.initials, glossText]}>{initials}</Text>
         )}
+        {image ? null : <GlossRim radius={corner} />}
       </View>
       <View style={styles.actions}>
         <PillButton title={actionLabel} systemImage="camera" onPress={pick} />
@@ -74,9 +76,11 @@ export function IdentityPicture({
           />
         ) : null}
       </View>
-      <ThemedText variant="caption1" tone="muted" style={styles.caption}>
-        {caption}
-      </ThemedText>
+      {caption ? (
+        <ThemedText variant="caption1" tone="muted" style={styles.caption}>
+          {caption}
+        </ThemedText>
+      ) : null}
     </View>
   );
 }

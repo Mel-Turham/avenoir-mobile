@@ -112,4 +112,4 @@ export const initialMailAccounts: MailAccount[] = [
   },
 ];
 
-export const maxMailAccounts = 3;
+export const maxMailAccounts = 5;

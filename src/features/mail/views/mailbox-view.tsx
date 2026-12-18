@@ -1,6 +1,6 @@
 import * as Haptics from "expo-haptics";
 import { router, Stack } from "expo-router";
-import { Fragment, type ReactNode, useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import {
   Platform,
   RefreshControl,
@@ -18,9 +18,9 @@ import { SelectMenu } from "@/shared/components/molecules/select-menu";
 import { SwipeActions } from "@/shared/components/molecules/swipe-actions";
 import { useMaterialIcons } from "@/shared/hooks/use-material-icons";
 import { useTheme } from "@/shared/hooks/use-theme";
-import { spacing } from "@/shared/theme";
+import { screenBottom, spacing } from "@/shared/theme";
 import { snackbar } from "@/shared/utils/snackbar";
-
+import { normalizeText } from "@/shared/utils/text";
 import { MailRow, mailRowInset } from "../components/mail-row";
 import { folderCount, folderMeta, folderOrder } from "../helpers/folders";
 import { useMail } from "../hooks/use-mail";
@@ -38,13 +38,6 @@ import {
   UNIFIED_INBOX,
 } from "../types";
 
-function normalize(text: string) {
-  return text
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase();
-}
-
 function matches(mail: Mail, term: string) {
   return [
     mail.from.name ?? "",
@@ -52,10 +45,10 @@ function matches(mail: Mail, term: string) {
     mail.subject,
     mail.preview,
     ...mail.to.map((address) => address.name ?? address.email),
-  ].some((value) => normalize(value).includes(term));
+  ].some((value) => normalizeText(value).includes(term));
 }
 
-export function MailboxView({ switcher }: { switcher?: ReactNode }) {
+export function MailboxView() {
   const { colors } = useTheme();
   const { accounts, mails, timeFormat } = useMail();
   const [scope, setScope] = useState<string>(UNIFIED_INBOX);
@@ -78,7 +71,7 @@ export function MailboxView({ switcher }: { switcher?: ReactNode }) {
       mail.folder === activeFolder &&
       (unified || mail.accountId === account?.id),
   );
-  const term = normalize(query.trim());
+  const term = normalizeText(query.trim());
   const visible = inScope
     .filter((mail) => (filter === "unread" ? !mail.isRead : true))
     .filter((mail) => (term ? matches(mail, term) : true))
@@ -120,13 +113,12 @@ export function MailboxView({ switcher }: { switcher?: ReactNode }) {
   if (accounts.length === 0) {
     return (
       <>
-        <Stack.Screen options={{ title: switcher ? "Messages" : "E-mails" }} />
+        <Stack.Screen options={{ title: "E-mails" }} />
         <ScrollView
           contentInsetAdjustmentBehavior="automatic"
           style={{ backgroundColor: colors.background }}
           contentContainerStyle={styles.scroll}
         >
-          {switcher}
           <EmptyState
             illustration="envelope"
             title="Aucun compte connecté"
@@ -145,7 +137,7 @@ export function MailboxView({ switcher }: { switcher?: ReactNode }) {
 
   return (
     <>
-      <Stack.Screen options={{ title: switcher ? "Messages" : "E-mails" }} />
+      <Stack.Screen options={{ title: "E-mails" }} />
       <Stack.Toolbar placement="right">
         <Stack.Toolbar.Menu
           icon={ios ? "ellipsis" : icons.more}
@@ -184,7 +176,6 @@ export function MailboxView({ switcher }: { switcher?: ReactNode }) {
         }
       >
         <View style={[styles.header, { backgroundColor: colors.background }]}>
-          {switcher}
           <SearchField
             placeholder="Rechercher dans les e-mails…"
             accessibilityLabel="Rechercher un e-mail"
@@ -351,7 +342,7 @@ const styles = StyleSheet.create({
   scroll: {
     gap: spacing[4],
     paddingHorizontal: spacing[4],
-    paddingBottom: spacing[16],
+    paddingBottom: screenBottom,
   },
   header: {
     gap: spacing[3],

@@ -30,7 +30,7 @@ export function AppearanceView() {
   const meta = sectionMeta.appearance;
 
   return (
-    <SettingsScreen title={meta.label} description={meta.description}>
+    <SettingsScreen title={meta.label}>
       <SettingsGroup
         label="Thème"
         footer={

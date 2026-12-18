@@ -20,6 +20,7 @@ type Tool = {
   key: string;
   name: string;
   meta: string;
+  description: string;
   logo: ReactElement;
   connected?: boolean;
 };
@@ -34,29 +35,33 @@ function useTools(): Tool[] {
       key: "google",
       name: "Google Calendar",
       meta: "Agenda",
-      logo: <GoogleCalendarLogo size={28} />,
+      description: "Synchronise tes événements Google.",
+      logo: <GoogleCalendarLogo size={36} />,
       connected: true,
     },
     {
       key: "outlook",
       name: "Outlook",
       meta: "Agenda et e-mails",
-      logo: <OutlookLogo size={28} />,
+      description: "Importe ton agenda et tes mails pro.",
+      logo: <OutlookLogo size={36} />,
     },
     {
       key: "gmail",
       name: "Gmail",
       meta: "E-mails",
-      logo: <GmailLogo size={28} />,
+      description: "Connecte ta boîte Gmail.",
+      logo: <GmailLogo size={36} />,
     },
     {
       key: "icloud",
       name: "iCloud Mail",
       meta: "E-mails",
+      description: "Ajoute ta boîte iCloud.",
       logo: (
         <SymbolView
           name={{ ios: "icloud.fill", android: "cloud" }}
-          size={26}
+          size={35}
           tintColor={colors.system.cyan}
         />
       ),
@@ -92,22 +97,27 @@ function ToolRow({
             },
           ]}
         >
-          <View style={[styles.logo, { backgroundColor: colors.muted }]}>
-            {tool.logo}
-          </View>
+          <View style={styles.logo}>{tool.logo}</View>
           <View style={styles.rowText}>
-            <ThemedText variant="body" style={styles.name} numberOfLines={1}>
+            <ThemedText
+              variant="subheadline"
+              style={styles.name}
+              numberOfLines={1}
+            >
               {tool.name}
+              <ThemedText variant="caption1" tone="muted">
+                {`  ·  ${tool.meta}`}
+              </ThemedText>
             </ThemedText>
-            <ThemedText variant="footnote" tone="muted" numberOfLines={1}>
-              {tool.meta}
+            <ThemedText variant="caption1" tone="muted" numberOfLines={1}>
+              {tool.description}
             </ThemedText>
           </View>
           {tool.connected ? (
             <View style={[styles.state, { backgroundColor: colors.primary }]}>
               <SymbolView
                 name={{ ios: "checkmark", android: "check" }}
-                size={11}
+                size={13}
                 weight="bold"
                 tintColor={colors.primaryForeground}
               />
@@ -122,7 +132,7 @@ function ToolRow({
             >
               <SymbolView
                 name={{ ios: "plus", android: "add" }}
-                size={10}
+                size={12}
                 weight="bold"
                 tintColor={colors.placeholder}
               />
@@ -143,7 +153,7 @@ export function ConnectGrid({
 }) {
   const tools = useTools();
   const gaps = spacing[3] * (tools.length - 1);
-  const rowHeight = fit((height - gaps) / tools.length, 72, 104);
+  const rowHeight = fit((height - gaps) / tools.length, 68, 84);
 
   return (
     <View
@@ -178,27 +188,25 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: "row",
     alignItems: "center",
-    gap: spacing[4],
+    gap: spacing[3],
     paddingHorizontal: spacing[4],
   },
   logo: {
-    width: 48,
-    height: 48,
-    borderRadius: radius.xl,
-    borderCurve: "continuous",
+    width: 44,
+    height: 44,
     alignItems: "center",
     justifyContent: "center",
   },
   rowText: {
     flex: 1,
-    gap: 1,
+    gap: 3,
   },
   name: {
     fontWeight: "600",
   },
   state: {
-    width: 20,
-    height: 20,
+    width: 24,
+    height: 24,
     borderRadius: radius.full,
     alignItems: "center",
     justifyContent: "center",

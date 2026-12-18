@@ -1,6 +1,7 @@
 import { Image } from "expo-image";
 import { StyleSheet, Text, View } from "react-native";
 
+import { GlossRim } from "@/shared/components/atoms/gloss-rim";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { gloss, glossText } from "@/shared/theme";
 
@@ -51,6 +52,7 @@ export function GroupAvatar({
       <Text style={[styles.initials, glossText, { fontSize: size * 0.36 }]}>
         {groupInitials(title)}
       </Text>
+      <GlossRim radius={size / 2} />
     </View>
   );
 }

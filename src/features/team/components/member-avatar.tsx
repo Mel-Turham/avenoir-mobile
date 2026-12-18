@@ -2,6 +2,7 @@ import { StyleSheet, View } from "react-native";
 
 import { Avatar } from "@/shared/components/atoms/avatar";
 import { useTheme } from "@/shared/hooks/use-theme";
+import { systemTint } from "@/shared/utils/color";
 
 import { statusColors } from "../helpers/members";
 import type { TeamMember } from "../types";
@@ -28,8 +29,7 @@ export function MemberAvatar({
             height: dot,
             borderRadius: dot / 2,
             borderColor: colors.card,
-            backgroundColor:
-              tone === "gray" ? colors.mutedForeground : colors.system[tone],
+            backgroundColor: systemTint(colors, tone),
           },
         ]}
       />

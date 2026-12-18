@@ -2,14 +2,13 @@ import type { Category } from "@/features/categories";
 import type { SelectOption } from "@/shared/components/molecules/select-menu.types";
 import { people } from "@/shared/data/people";
 import type { Colors } from "@/shared/theme";
+import { systemTint } from "@/shared/utils/color";
 
 import type { TaskColumn, TaskPriority, TaskStatus } from "../types";
 import { columnIcons, priorityMeta, priorityOrder } from "./meta";
 
 export function columnColor(colors: Colors, column: TaskColumn) {
-  return column.color === "gray"
-    ? colors.mutedForeground
-    : colors.system[column.color];
+  return systemTint(colors, column.color);
 }
 
 export function statusOptions(

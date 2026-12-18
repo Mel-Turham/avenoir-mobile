@@ -13,7 +13,7 @@ import { SegmentedControl } from "@/shared/components/molecules/segmented-contro
 import { SelectMenu } from "@/shared/components/molecules/select-menu";
 import { SheetHeader } from "@/shared/components/molecules/sheet-header";
 import { useTheme } from "@/shared/hooks/use-theme";
-import { radius, spacing, type } from "@/shared/theme";
+import { radius, sheetBottom, spacing, type } from "@/shared/theme";
 import { groupedFill, withAlpha } from "@/shared/utils/color";
 
 import {
@@ -96,7 +96,7 @@ export function NewTaskView({ switcher }: { switcher?: ReactNode }) {
       style={{ backgroundColor: surfaces[scheme].sheet }}
       contentContainerStyle={[
         styles.sheet,
-        { paddingBottom: insets.bottom + spacing[4] },
+        { paddingBottom: insets.bottom + sheetBottom },
       ]}
     >
       <SheetHeader

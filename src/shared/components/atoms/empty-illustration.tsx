@@ -24,7 +24,8 @@ export type EmptyIllustrationName =
   | "coffee"
   | "link"
   | "envelope"
-  | "calendar";
+  | "calendar"
+  | "bell";
 
 type Ink = { line: string; tint: string; paper: string };
 
@@ -220,6 +221,16 @@ const drawings: Record<EmptyIllustrationName, (ink: Ink) => ReactNode> = {
       <Circle cx={50} cy={58} r={1.6} fill={tint} />
       <Circle cx={60} cy={58} r={1.6} fill={tint} />
       <Sparkle x={88} y={24} size={3.5} />
+    </>
+  ),
+  bell: ({ tint, paper }) => (
+    <>
+      <Path d="M46 58 V44 A14 14 0 0 1 74 44 V58 L78 63 H42 Z" fill={paper} />
+      <Path d="M50 46 A10 10 0 0 1 60 36" />
+      <Path d="M54 63 A6 6 0 0 0 66 63" fill={tint} />
+      <Path d="M60 30 V27" />
+      <Circle cx={77} cy={36} r={5} fill={tint} />
+      <Sparkle x={36} y={34} size={3.5} />
     </>
   ),
   link: ({ tint, paper }) => (

@@ -1,5 +1,5 @@
+import { slugify } from "@/shared/utils/text";
 import { capitalize, daysBetween, formatClock } from "@/shared/utils/time";
-
 import type { Attachment, Conversation, DaySection, Message } from "../types";
 
 const groupWindow = 5 * 60_000;
@@ -158,12 +158,7 @@ export function shortDay(date: Date, now: Date) {
 }
 
 export function groupSlug(name: string) {
-  return name
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
+  return slugify(name);
 }
 
 const verbs = {

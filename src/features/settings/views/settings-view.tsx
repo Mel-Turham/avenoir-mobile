@@ -99,17 +99,19 @@ export function SettingsView() {
       </SettingsGroup>
       {sectionGroups.map((group) => (
         <SettingsGroup key={group.label} label={group.label}>
-          {group.sections.map((section) => (
-            <SettingsRow
-              key={section.id}
-              title={section.label}
-              icon={section.icon}
-              iconStyle="tile"
-              iconColor={colors.system[section.color]}
-              value={values[section.id]}
-              onPress={() => open(section.id)}
-            />
-          ))}
+          {group.sections
+            .filter((section) => section.id !== "profile")
+            .map((section) => (
+              <SettingsRow
+                key={section.id}
+                title={section.label}
+                icon={section.icon}
+                iconStyle="tile"
+                iconColor={colors.system[section.color]}
+                value={values[section.id]}
+                onPress={() => open(section.id)}
+              />
+            ))}
         </SettingsGroup>
       ))}
     </SettingsScreen>

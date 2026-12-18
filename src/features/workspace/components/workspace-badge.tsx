@@ -1,5 +1,6 @@
 import { StyleSheet, View } from "react-native";
 
+import { GlossRim } from "@/shared/components/atoms/gloss-rim";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { gloss, glossText, radius } from "@/shared/theme";
@@ -32,6 +33,7 @@ export function WorkspaceBadge({ workspace, size = 36 }: WorkspaceBadgeProps) {
       >
         {workspace.initials}
       </ThemedText>
+      <GlossRim radius={radius.lg} />
     </View>
   );
 }

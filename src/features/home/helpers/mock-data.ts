@@ -105,6 +105,4 @@ export const monthHours = [
   { key: "w4", label: "S4", value: 18.5, current: true },
 ];
 
-export const unreadNotifications = 3;
-
 export { people };

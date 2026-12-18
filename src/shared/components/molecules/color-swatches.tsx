@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 
 import { useTheme } from "@/shared/hooks/use-theme";
 import type { SystemColor } from "@/shared/theme";
+import { systemTint } from "@/shared/utils/color";
 
 const colorNames: Record<SystemColor, string> = {
   red: "Rouge",
@@ -32,8 +33,7 @@ export function ColorSwatches<T extends SystemColor>({
   onChange,
 }: ColorSwatchesProps<T>) {
   const { colors } = useTheme();
-  const tint = (key: SystemColor) =>
-    key === "gray" ? colors.mutedForeground : colors.system[key];
+  const tint = (key: SystemColor) => systemTint(colors, key);
 
   return (
     <View style={styles.swatches}>

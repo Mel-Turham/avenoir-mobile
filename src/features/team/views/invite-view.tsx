@@ -16,6 +16,7 @@ import {
   controlHeight,
   fieldRadius,
   radius,
+  sheetBottom,
   spacing,
   surfaces,
   type,
@@ -113,7 +114,7 @@ export function InviteView() {
       keyboardDismissMode="interactive"
       contentContainerStyle={[
         styles.sheet,
-        { paddingBottom: insets.bottom + spacing[4] },
+        { paddingBottom: insets.bottom + sheetBottom },
       ]}
     >
       <View style={styles.header}>

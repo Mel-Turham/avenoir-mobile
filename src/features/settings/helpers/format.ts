@@ -1,4 +1,5 @@
 import type { AccentColor, ThemeMode } from "@/shared/theme";
+import { formatDuration } from "@/shared/utils/time";
 
 import type { CalendarView, TimeFormat, UserStatus } from "../types";
 
@@ -48,13 +49,6 @@ export function formatHour(hour: number) {
   return `${String(hour).padStart(2, "0")}:00`;
 }
 
-export function formatDuration(minutes: number) {
-  if (minutes < 60) return `${minutes} min`;
-  const hours = Math.floor(minutes / 60);
-  const rest = minutes % 60;
-  return rest ? `${hours} h ${rest}` : `${hours} h`;
-}
-
 export const dayStartOptions = [5, 6, 7, 8, 9, 10];
 
 export const durationOptions = [15, 30, 45, 60, 90, 120];
@@ -64,3 +58,5 @@ export const reminderOptions = [0, 5, 10, 15, 30, 60];
 export function formatReminder(minutes: number) {
   return minutes === 0 ? "Aucun" : `${formatDuration(minutes)} avant`;
 }
+
+export { formatDuration };

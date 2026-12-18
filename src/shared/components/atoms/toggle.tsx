@@ -4,18 +4,19 @@ import { semantics } from "@expo/ui/jetpack-compose/modifiers";
 
 import { useTheme } from "@/shared/hooks/use-theme";
 
-import type { ToggleProps } from "./toggle.types";
+import { smallToggle, type ToggleProps } from "./toggle.types";
 
 export function Toggle({
   value,
   onChange,
   accessibilityLabel,
   disabled = false,
+  size = "regular",
 }: ToggleProps) {
   const { colors } = useTheme();
 
   return (
-    <Host matchContents>
+    <Host matchContents style={size === "small" ? smallToggle : undefined}>
       <ComposeSwitch
         value={value}
         enabled={!disabled}

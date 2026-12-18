@@ -14,7 +14,7 @@ import { SelectMenu } from "@/shared/components/molecules/select-menu";
 import { Surface } from "@/shared/components/molecules/surface";
 import { useMaterialIcons } from "@/shared/hooks/use-material-icons";
 import { useTheme } from "@/shared/hooks/use-theme";
-import { spacing } from "@/shared/theme";
+import { screenBottom, spacing } from "@/shared/theme";
 
 import { InvitationList } from "../components/invitation-list";
 import { MemberCard } from "../components/member-card";
@@ -290,7 +290,7 @@ const styles = StyleSheet.create({
     gap: spacing[4],
     paddingHorizontal: spacing[4],
     paddingTop: spacing[1],
-    paddingBottom: spacing[16],
+    paddingBottom: screenBottom,
   },
   filters: {
     gap: spacing[3],

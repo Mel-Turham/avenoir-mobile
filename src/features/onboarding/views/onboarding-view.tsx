@@ -15,6 +15,7 @@ import Animated, {
   withSpring,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { scheduleOnRN } from "react-native-worklets";
 
 import { Button } from "@/shared/components/atoms/button";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
@@ -24,7 +25,6 @@ import { withAlpha } from "@/shared/utils/color";
 import { OnboardingStepView } from "../components/onboarding-step";
 import { PageDots } from "../components/page-dots";
 import { steps } from "../helpers/steps";
-import type { SpaceKind } from "../types";
 
 export function OnboardingView() {
   const { width } = useWindowDimensions();
@@ -37,7 +37,7 @@ export function OnboardingView() {
   const autoScrolling = useSharedValue(false);
   const reducedMotion = useReducedMotion();
   const [index, setIndex] = useState(0);
-  const [usage, setUsage] = useState<SpaceKind | null>(null);
+  const [shown, setShown] = useState(0);
   const isFirst = index === 0;
   const isLast = index === steps.length - 1;
 
@@ -55,6 +55,10 @@ export function OnboardingView() {
     opacity: interpolate(progress.value, [0, 0.5], [1, 0], Extrapolation.CLAMP),
   }));
 
+  const primaryNextStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(progress.value, [0, 0.5], [0, 1], Extrapolation.CLAMP),
+  }));
+
   useAnimatedReaction(
     () => pageX.value,
     (x) => {
@@ -69,6 +73,7 @@ export function OnboardingView() {
     setIndex(next);
     if (reducedMotion) {
       scrollRef.current?.scrollTo({ x: target, animated: false });
+      setShown(next);
       return;
     }
     pageX.value = progress.value * width;
@@ -76,6 +81,7 @@ export function OnboardingView() {
     pageX.value = withSpring(target, spring.gentle, (finished) => {
       if (finished) {
         autoScrolling.value = false;
+        scheduleOnRN(setShown, next);
       }
     });
   }
@@ -85,9 +91,7 @@ export function OnboardingView() {
       goTo(index + 1);
       return;
     }
-    if (usage) {
-      router.replace({ pathname: "/sign-in", params: { usage } });
-    }
+    router.replace("/sign-in");
   }
 
   return (
@@ -129,9 +133,11 @@ export function OnboardingView() {
         showsHorizontalScrollIndicator={false}
         onScroll={onScroll}
         scrollEventThrottle={16}
-        onMomentumScrollEnd={(event) =>
-          setIndex(Math.round(event.nativeEvent.contentOffset.x / width))
-        }
+        onMomentumScrollEnd={(event) => {
+          const page = Math.round(event.nativeEvent.contentOffset.x / width);
+          setIndex(page);
+          setShown(page);
+        }}
         style={styles.pager}
       >
         {steps.map((step, stepIndex) => (
@@ -139,11 +145,9 @@ export function OnboardingView() {
             key={step.key}
             step={step}
             index={stepIndex}
-            active={stepIndex === index}
+            active={stepIndex === shown}
             width={width}
             progress={progress}
-            usage={usage}
-            onSelectUsage={setUsage}
           />
         ))}
       </Animated.ScrollView>
@@ -156,11 +160,28 @@ export function OnboardingView() {
       >
         <PageDots keys={steps.map((step) => step.key)} progress={progress} />
         <View style={styles.actions}>
-          <Button
-            title={steps[index].action}
-            onPress={next}
-            disabled={isLast && usage === null}
-          />
+          <View>
+            <Animated.View
+              style={primaryNextStyle}
+              pointerEvents={isFirst ? "none" : "auto"}
+              accessibilityElementsHidden={isFirst}
+              importantForAccessibility={
+                isFirst ? "no-hide-descendants" : "auto"
+              }
+            >
+              <Button title={steps[steps.length - 1].action} onPress={next} />
+            </Animated.View>
+            <Animated.View
+              style={[styles.overlay, secondaryStyle]}
+              pointerEvents={isFirst ? "auto" : "none"}
+              accessibilityElementsHidden={!isFirst}
+              importantForAccessibility={
+                isFirst ? "auto" : "no-hide-descendants"
+              }
+            >
+              <Button title={steps[0].action} onPress={next} />
+            </Animated.View>
+          </View>
           <Animated.View
             style={secondaryStyle}
             pointerEvents={isFirst ? "auto" : "none"}
@@ -169,7 +190,7 @@ export function OnboardingView() {
           >
             <Button
               title="J’ai déjà un compte"
-              variant="secondary"
+              variant="ghost"
               onPress={() => router.replace("/sign-in")}
             />
           </Animated.View>
@@ -198,6 +219,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing[6],
   },
   actions: {
-    gap: spacing[2],
+    gap: spacing[6],
+  },
+  overlay: {
+    position: "absolute",
+    top: 0,
+    right: 0,
+    left: 0,
   },
 });

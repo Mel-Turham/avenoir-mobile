@@ -17,7 +17,7 @@ import { type Task, tasksOn, useTasks } from "@/features/tasks";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { useMaterialIcons } from "@/shared/hooks/use-material-icons";
 import { useTheme } from "@/shared/hooks/use-theme";
-import { radius, spacing } from "@/shared/theme";
+import { radius, screenBottom, spacing } from "@/shared/theme";
 import { groupedFill } from "@/shared/utils/color";
 
 import { AllDayBanner } from "../components/all-day-banner";
@@ -379,7 +379,7 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
   scroll: {
-    paddingBottom: spacing[16],
+    paddingBottom: screenBottom,
   },
   content: {
     gap: spacing[4],

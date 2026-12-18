@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 
+import { GlossRim } from "@/shared/components/atoms/gloss-rim";
 import { useTheme } from "@/shared/hooks/use-theme";
+import { gloss } from "@/shared/theme";
 
 export function BrandTile({
   size = 36,
@@ -10,7 +12,8 @@ export function BrandTile({
   size?: number;
   children: ReactNode;
 }) {
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
+  const corner = Math.round(size * 0.24);
 
   return (
     <View
@@ -19,13 +22,15 @@ export function BrandTile({
         {
           width: size,
           height: size,
-          borderRadius: size * 0.3,
-          backgroundColor: colors.card,
+          borderRadius: corner,
+          backgroundColor: scheme === "dark" ? colors.secondary : colors.card,
           borderColor: colors.border,
         },
+        gloss(scheme),
       ]}
     >
       {children}
+      <GlossRim radius={corner} />
     </View>
   );
 }

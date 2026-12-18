@@ -14,7 +14,7 @@ import { Divider } from "@/shared/components/atoms/divider";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { EmptyState } from "@/shared/components/molecules/empty-state";
 import { useTheme } from "@/shared/hooks/use-theme";
-import { spacing } from "@/shared/theme";
+import { screenBottom, spacing } from "@/shared/theme";
 import { snackbar } from "@/shared/utils/snackbar";
 import { listTime } from "@/shared/utils/time";
 
@@ -331,7 +331,7 @@ const styles = StyleSheet.create({
     gap: spacing[4],
     paddingHorizontal: spacing[4],
     paddingTop: spacing[2],
-    paddingBottom: spacing[16],
+    paddingBottom: screenBottom,
   },
   titleRow: {
     flexDirection: "row",

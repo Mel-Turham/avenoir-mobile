@@ -21,6 +21,7 @@ export function Button({
   disabled,
   loading = false,
   variant = "primary",
+  size = "large",
   leading,
   style,
 }: ButtonProps) {
@@ -30,9 +31,15 @@ export function Button({
       ? colors.primary
       : variant === "destructive"
         ? colors.destructive
-        : colors.card;
+        : variant === "ghost"
+          ? withAlpha(colors.primary, 0)
+          : colors.card;
   const content =
-    variant === "secondary" ? colors.foreground : colors.primaryForeground;
+    variant === "secondary"
+      ? colors.foreground
+      : variant === "ghost"
+        ? colors.primary
+        : colors.primaryForeground;
 
   return (
     <Host
@@ -49,7 +56,10 @@ export function Button({
           disabledContainerColor: withAlpha(container, opacity.disabled),
           disabledContentColor: content,
         }}
-        modifiers={[fillMaxWidth(), height(controlHeight.lg)]}
+        modifiers={[
+          fillMaxWidth(),
+          height(size === "small" ? controlHeight.sm : controlHeight.lg),
+        ]}
       >
         {loading ? (
           <RNHostView matchContents>
@@ -58,7 +68,14 @@ export function Button({
         ) : (
           <>
             {leading ? <RNHostView matchContents>{leading}</RNHostView> : null}
-            <Text style={{ fontSize: 14, fontWeight: "500" }}>{title}</Text>
+            <Text
+              style={{
+                fontSize: size === "small" ? 13 : 14,
+                fontWeight: "500",
+              }}
+            >
+              {title}
+            </Text>
           </>
         )}
       </ComposeButton>
