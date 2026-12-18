@@ -11,6 +11,7 @@ import { MemberAvatar } from "./member-avatar";
 import { MemberLink } from "./member-link";
 import type { MemberActions } from "./member-menu";
 import { RoleBadge } from "./role-badge";
+import { TaskCount } from "./task-count";
 
 export function MemberRow({
   entry,
@@ -40,19 +41,7 @@ export function MemberRow({
             {member.role} · {stats.activity}
           </ThemedText>
         </View>
-        <View
-          style={styles.tasks}
-          accessibilityLabel={`${stats.openTasks} tâches ouvertes`}
-        >
-          <SymbolView
-            name={{ ios: "checklist", android: "checklist" }}
-            size={13}
-            tintColor={colors.mutedForeground}
-          />
-          <ThemedText variant="footnote" tone="muted" style={styles.count}>
-            {stats.openTasks}
-          </ThemedText>
-        </View>
+        <TaskCount value={stats.openTasks} />
         <LoadRing value={stats.load} size={38} stroke={3.5} />
         <SymbolView
           name={{ ios: "chevron.right", android: "chevron_right" }}
@@ -84,13 +73,5 @@ const styles = StyleSheet.create({
   },
   shrink: {
     flexShrink: 1,
-  },
-  tasks: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 3,
-  },
-  count: {
-    fontVariant: ["tabular-nums"],
   },
 });

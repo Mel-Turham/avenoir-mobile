@@ -186,7 +186,7 @@ export function SnackbarPlaygroundView() {
   const meta = sectionMeta.snackbar;
 
   return (
-    <SettingsScreen title={meta.label} description={meta.description}>
+    <SettingsScreen title={meta.label}>
       <DemoGroup label="Statuts" demos={states} />
       <DemoGroup label="Neutres" demos={neutral} />
       <DemoGroup label="Enchaînements" demos={flows} />

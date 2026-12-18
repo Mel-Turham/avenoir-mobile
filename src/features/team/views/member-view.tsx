@@ -10,9 +10,9 @@ import { ConfirmDialog } from "@/shared/components/molecules/confirm-dialog";
 import { EmptyState } from "@/shared/components/molecules/empty-state";
 import { Surface } from "@/shared/components/molecules/surface";
 import { useTheme } from "@/shared/hooks/use-theme";
-import { radius, spacing } from "@/shared/theme";
+import { radius, screenBottom, spacing } from "@/shared/theme";
 import type { Glyph } from "@/shared/types/glyph";
-import { withAlpha } from "@/shared/utils/color";
+import { systemTint, withAlpha } from "@/shared/utils/color";
 import { formatClock, formatDuration } from "@/shared/utils/time";
 
 import { shortDay } from "../components/achievement-row";
@@ -48,8 +48,7 @@ export function MemberView() {
   const { member, role, stats } = entry;
   const links = memberLinks(entry);
   const tone = statusColors[member.status];
-  const statusTint =
-    tone === "gray" ? colors.mutedForeground : colors.system[tone];
+  const statusTint = systemTint(colors, tone);
   const editable =
     canManage && member.id !== CURRENT_MEMBER_ID && role !== "owner";
 
@@ -388,7 +387,7 @@ const styles = StyleSheet.create({
   scroll: {
     gap: spacing[4],
     paddingHorizontal: spacing[4],
-    paddingBottom: spacing[16],
+    paddingBottom: screenBottom,
   },
   hero: {
     alignItems: "center",

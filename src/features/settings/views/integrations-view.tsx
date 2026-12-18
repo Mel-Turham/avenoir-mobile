@@ -1,5 +1,4 @@
 import { router } from "expo-router";
-import { SymbolView } from "expo-symbols";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 
@@ -7,6 +6,7 @@ import {
   GoogleCalendarLogo,
   OutlookLogo,
 } from "@/shared/components/atoms/brand-logos";
+import { IconTile } from "@/shared/components/atoms/icon-tile";
 import { PillButton } from "@/shared/components/atoms/pill-button";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { ActionMenu } from "@/shared/components/molecules/action-menu";
@@ -38,14 +38,13 @@ export function IntegrationsView() {
     toggleCalendar,
     connectProvider,
     mailAccounts,
-    addMailAccount,
     removeMailAccount,
   } = useSettings();
   const [leaving, setLeaving] = useState<MailAccount | null>(null);
   const meta = sectionMeta.integrations;
 
   return (
-    <SettingsScreen title={meta.label} description={meta.description}>
+    <SettingsScreen title={meta.label}>
       <SettingsGroup
         label="Agendas"
         footer={
@@ -103,6 +102,7 @@ export function IntegrationsView() {
                       {calendar.name}
                     </ThemedText>
                     <SettingsSwitch
+                      size="small"
                       value={calendar.enabled}
                       onChange={() => toggleCalendar(provider.id, calendar.id)}
                     />
@@ -126,13 +126,11 @@ export function IntegrationsView() {
         }
       >
         <View style={styles.mailHeader}>
-          <BrandTile>
-            <SymbolView
-              name={{ ios: "envelope", android: "mail" }}
-              size={18}
-              tintColor={colors.primary}
-            />
-          </BrandTile>
+          <IconTile
+            icon={{ ios: "envelope.fill", android: "mail" }}
+            color={colors.system.blue}
+            size={36}
+          />
           <View style={styles.text}>
             <ThemedText variant="subheadline" style={styles.name}>
               Comptes mail
@@ -144,23 +142,9 @@ export function IntegrationsView() {
             </ThemedText>
           </View>
           {mailAccounts.length < maxMailAccounts ? (
-            <ActionMenu
+            <PillButton
               title="Ajouter"
-              accessibilityLabel="Ajouter un compte mail"
-              items={[
-                {
-                  key: "gmail",
-                  label: "Gmail",
-                  icon: { ios: "envelope", android: "mail" },
-                  onPress: () => addMailAccount("gmail"),
-                },
-                {
-                  key: "outlook",
-                  label: "Outlook",
-                  icon: { ios: "envelope", android: "mail" },
-                  onPress: () => addMailAccount("outlook"),
-                },
-              ]}
+              onPress={() => router.push("/settings/mail-account")}
             />
           ) : null}
         </View>
@@ -194,7 +178,11 @@ export function IntegrationsView() {
                   key: "edit",
                   label: "Modifier",
                   icon: { ios: "pencil", android: "edit" },
-                  onPress: () => {},
+                  onPress: () =>
+                    router.push({
+                      pathname: "/settings/mail-account",
+                      params: { id: account.id },
+                    }),
                 },
                 {
                   key: "disconnect",
@@ -259,7 +247,7 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
   calendars: {
-    gap: spacing[1],
+    gap: spacing[2],
     paddingLeft: 48,
   },
   heading: {
@@ -268,7 +256,8 @@ const styles = StyleSheet.create({
   calendar: {
     flexDirection: "row",
     alignItems: "center",
-    gap: spacing[2],
+    gap: spacing[3],
+    minHeight: 32,
   },
   dot: {
     width: 7,

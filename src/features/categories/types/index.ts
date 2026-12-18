@@ -21,9 +21,3 @@ export type Category = {
 };
 
 export type CategoryInput = Omit<Category, "id">;
-
-export type CategoryRemoval = {
-  fallbackCategoryId: string | null;
-  movedTasks: number;
-  movedEvents: number;
-};

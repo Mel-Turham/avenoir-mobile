@@ -1,3 +1,5 @@
+import type { Colors, SystemColor } from "@/shared/theme";
+
 export function withAlpha(hex: string, alpha: number) {
   const value = hex.replace("#", "");
   const red = Number.parseInt(value.slice(0, 2), 16);
@@ -28,3 +30,7 @@ export const groupedFill = {
   light: "rgba(118, 118, 128, 0.12)",
   dark: "rgba(255, 255, 255, 0.1)",
 } as const;
+
+export function systemTint(colors: Colors, color: SystemColor) {
+  return color === "gray" ? colors.mutedForeground : colors.system[color];
+}

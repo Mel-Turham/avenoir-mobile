@@ -11,15 +11,21 @@ import { Button } from "@/shared/components/atoms/button";
 import { IconButton } from "@/shared/components/atoms/icon-button";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { useTheme } from "@/shared/hooks/use-theme";
-import { radius, type SystemColor, spacing, type } from "@/shared/theme";
-import { groupedFill } from "@/shared/utils/color";
+import {
+  radius,
+  type SystemColor,
+  sheetBottom,
+  spacing,
+  type,
+} from "@/shared/theme";
+import { groupedFill, systemTint } from "@/shared/utils/color";
+import { slugify } from "@/shared/utils/text";
 
 import { SectionLabel } from "../components/detail-group";
 import {
   columnColors,
   columnIconOrder,
   columnIcons,
-  slugify,
   surfaces,
 } from "../helpers/meta";
 import { columnColor } from "../helpers/options";
@@ -50,7 +56,7 @@ export function NewBoardView() {
       setError("Un board porte déjà ce nom.");
       return;
     }
-    const base = slugify(clean) || "board";
+    const base = slugify(clean, "_") || "board";
     let id = base;
     let n = 2;
     while (columns.some((column) => column.id === id)) {
@@ -70,7 +76,7 @@ export function NewBoardView() {
       style={{ backgroundColor: surfaces[scheme].sheet }}
       contentContainerStyle={[
         styles.sheet,
-        { paddingBottom: insets.bottom + spacing[4] },
+        { paddingBottom: insets.bottom + sheetBottom },
       ]}
     >
       <View style={styles.header}>
@@ -165,8 +171,7 @@ export function NewBoardView() {
         <View style={styles.grid}>
           {columnColors.map((key) => {
             const selected = key === color;
-            const swatch =
-              key === "gray" ? colors.mutedForeground : colors.system[key];
+            const swatch = systemTint(colors, key);
             return (
               <Pressable
                 key={key}

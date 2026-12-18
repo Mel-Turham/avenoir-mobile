@@ -14,7 +14,7 @@ import { ConfirmDialog } from "@/shared/components/molecules/confirm-dialog";
 import { SegmentedControl } from "@/shared/components/molecules/segmented-control";
 import { useMaterialIcons } from "@/shared/hooks/use-material-icons";
 import { useTheme } from "@/shared/hooks/use-theme";
-import { spacing } from "@/shared/theme";
+import { screenBottom, spacing } from "@/shared/theme";
 
 import { BoardView } from "../components/board-view";
 import { defaultFilters, FilterBar } from "../components/filter-bar";
@@ -163,7 +163,7 @@ export function TasksView() {
 const styles = StyleSheet.create({
   content: {
     gap: spacing[4],
-    paddingBottom: 120,
+    paddingBottom: screenBottom,
   },
   padded: {
     gap: spacing[3],

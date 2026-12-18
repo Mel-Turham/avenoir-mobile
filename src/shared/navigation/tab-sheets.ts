@@ -3,7 +3,7 @@ export const tabSheets = {
   calendar: ["[id]", "new", "task/[id]"],
   tasks: ["[id]", "new", "new-board"],
   messages: ["new", "edit/[id]", "add/[id]", "mail/compose", "mail/attachment"],
-  settings: [],
+  settings: ["mail-account"],
 } satisfies Record<string, string[]>;
 
 export type TabName = keyof typeof tabSheets;

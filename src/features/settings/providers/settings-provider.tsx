@@ -13,6 +13,7 @@ import {
 import type {
   CalendarProvider,
   MailAccount,
+  MailAccountInput,
   Profile,
   Session,
   UserSettings,
@@ -30,7 +31,8 @@ type SettingsContextValue = {
   toggleCalendar: (providerId: string, calendarId: string) => void;
   connectProvider: (providerId: string) => void;
   mailAccounts: MailAccount[];
-  addMailAccount: (brand: MailAccount["brand"]) => void;
+  addMailAccount: (input: MailAccountInput) => void;
+  updateMailAccount: (id: string, patch: Partial<MailAccountInput>) => void;
   removeMailAccount: (id: string) => void;
 };
 
@@ -90,23 +92,24 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
             ),
           ),
         mailAccounts,
-        addMailAccount: (brand) =>
+        addMailAccount: (input) =>
           setMailAccounts((current) =>
             current.length >= maxMailAccounts
               ? current
               : [
                   ...current,
                   {
-                    id: `${brand}-${current.length + 1}`,
-                    email:
-                      brand === "outlook"
-                        ? "mel.turham@outlook.fr"
-                        : `mel.turham${current.length + 1}@gmail.com`,
-                    label: brand === "outlook" ? "Outlook" : "Gmail",
-                    brand,
-                    realtime: "push",
+                    ...input,
+                    id: `${input.brand}-${Date.now()}`,
+                    realtime: input.brand === "other" ? "polling" : "push",
                   },
                 ],
+          ),
+        updateMailAccount: (id, patch) =>
+          setMailAccounts((current) =>
+            current.map((account) =>
+              account.id === id ? { ...account, ...patch } : account,
+            ),
           ),
         removeMailAccount: (id) =>
           setMailAccounts((current) =>

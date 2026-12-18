@@ -1,6 +1,7 @@
 import { StyleSheet, View } from "react-native";
 import Animated from "react-native-reanimated";
 
+import { LoadRing, TaskCount } from "@/features/team";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { Surface } from "@/shared/components/molecules/surface";
 import { useTheme } from "@/shared/hooks/use-theme";
@@ -17,7 +18,13 @@ const presenceLabel: Record<Presence, string> = {
   off: "En congé",
 };
 
-const cardHeight = 76;
+function progressColor(progress: number) {
+  if (progress >= 0.7) return "green" as const;
+  if (progress >= 0.45) return "orange" as const;
+  return "red" as const;
+}
+
+const cardHeight = 84;
 const tiltSlack = spacing[6];
 const lift = spacing[8];
 const depth = [
@@ -42,10 +49,11 @@ function MemberCard({
   const { colors } = useTheme();
   const revealStyle = useReveal(active, index * 80, 24);
   const layer = depth[index];
+  const progress = member.doneTasks / member.totalTasks;
   const tint = {
     available: colors.system.green,
     meeting: colors.system.orange,
-    off: colors.system.gray,
+    off: colors.mutedForeground,
   }[member.presence];
 
   return (
@@ -70,21 +78,44 @@ function MemberCard({
             },
           ]}
         >
-          <FlatAvatar color={member.color} size={44} rounded="square" />
+          <View>
+            <FlatAvatar color={member.color} size={44} rounded="square" />
+            <View
+              style={[
+                styles.presence,
+                { backgroundColor: tint, borderColor: colors.card },
+              ]}
+            />
+          </View>
           <View style={styles.text}>
-            <ThemedText variant="body" style={styles.name} numberOfLines={1}>
+            <ThemedText
+              variant="subheadline"
+              style={styles.name}
+              numberOfLines={1}
+            >
               {member.name}
             </ThemedText>
             <ThemedText variant="footnote" tone="muted" numberOfLines={1}>
-              {member.role}
+              {`${member.role} · `}
+              <ThemedText
+                variant="footnote"
+                style={[styles.status, { color: tint }]}
+              >
+                {presenceLabel[member.presence]}
+              </ThemedText>
+            </ThemedText>
+            <ThemedText variant="caption1" tone="muted" numberOfLines={1}>
+              {member.activity}
             </ThemedText>
           </View>
-          <View style={[styles.badge, { backgroundColor: colors.muted }]}>
-            <View style={[styles.dot, { backgroundColor: tint }]} />
-            <ThemedText variant="caption1" style={styles.badgeText}>
-              {presenceLabel[member.presence]}
-            </ThemedText>
-          </View>
+          <TaskCount value={member.doneTasks} total={member.totalTasks} large />
+          <LoadRing
+            value={progress}
+            size={46}
+            stroke={4}
+            label="Tâches effectuées"
+            tone={progressColor(progress)}
+          />
         </Surface>
       </Animated.View>
     </View>
@@ -151,20 +182,16 @@ const styles = StyleSheet.create({
   name: {
     fontWeight: "600",
   },
-  badge: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing[1.5],
-    paddingHorizontal: spacing[2],
-    paddingVertical: spacing[1],
-    borderRadius: radius.full,
+  presence: {
+    position: "absolute",
+    right: -3,
+    bottom: -3,
+    width: 14,
+    height: 14,
+    borderRadius: 7,
+    borderWidth: 2,
   },
-  dot: {
-    width: 6,
-    height: 6,
-    borderRadius: radius.full,
-  },
-  badgeText: {
+  status: {
     fontWeight: "600",
   },
 });

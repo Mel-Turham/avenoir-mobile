@@ -6,7 +6,7 @@ export type OnboardingStepKey =
   | "personal"
   | "team"
   | "connect"
-  | "start";
+  | "progress";
 
 export type SpaceKind = "personal" | "team";
 
@@ -18,11 +18,6 @@ export type OnboardingStep = {
   titleMuted?: string;
   description: string;
   action: string;
-};
-
-export type UsageOption = {
-  key: SpaceKind;
-  title: string;
 };
 
 export type WallTile = {
@@ -41,4 +36,7 @@ export type TeamMember = {
   role: string;
   color: SystemColor;
   presence: Presence;
+  activity: string;
+  doneTasks: number;
+  totalTasks: number;
 };

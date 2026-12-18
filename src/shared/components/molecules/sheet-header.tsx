@@ -8,48 +8,58 @@ import { useTheme } from "@/shared/hooks/use-theme";
 
 type SheetHeaderProps = {
   title: string;
-  confirmLabel: string;
-  ready: boolean;
-  onConfirm: () => void;
+  confirmLabel?: string;
+  ready?: boolean;
+  onConfirm?: () => void;
   onCancel?: () => void;
+  back?: boolean;
 };
 
 export function SheetHeader({
   title,
   confirmLabel,
-  ready,
+  ready = false,
   onConfirm,
   onCancel = () => router.back(),
+  back = false,
 }: SheetHeaderProps) {
   const { colors } = useTheme();
 
   return (
     <View style={styles.header}>
       <IconButton
-        icon={{ ios: "xmark", android: "close" }}
-        accessibilityLabel="Annuler"
+        icon={
+          back
+            ? { ios: "chevron.left", android: "arrow_back" }
+            : { ios: "xmark", android: "close" }
+        }
+        accessibilityLabel={back ? "Retour" : "Annuler"}
         onPress={onCancel}
       />
       <ThemedText variant="headline" accessibilityRole="header">
         {title}
       </ThemedText>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={confirmLabel}
-        accessibilityState={{ disabled: !ready }}
-        onPress={ready ? onConfirm : undefined}
-        style={[
-          styles.confirm,
-          { backgroundColor: colors.primary, opacity: ready ? 1 : 0.4 },
-        ]}
-      >
-        <SymbolView
-          name={{ ios: "checkmark", android: "check" }}
-          size={18}
-          weight="semibold"
-          tintColor={colors.primaryForeground}
-        />
-      </Pressable>
+      {onConfirm ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={confirmLabel}
+          accessibilityState={{ disabled: !ready }}
+          onPress={ready ? onConfirm : undefined}
+          style={[
+            styles.confirm,
+            { backgroundColor: colors.primary, opacity: ready ? 1 : 0.4 },
+          ]}
+        >
+          <SymbolView
+            name={{ ios: "checkmark", android: "check" }}
+            size={18}
+            weight="semibold"
+            tintColor={colors.primaryForeground}
+          />
+        </Pressable>
+      ) : (
+        <View style={styles.confirm} />
+      )}
     </View>
   );
 }

@@ -26,7 +26,7 @@ export function CalendarSettingsView() {
   const meta = sectionMeta.calendar;
 
   return (
-    <SettingsScreen title={meta.label} description={meta.description}>
+    <SettingsScreen title={meta.label}>
       <SettingsGroup>
         <View style={styles.stacked}>
           <SettingsRow

@@ -122,12 +122,7 @@ export function formatTime(date: Date, timeFormat: TimeFormat) {
   return `${String(hours).padStart(2, "0")}:${minutes}`;
 }
 
-export function formatDuration(minutes: number) {
-  if (minutes < 60) return `${minutes} min`;
-  const hours = Math.floor(minutes / 60);
-  const rest = minutes % 60;
-  return rest ? `${hours} h ${String(rest).padStart(2, "0")}` : `${hours} h`;
-}
+export { formatDuration } from "@/shared/utils/time";
 
 export function monthLabel(date: Date) {
   return `${capitalize(months[date.getMonth()])} ${date.getFullYear()}`;
@@ -156,8 +151,4 @@ export function weekdayName(date: Date) {
 
 export function longDateLabel(date: Date) {
   return `${capitalize(weekdayName(date))} ${dayLabel(date)}`;
-}
-
-export function sectionDayLabel(date: Date) {
-  return `${weekdayName(date)} ${shortDayLabel(date)}`.toUpperCase();
 }

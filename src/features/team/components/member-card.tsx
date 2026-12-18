@@ -5,7 +5,7 @@ import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { Surface } from "@/shared/components/molecules/surface";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { radius, spacing } from "@/shared/theme";
-import { groupedFill } from "@/shared/utils/color";
+import { groupedFill, systemTint } from "@/shared/utils/color";
 import { formatClock, formatDuration } from "@/shared/utils/time";
 
 import { departmentLabels, statusColors } from "../helpers/members";
@@ -33,8 +33,7 @@ export function MemberCard({
   const { colors, scheme } = useTheme();
   const { member, role, stats } = entry;
   const tone = statusColors[member.status];
-  const statusTint =
-    tone === "gray" ? colors.mutedForeground : colors.system[tone];
+  const statusTint = systemTint(colors, tone);
 
   return (
     <MemberLink entry={entry} actions={actions}>

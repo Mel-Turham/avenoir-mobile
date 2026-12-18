@@ -25,10 +25,17 @@ import { EmptyState } from "@/shared/components/molecules/empty-state";
 import { SearchField } from "@/shared/components/molecules/search-field";
 import { SheetHeader } from "@/shared/components/molecules/sheet-header";
 import { useTheme } from "@/shared/hooks/use-theme";
-import { fieldRadius, radius, spacing, surfaces, type } from "@/shared/theme";
+import {
+  fieldRadius,
+  radius,
+  screenBottom,
+  spacing,
+  surfaces,
+  type,
+} from "@/shared/theme";
 import { withAlpha } from "@/shared/utils/color";
 import { fieldStyle } from "@/shared/utils/field-style";
-
+import { normalizeText } from "@/shared/utils/text";
 import { useChat } from "../hooks/use-chat";
 import { createConversation } from "../store/chat-store";
 
@@ -64,13 +71,6 @@ const chipMove = LinearTransition.duration(220).easing(easeInOut);
 const stripOut = FadeOut.duration(150).easing(easeOut);
 const rowIn = FadeIn.duration(180).easing(easeOut);
 
-function normalize(text: string) {
-  return text
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase();
-}
-
 export function NewConversationView() {
   const { colors, scheme } = useTheme();
   const { members, meId, workspace } = useChat();
@@ -82,9 +82,9 @@ export function NewConversationView() {
   const others = members
     .filter((member) => member.id !== meId)
     .sort((a, b) => a.name.localeCompare(b.name, "fr"));
-  const term = normalize(query.trim());
+  const term = normalizeText(query.trim());
   const visible = term
-    ? others.filter((member) => normalize(member.name).includes(term))
+    ? others.filter((member) => normalizeText(member.name).includes(term))
     : others;
   const group = selected.length > 1;
 
@@ -285,7 +285,7 @@ const styles = StyleSheet.create({
     gap: spacing[4],
     paddingHorizontal: spacing[4],
     paddingTop: spacing[4],
-    paddingBottom: spacing[12],
+    paddingBottom: screenBottom,
   },
   chipsScroll: {
     marginHorizontal: -spacing[4],

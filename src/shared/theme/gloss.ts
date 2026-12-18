@@ -4,14 +4,12 @@ const fill = {
   light: {
     backgroundImage:
       "linear-gradient(180deg, rgba(255,255,255,0.26) 0%, rgba(255,255,255,0) 55%, rgba(0,0,0,0.10) 100%)",
-    boxShadow:
-      "inset 0 1px 0 rgba(255,255,255,0.45), inset 0 0 0 0.5px rgba(255,255,255,0.22), 0 0 0 0.5px rgba(0,0,0,0.06)",
+    boxShadow: "0 1px 2px rgba(0,0,0,0.12)",
   },
   dark: {
     backgroundImage:
       "linear-gradient(180deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0) 55%, rgba(0,0,0,0.18) 100%)",
-    boxShadow:
-      "inset 0 1px 0 rgba(255,255,255,0.30), inset 0 0 0 0.5px rgba(255,255,255,0.16)",
+    boxShadow: "0 1px 3px rgba(0,0,0,0.45)",
   },
 } satisfies Record<"light" | "dark", ViewStyle>;
 
@@ -22,3 +20,8 @@ export const glossText: TextStyle = {
   textShadowOffset: { width: 0, height: 0.5 },
   textShadowRadius: 1,
 };
+
+export const rim = {
+  light: { color: "#FFFFFF", lead: 0.6, tail: 0.32 },
+  dark: { color: "#FFFFFF", lead: 0.45, tail: 0.24 },
+} as const;

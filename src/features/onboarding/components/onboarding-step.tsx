@@ -9,14 +9,14 @@ import Animated, {
 
 import { spacing } from "@/shared/theme";
 
-import type { OnboardingStep, SpaceKind } from "../types";
+import type { OnboardingStep } from "../types";
 import { ConnectGrid } from "./connect-grid";
 import { ContentWall } from "./content-wall";
+import { ProgressPreview } from "./progress-preview";
 import { QuickAddHero } from "./quick-add-hero";
 import { StepTitle } from "./step-title";
 import { TeamStack } from "./team-stack";
 import { TransitionBlur } from "./transition-blur";
-import { UsageChoice } from "./usage-choice";
 
 type OnboardingStepViewProps = {
   step: OnboardingStep;
@@ -24,8 +24,6 @@ type OnboardingStepViewProps = {
   active: boolean;
   width: number;
   progress: SharedValue<number>;
-  usage: SpaceKind | null;
-  onSelectUsage: (key: SpaceKind) => void;
 };
 
 export function OnboardingStepView({
@@ -34,8 +32,6 @@ export function OnboardingStepView({
   active,
   width,
   progress,
-  usage,
-  onSelectUsage,
 }: OnboardingStepViewProps) {
   const parallaxStyle = useAnimatedStyle(() => {
     const range = [index - 1, index, index + 1];
@@ -66,7 +62,11 @@ export function OnboardingStepView({
     <View style={[styles.page, { width }]}>
       <Animated.View style={[styles.page, parallaxStyle]}>
         <View
-          style={[styles.hero, step.key !== "intro" && styles.heroDocked]}
+          style={[
+            styles.hero,
+            step.key !== "intro" && styles.heroDocked,
+            step.key === "connect" && styles.heroCentered,
+          ]}
           onLayout={(event) =>
             setStageHeight(
               Math.max(0, event.nativeEvent.layout.height - dockPadding),
@@ -83,13 +83,8 @@ export function OnboardingStepView({
           {step.key === "connect" ? (
             <ConnectGrid active={active} height={stageHeight} />
           ) : null}
-          {step.key === "start" ? (
-            <UsageChoice
-              active={active}
-              height={stageHeight}
-              selected={usage}
-              onSelect={onSelectUsage}
-            />
+          {step.key === "progress" ? (
+            <ProgressPreview active={active} height={stageHeight} />
           ) : null}
         </View>
         <View style={styles.text}>{title}</View>
@@ -114,6 +109,9 @@ const styles = StyleSheet.create({
     justifyContent: "flex-end",
     paddingTop: spacing[4],
     paddingBottom: spacing[6],
+  },
+  heroCentered: {
+    justifyContent: "center",
   },
   text: {
     paddingHorizontal: spacing[6],

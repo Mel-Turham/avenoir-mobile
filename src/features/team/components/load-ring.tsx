@@ -3,6 +3,7 @@ import Svg, { Circle } from "react-native-svg";
 
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { useTheme } from "@/shared/hooks/use-theme";
+import type { SystemColor } from "@/shared/theme";
 import { withAlpha } from "@/shared/utils/color";
 
 import { loadColor } from "../helpers/member-stats";
@@ -11,20 +12,25 @@ export function LoadRing({
   value,
   size = 44,
   stroke = 4,
+  label = "Charge",
+  tone,
 }: {
   value: number;
   size?: number;
   stroke?: number;
+  label?: string;
+  tone?: SystemColor;
 }) {
   const { colors } = useTheme();
-  const tint = value > 0 ? colors.system[loadColor(value)] : colors.border;
+  const tint =
+    value > 0 ? colors.system[tone ?? loadColor(value)] : colors.border;
   const r = (size - stroke) / 2;
   const circumference = 2 * Math.PI * r;
 
   return (
     <View
       style={{ width: size, height: size }}
-      accessibilityLabel={`Charge ${Math.round(value * 100)} %`}
+      accessibilityLabel={`${label} ${Math.round(value * 100)} %`}
     >
       <Svg width={size} height={size} style={styles.svg}>
         <Circle

@@ -37,7 +37,7 @@ export function RegionView() {
   }
 
   return (
-    <SettingsScreen title={meta.label} description={meta.description}>
+    <SettingsScreen title={meta.label}>
       <SettingsGroup>
         <SettingsRow
           title="Premier jour de la semaine"

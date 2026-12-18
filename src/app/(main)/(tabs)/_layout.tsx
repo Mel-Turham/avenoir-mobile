@@ -33,13 +33,16 @@ function Tabs() {
     >
       <NativeTabs.Trigger name="home">
         <NativeTabs.Trigger.Icon
-          sf={{ default: "square.grid.2x2", selected: "square.grid.2x2.fill" }}
-          md="dashboard"
+          sf={{ default: "house", selected: "house.fill" }}
+          md="home"
         />
         <NativeTabs.Trigger.Label>Accueil</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="tasks">
-        <NativeTabs.Trigger.Icon sf="checklist" md="checklist" />
+        <NativeTabs.Trigger.Icon
+          sf="pencil.and.list.clipboard"
+          md="assignment"
+        />
         <NativeTabs.Trigger.Label>Tâches</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="calendar">

@@ -25,19 +25,18 @@ export function ProfileView() {
   const meta = sectionMeta.profile;
 
   return (
-    <SettingsScreen title={meta.label} description={meta.description}>
+    <SettingsScreen title={meta.label}>
       <IdentityPicture
         initials={initialsOf(profile.name)}
         color={colors.system.green}
         image={profile.image}
         shape="circle"
         actionLabel="Changer"
-        caption="JPEG, PNG ou WebP, 5 Mo maximum."
         onChange={(image) => updateProfile({ image })}
       />
       <SettingsGroup
         label="Identité"
-        footer="3 à 30 caractères : lettres, chiffres, points ou underscores."
+        footer="Nom d’utilisateur : 3 à 30 caractères, lettres, chiffres, points ou underscores."
       >
         <InlineField
           title="Nom complet"
@@ -47,31 +46,32 @@ export function ProfileView() {
         <InlineField
           title="Nom d’utilisateur"
           value={profile.username}
-          placeholder="ex. mel.turham"
+          placeholder="Choisir un identifiant"
           keyboardType="email-address"
           onChange={(username) => updateProfile({ username })}
         />
+      </SettingsGroup>
+      <SettingsGroup
+        label="Coordonnées"
+        footer="L’e-mail sert à la connexion, aux invitations et aux rappels."
+      >
         <InlineField
-          title="Email"
+          title="E-mail"
           value={profile.email}
-          subtitle="Utilisé pour la connexion, les invitations et les rappels."
           keyboardType="email-address"
-          stacked
           onChange={(email) => updateProfile({ email })}
         />
-      </SettingsGroup>
-      <SettingsGroup label="Coordonnées">
         <InlineField
           title="Téléphone"
           value={profile.phone}
-          placeholder="+33 6 12 34 56 78"
+          placeholder="Ajouter un numéro"
           keyboardType="phone-pad"
           onChange={(phone) => updateProfile({ phone })}
         />
         <InlineField
           title="Localisation"
           value={profile.location}
-          placeholder="Paris, France"
+          placeholder="Ajouter une ville"
           onChange={(location) => updateProfile({ location })}
         />
       </SettingsGroup>

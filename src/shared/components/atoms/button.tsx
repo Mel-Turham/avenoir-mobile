@@ -11,6 +11,7 @@ export function Button({
   disabled,
   loading = false,
   variant = "primary",
+  size = "large",
   style,
 }: ButtonProps) {
   const { colors } = useTheme();
@@ -28,13 +29,15 @@ export function Button({
         disabled={inactive}
         style={{
           width: "100%",
-          height: controlHeight.lg,
+          height: size === "small" ? controlHeight.sm : controlHeight.lg,
           backgroundColor:
             variant === "primary"
               ? colors.primary
               : variant === "destructive"
                 ? colors.destructive
-                : colors.card,
+                : variant === "ghost"
+                  ? "transparent"
+                  : colors.card,
           borderRadius: radius.full,
           opacity: inactive ? opacity.disabled : 1,
         }}

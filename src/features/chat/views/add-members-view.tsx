@@ -8,18 +8,11 @@ import { EmptyState } from "@/shared/components/molecules/empty-state";
 import { SearchField } from "@/shared/components/molecules/search-field";
 import { SheetHeader } from "@/shared/components/molecules/sheet-header";
 import { useTheme } from "@/shared/hooks/use-theme";
-import { spacing } from "@/shared/theme";
-
+import { screenBottom, spacing } from "@/shared/theme";
+import { normalizeText } from "@/shared/utils/text";
 import { MemberCheckList } from "../components/member-check-list";
 import { useChat } from "../hooks/use-chat";
 import { addMembers } from "../store/chat-store";
-
-function normalize(text: string) {
-  return text
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase();
-}
 
 export function AddMembersView() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -33,15 +26,15 @@ export function AddMembersView() {
 
   if (!conversation) return null;
 
-  const term = normalize(query.trim());
+  const term = normalizeText(query.trim());
   const outside = members
     .filter((member) => !conversation.memberIds.includes(member.id))
     .sort((a, b) => a.name.localeCompare(b.name, "fr"));
   const visible = term
     ? outside.filter(
         (member) =>
-          normalize(member.name).includes(term) ||
-          normalize(member.email).includes(term),
+          normalizeText(member.name).includes(term) ||
+          normalizeText(member.email).includes(term),
       )
     : outside;
 
@@ -114,7 +107,7 @@ const styles = StyleSheet.create({
     gap: spacing[3],
     paddingHorizontal: spacing[4],
     paddingTop: spacing[4],
-    paddingBottom: spacing[12],
+    paddingBottom: screenBottom,
   },
   label: {
     fontWeight: "500",

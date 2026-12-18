@@ -11,7 +11,7 @@ import { IconButton } from "@/shared/components/atoms/icon-button";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { EmptyState } from "@/shared/components/molecules/empty-state";
 import { useTheme } from "@/shared/hooks/use-theme";
-import { radius, spacing, surfaces } from "@/shared/theme";
+import { radius, sheetBottom, spacing, surfaces } from "@/shared/theme";
 import { startOfDay } from "@/shared/utils/time";
 
 import { AchievementRow } from "../components/achievement-row";
@@ -75,7 +75,7 @@ export function AchievementsView() {
       showsVerticalScrollIndicator={false}
       contentContainerStyle={[
         styles.sheet,
-        { paddingBottom: insets.bottom + spacing[4] },
+        { paddingBottom: insets.bottom + sheetBottom },
       ]}
     >
       {selected ? (

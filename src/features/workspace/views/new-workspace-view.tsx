@@ -11,7 +11,8 @@ import { IdentityPicture } from "@/shared/components/molecules/identity-picture"
 import { SheetHeader } from "@/shared/components/molecules/sheet-header";
 import { TextField } from "@/shared/components/molecules/text-field";
 import { useTheme } from "@/shared/hooks/use-theme";
-import { type SystemColor, spacing } from "@/shared/theme";
+import { type SystemColor, sheetBottom, spacing } from "@/shared/theme";
+import { systemTint } from "@/shared/utils/color";
 
 import { WORKSPACE_NAME_MAX, workspaceColors } from "../helpers/limits";
 import { useWorkspace } from "../providers/workspace-provider";
@@ -24,8 +25,7 @@ export function NewWorkspaceView() {
   const [color, setColor] = useState<SystemColor>("blue");
   const [image, setImage] = useState<string | undefined>();
   const [error, setError] = useState<string | null>(null);
-  const tint = (key: SystemColor) =>
-    key === "gray" ? colors.mutedForeground : colors.system[key];
+  const tint = (key: SystemColor) => systemTint(colors, key);
 
   function save() {
     const clean = name.trim();
@@ -50,7 +50,7 @@ export function NewWorkspaceView() {
       keyboardDismissMode="interactive"
       contentContainerStyle={[
         styles.sheet,
-        { paddingBottom: insets.bottom + spacing[4] },
+        { paddingBottom: insets.bottom + sheetBottom },
       ]}
     >
       <SheetHeader
@@ -66,7 +66,6 @@ export function NewWorkspaceView() {
         image={image}
         shape="rounded"
         actionLabel="Ajouter une image"
-        caption="JPEG, PNG ou WebP, 5 Mo maximum. Sinon, l’initiale s’affiche sur la couleur de l’espace."
         onChange={setImage}
       />
 

@@ -3,10 +3,11 @@ import { useState } from "react";
 import { ScrollView, StyleSheet } from "react-native";
 
 import { isSameDay, useEvents, WeekStrip, weekDays } from "@/features/calendar";
+import { useUnreadNotifications } from "@/features/notifications";
 import { useSettings } from "@/features/settings";
 import { useWorkspace } from "@/features/workspace";
 import { useTheme } from "@/shared/hooks/use-theme";
-import { spacing } from "@/shared/theme";
+import { screenBottom, spacing } from "@/shared/theme";
 
 import { AccountMenu } from "../components/account-menu";
 import { DayHeroCard } from "../components/day-hero-card";
@@ -30,7 +31,6 @@ import {
   split,
   splitSummary,
   team,
-  unreadNotifications,
   week,
 } from "../helpers/mock-data";
 
@@ -47,6 +47,7 @@ export function HomeView() {
   const day = summarizeDay(events, selected, now, settings.timeFormat);
   const label = dayLabel(selected, now);
   const isToday = isSameDay(selected, now);
+  const unreadNotifications = useUnreadNotifications();
 
   return (
     <>
@@ -55,6 +56,7 @@ export function HomeView() {
         <Stack.Toolbar.View hidesSharedBackground>
           <HomeToolbar
             unread={unreadNotifications}
+            onNotifications={() => router.push("/home/notifications")}
             onCreate={() => router.push("/home/create")}
             profile={
               <AccountMenu
@@ -187,6 +189,6 @@ const styles = StyleSheet.create({
   content: {
     gap: spacing[5],
     paddingHorizontal: spacing[4],
-    paddingBottom: spacing[8],
+    paddingBottom: screenBottom,
   },
 });

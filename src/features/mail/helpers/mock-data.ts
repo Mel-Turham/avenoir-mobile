@@ -473,5 +473,3 @@ export function seedMails(): Mail[] {
     }),
   ];
 }
-
-export const accountAddresses: Record<string, MailAddress> = me;

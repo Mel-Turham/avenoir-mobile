@@ -1,6 +1,6 @@
 import * as Haptics from "expo-haptics";
 import { router, Stack } from "expo-router";
-import { Fragment, type ReactNode, useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { Platform, ScrollView, StyleSheet, View } from "react-native";
 
 import { useSettings } from "@/features/settings";
@@ -11,8 +11,8 @@ import { SearchField } from "@/shared/components/molecules/search-field";
 import { SwipeActions } from "@/shared/components/molecules/swipe-actions";
 import { useMaterialIcons } from "@/shared/hooks/use-material-icons";
 import { useTheme } from "@/shared/hooks/use-theme";
-import { spacing } from "@/shared/theme";
-
+import { screenBottom, spacing } from "@/shared/theme";
+import { normalizeText } from "@/shared/utils/text";
 import { ChatFilterChips } from "../components/chat-filter";
 import { ConversationRow } from "../components/conversation-row";
 import { PinnedStrip } from "../components/pinned-strip";
@@ -21,14 +21,7 @@ import { useChat } from "../hooks/use-chat";
 import { markRead, markUnread, togglePin } from "../store/chat-store";
 import type { ChatFilter } from "../types";
 
-function normalize(text: string) {
-  return text
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase();
-}
-
-export function ConversationsView({ switcher }: { switcher?: ReactNode }) {
+export function ConversationsView() {
   const { colors } = useTheme();
   const { settings } = useSettings();
   const { summaries, meId } = useChat();
@@ -41,15 +34,17 @@ export function ConversationsView({ switcher }: { switcher?: ReactNode }) {
     colors.foreground,
   );
 
-  const term = normalize(query.trim());
+  const term = normalizeText(query.trim());
   const visible = summaries.filter((summary) => {
     if (filter !== "all" && summary.conversation.kind !== filter) return false;
     if (!term) return true;
     return (
-      normalize(summary.title).includes(term) ||
-      summary.others.some((member) => normalize(member.name).includes(term)) ||
+      normalizeText(summary.title).includes(term) ||
+      summary.others.some((member) =>
+        normalizeText(member.name).includes(term),
+      ) ||
       (summary.last
-        ? normalize(messagePreview(summary.last).text).includes(term)
+        ? normalizeText(messagePreview(summary.last).text).includes(term)
         : false)
     );
   });
@@ -97,7 +92,6 @@ export function ConversationsView({ switcher }: { switcher?: ReactNode }) {
         contentContainerStyle={styles.scroll}
       >
         <View style={[styles.search, { backgroundColor: colors.background }]}>
-          {switcher}
           <SearchField
             placeholder="Rechercher…"
             accessibilityLabel="Rechercher une discussion"
@@ -198,7 +192,7 @@ const styles = StyleSheet.create({
   scroll: {
     gap: spacing[4],
     paddingHorizontal: spacing[4],
-    paddingBottom: spacing[16],
+    paddingBottom: screenBottom,
   },
   list: {
     marginHorizontal: -spacing[4],
@@ -206,7 +200,6 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   search: {
-    gap: spacing[3],
     marginHorizontal: -spacing[4],
     paddingHorizontal: spacing[4],
     paddingVertical: spacing[2],

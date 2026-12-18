@@ -3,6 +3,8 @@ import { StyleSheet, Text, View, type ViewStyle } from "react-native";
 
 import { useTheme } from "@/shared/hooks/use-theme";
 import { gloss, glossText, type SystemColor } from "@/shared/theme";
+import type { Glyph } from "@/shared/types/glyph";
+import { GlossRim } from "./gloss-rim";
 
 type AvatarProps = {
   initials: string;
@@ -10,6 +12,7 @@ type AvatarProps = {
   size?: number;
   ring?: boolean;
   variant?: "initials" | "symbol";
+  symbol?: Glyph;
   style?: ViewStyle;
 };
 
@@ -19,6 +22,7 @@ export function Avatar({
   size = 26,
   ring = false,
   variant = "initials",
+  symbol = { ios: "person.fill", android: "person" },
   style,
 }: AvatarProps) {
   const { colors, scheme } = useTheme();
@@ -41,7 +45,7 @@ export function Avatar({
     >
       {variant === "symbol" ? (
         <SymbolView
-          name={{ ios: "person.fill", android: "person" }}
+          name={symbol}
           size={size * 0.52}
           tintColor={colors.primaryForeground}
         />
@@ -56,6 +60,7 @@ export function Avatar({
           {initials}
         </Text>
       )}
+      <GlossRim radius={size / 2} />
     </View>
   );
 }

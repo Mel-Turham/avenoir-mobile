@@ -15,7 +15,7 @@ export function NotificationsView() {
   const meta = sectionMeta.notifications;
 
   return (
-    <SettingsScreen title={meta.label} description={meta.description}>
+    <SettingsScreen title={meta.label}>
       <SettingsGroup>
         <SettingsRow
           title="Rappel par défaut"

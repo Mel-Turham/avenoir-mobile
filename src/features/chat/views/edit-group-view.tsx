@@ -8,7 +8,7 @@ import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { IdentityPicture } from "@/shared/components/molecules/identity-picture";
 import { SheetHeader } from "@/shared/components/molecules/sheet-header";
 import { useTheme } from "@/shared/hooks/use-theme";
-import { fieldRadius, spacing, type } from "@/shared/theme";
+import { fieldRadius, screenBottom, spacing, type } from "@/shared/theme";
 import { fieldStyle } from "@/shared/utils/field-style";
 
 import { groupInitials } from "../components/group-avatar";
@@ -74,7 +74,6 @@ export function EditGroupView() {
         image={image}
         shape="circle"
         actionLabel="Changer l’image"
-        caption="JPEG, PNG ou WebP · 5 Mo max."
         onChange={setImage}
         onRemove={() => setImage(undefined)}
       />
@@ -133,7 +132,7 @@ const styles = StyleSheet.create({
     gap: spacing[5],
     paddingHorizontal: spacing[4],
     paddingTop: spacing[4],
-    paddingBottom: spacing[12],
+    paddingBottom: screenBottom,
   },
   section: {
     gap: spacing[1.5],
