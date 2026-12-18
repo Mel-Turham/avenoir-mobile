@@ -1,6 +1,6 @@
 export const tabSheets = {
   home: ["create", "category", "workspaces", "new-workspace", "achievements"],
-  calendar: ["[id]", "new", "task/[id]"],
+  calendar: ["[id]", "new", "task/[id]", "task/edit"],
   tasks: ["[id]", "new", "new-board"],
   messages: ["new", "edit/[id]", "add/[id]", "mail/compose", "mail/attachment"],
   settings: ["mail-account"],

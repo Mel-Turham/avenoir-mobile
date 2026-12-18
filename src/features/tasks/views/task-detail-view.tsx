@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams, usePathname } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
@@ -46,6 +46,7 @@ export function TaskDetailView({ id: idProp, onBack }: TaskDetailViewProps) {
   const { colors, scheme } = useTheme();
   const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ id: string }>();
+  const pathname = usePathname();
   const id = idProp ?? params.id;
   const embedded = onBack !== undefined;
   const close = onBack ?? (() => router.back());
@@ -104,10 +105,20 @@ export function TaskDetailView({ id: idProp, onBack }: TaskDetailViewProps) {
             onPress={close}
           />
         )}
-        <IconButton
-          icon={{ ios: "ellipsis", android: "more_horiz" }}
-          accessibilityLabel="Plus d’options"
-        />
+        {embedded ? null : (
+          <IconButton
+            icon={{ ios: "pencil", android: "edit" }}
+            accessibilityLabel="Modifier"
+            onPress={() =>
+              router.push({
+                pathname: pathname.startsWith("/calendar")
+                  ? "/calendar/task/edit"
+                  : "/tasks/new",
+                params: { id: current.id },
+              })
+            }
+          />
+        )}
       </View>
 
       <View style={styles.heading}>
