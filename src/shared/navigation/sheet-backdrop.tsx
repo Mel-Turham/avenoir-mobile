@@ -1,7 +1,7 @@
 import { BlurView } from "expo-blur";
 import { useSegments } from "expo-router";
 import { useEffect, useState } from "react";
-import { StyleSheet } from "react-native";
+import { Platform, StyleSheet } from "react-native";
 import Animated, { cubicBezier } from "react-native-reanimated";
 
 import { useTheme } from "@/shared/hooks/use-theme";
@@ -46,7 +46,11 @@ export function SheetBackdrop({
   return (
     <Animated.View
       pointerEvents="none"
-      style={[styles.backdrop, fade, { opacity: open ? 1 : 0 }]}
+      style={[
+        styles.backdrop,
+        open ? fadeIn : fadeOut,
+        { opacity: open ? 1 : 0 },
+      ]}
     >
       <BlurView
         intensity={scheme === "dark" ? 30 : 20}
@@ -67,8 +71,16 @@ const styles = StyleSheet.create({
   },
 });
 
-const fade = {
+const sheetCurve = cubicBezier(0.32, 0.72, 0, 1);
+
+const fadeIn = {
   transitionProperty: "opacity",
-  transitionDuration: "200ms",
-  transitionTimingFunction: cubicBezier(0.23, 1, 0.32, 1),
+  transitionDuration: Platform.OS === "ios" ? "500ms" : "350ms",
+  transitionTimingFunction: sheetCurve,
+} as const;
+
+const fadeOut = {
+  transitionProperty: "opacity",
+  transitionDuration: Platform.OS === "ios" ? "350ms" : "250ms",
+  transitionTimingFunction: sheetCurve,
 } as const;
