@@ -1,4 +1,4 @@
-# Avenoir — mobile
+# Avenoir  mobile
 
 Application mobile d’Avenoir : un espace de travail d’équipe qui réunit agenda, tâches, e-mails et messagerie, pensé natif sur iOS et Android.
 
