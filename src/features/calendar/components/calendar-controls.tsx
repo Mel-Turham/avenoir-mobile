@@ -1,6 +1,12 @@
 import { GlassView, isLiquidGlassAvailable } from "expo-glass-effect";
 import * as Haptics from "expo-haptics";
-import { Pressable, StyleSheet, View, type ViewStyle } from "react-native";
+import {
+  type LayoutChangeEvent,
+  Pressable,
+  StyleSheet,
+  View,
+  type ViewStyle,
+} from "react-native";
 
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { useTheme } from "@/shared/hooks/use-theme";
@@ -15,6 +21,7 @@ const views: { value: CalendarView; label: string; name: string }[] = [
 ];
 
 type CalendarControlsProps = {
+  onLayout?: (event: LayoutChangeEvent) => void;
   view: CalendarView;
   active: boolean;
   onChangeView: (view: CalendarView) => void;
@@ -50,11 +57,16 @@ export function CalendarControls({
   onChangeView,
   onToday,
   style,
+  onLayout,
 }: CalendarControlsProps) {
   const { colors } = useTheme();
 
   return (
-    <View style={[styles.bar, style]} pointerEvents="box-none">
+    <View
+      style={[styles.bar, style]}
+      pointerEvents="box-none"
+      onLayout={onLayout}
+    >
       <Capsule>
         {views.map((item) => {
           const active = item.value === view;

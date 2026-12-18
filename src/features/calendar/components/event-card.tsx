@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, View } from "react-native";
 
 import type { TimeFormat } from "@/features/settings";
+import { Skeleton, SkeletonLine } from "@/shared/components/atoms/skeleton";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { AvatarStack } from "@/shared/components/molecules/avatar-stack";
 import { useTheme } from "@/shared/hooks/use-theme";
@@ -92,6 +93,29 @@ export function AgendaRow({ event, timeFormat, onPress }: AgendaRowProps) {
         ) : null}
       </View>
     </Pressable>
+  );
+}
+
+const agendaWidths = ["72%", "58%", "80%", "64%"] as const;
+
+export function AgendaRowSkeleton({ index }: { index: number }) {
+  const { colors } = useTheme();
+
+  return (
+    <View style={styles.row}>
+      <View style={styles.time}>
+        <SkeletonLine variant="footnote" width={36} />
+        <SkeletonLine variant="caption1" width={30} />
+      </View>
+      <View style={[styles.card, { backgroundColor: colors.muted }]}>
+        <Skeleton width={3} style={styles.bar} />
+        <SkeletonLine
+          variant="subheadline"
+          width={agendaWidths[index % agendaWidths.length]}
+        />
+        <SkeletonLine variant="caption1" width="42%" />
+      </View>
+    </View>
   );
 }
 

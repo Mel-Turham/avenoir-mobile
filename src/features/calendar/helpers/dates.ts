@@ -152,3 +152,40 @@ export function weekdayName(date: Date) {
 export function longDateLabel(date: Date) {
   return `${capitalize(weekdayName(date))} ${dayLabel(date)}`;
 }
+
+function dayNumber(date: Date) {
+  return Math.round(
+    Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / dayMs,
+  );
+}
+
+export function shiftPeriod(
+  date: Date,
+  view: "month" | "week" | "day",
+  count: number,
+) {
+  if (view === "month") return addMonths(date, count);
+  return addDays(date, view === "week" ? count * 7 : count);
+}
+
+export function periodIndex(
+  date: Date,
+  view: "month" | "week" | "day",
+  weekStartsOn: 0 | 1,
+) {
+  if (view === "month") return date.getFullYear() * 12 + date.getMonth();
+  if (view === "week") {
+    return Math.floor(dayNumber(startOfWeek(date, weekStartsOn)) / 7);
+  }
+  return dayNumber(date);
+}
+
+export function periodLabel(
+  date: Date,
+  view: "month" | "week" | "day",
+  weekStartsOn: 0 | 1,
+) {
+  if (view === "month") return monthLabel(date);
+  if (view === "week") return weekRangeLabel(weekDays(date, weekStartsOn));
+  return dayLabel(date);
+}
