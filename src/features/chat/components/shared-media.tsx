@@ -5,7 +5,9 @@ import { Fragment, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { Divider } from "@/shared/components/atoms/divider";
+import type { EmptyIllustrationName } from "@/shared/components/atoms/empty-illustration";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
+import { EmptyState } from "@/shared/components/molecules/empty-state";
 import { SegmentedControl } from "@/shared/components/molecules/segmented-control";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { radius, spacing } from "@/shared/theme";
@@ -27,10 +29,25 @@ type Tab = "image" | "link" | "file";
 
 const thumb = 44;
 
-const empty: Record<Tab, string> = {
-  image: "Aucune photo partagée pour l’instant.",
-  link: "Aucun lien partagé pour l’instant.",
-  file: "Aucun fichier partagé pour l’instant.",
+const empty: Record<
+  Tab,
+  { illustration: EmptyIllustrationName; title: string; message: string }
+> = {
+  image: {
+    illustration: "photos",
+    title: "Aucun média",
+    message: "Les photos partagées dans la conversation apparaîtront ici.",
+  },
+  link: {
+    illustration: "link",
+    title: "Aucun lien",
+    message: "Les liens partagés dans la conversation apparaîtront ici.",
+  },
+  file: {
+    illustration: "documents",
+    title: "Aucun fichier",
+    message: "Les documents partagés dans la conversation apparaîtront ici.",
+  },
 };
 
 export function SharedMedia({ conversationId }: { conversationId?: string }) {
@@ -66,9 +83,11 @@ export function SharedMedia({ conversationId }: { conversationId?: string }) {
       />
 
       {items.length === 0 ? (
-        <ThemedText variant="subheadline" tone="muted" style={styles.empty}>
-          {empty[tab]}
-        </ThemedText>
+        <EmptyState
+          illustration={empty[tab].illustration}
+          title={empty[tab].title}
+          message={empty[tab].message}
+        />
       ) : tab === "image" ? (
         <View style={styles.grid}>
           {images.map((image, index) => (
@@ -225,9 +244,5 @@ const styles = StyleSheet.create({
   },
   divider: {
     marginLeft: spacing[3] + thumb + spacing[3],
-  },
-  empty: {
-    textAlign: "center",
-    paddingVertical: spacing[6],
   },
 });

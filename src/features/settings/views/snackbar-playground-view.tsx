@@ -161,7 +161,7 @@ const flows: Demo[] = [
       snackbar.info({
         title: "Ton invitation à l’espace Studio Nova a bien été envoyée",
         description:
-          "Camille, Hugo et Léa recevront un e-mail pour rejoindre l’équipe.",
+          "Camille, Hugo et Sarah recevront un e-mail pour rejoindre l’équipe.",
       }),
   },
 ];

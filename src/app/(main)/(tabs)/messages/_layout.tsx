@@ -2,6 +2,7 @@ import { Stack } from "expo-router";
 
 import { useWorkspace } from "@/features/workspace";
 import { useTheme } from "@/shared/hooks/use-theme";
+import { tabSheets } from "@/shared/navigation/tab-sheets";
 import { TabStack } from "@/shared/navigation/tab-stack";
 import { surfaces } from "@/shared/theme";
 
@@ -10,7 +11,7 @@ export default function MessagesLayout() {
   const { scheme } = useTheme();
 
   return (
-    <TabStack name="messages" sheets={["new", "edit/[id]", "add/[id]"]}>
+    <TabStack name="messages" sheets={tabSheets.messages}>
       <Stack.Screen
         name="index"
         options={{

@@ -100,8 +100,8 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
                     id: `${brand}-${current.length + 1}`,
                     email:
                       brand === "outlook"
-                        ? "lea.martin@outlook.fr"
-                        : `lea.martin${current.length + 1}@gmail.com`,
+                        ? "mel.turham@outlook.fr"
+                        : `mel.turham${current.length + 1}@gmail.com`,
                     label: brand === "outlook" ? "Outlook" : "Gmail",
                     brand,
                     realtime: "push",

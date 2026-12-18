@@ -1,13 +1,12 @@
 import * as Haptics from "expo-haptics";
 import { router, Stack } from "expo-router";
-import { SymbolView } from "expo-symbols";
 import { Fragment, useMemo, useState } from "react";
 import { Platform, ScrollView, StyleSheet, View } from "react-native";
 
 import { useSettings } from "@/features/settings";
 import { Button } from "@/shared/components/atoms/button";
 import { Divider } from "@/shared/components/atoms/divider";
-import { ThemedText } from "@/shared/components/atoms/themed-text";
+import { EmptyState } from "@/shared/components/molecules/empty-state";
 import { SearchField } from "@/shared/components/molecules/search-field";
 import { SwipeActions } from "@/shared/components/molecules/swipe-actions";
 import { useMaterialIcons } from "@/shared/hooks/use-material-icons";
@@ -105,28 +104,17 @@ export function ConversationsView() {
           />
         </View>
         {summaries.length === 0 ? (
-          <View style={styles.empty}>
-            <SymbolView
-              name={{ ios: "bubble.left", android: "chat_bubble_outline" }}
-              size={44}
-              tintColor={colors.mutedForeground}
-            />
-            <ThemedText variant="title3" style={styles.emptyTitle}>
-              Aucune discussion
-            </ThemedText>
-            <ThemedText
-              variant="subheadline"
-              tone="muted"
-              style={styles.center}
-            >
-              Démarrez une nouvelle discussion avec un membre de l’espace.
-            </ThemedText>
+          <EmptyState
+            illustration="chat"
+            title="Aucune discussion"
+            message="Démarrez une nouvelle discussion avec un membre de l’espace."
+          >
             <Button
               title="Nouvelle discussion"
               systemImage="square.and.pencil"
               onPress={() => router.push("/messages/new")}
             />
-          </View>
+          </EmptyState>
         ) : (
           <>
             {term ? null : (
@@ -188,13 +176,15 @@ export function ConversationsView() {
               ))}
             </View>
             {visible.length === 0 ? (
-              <ThemedText
-                variant="subheadline"
-                tone="muted"
-                style={styles.none}
-              >
-                {term ? "Aucun résultat." : "Aucune discussion dans ce filtre."}
-              </ThemedText>
+              <EmptyState
+                illustration={term ? "search" : "chat"}
+                title={term ? "Aucun résultat" : "Rien ici"}
+                message={
+                  term
+                    ? "Aucune discussion ne correspond à votre recherche."
+                    : "Aucune discussion dans ce filtre."
+                }
+              />
             ) : null}
           </>
         )}
@@ -222,23 +212,5 @@ const styles = StyleSheet.create({
   },
   divider: {
     marginLeft: spacing[3] + spacing[3] + 50 - spacing[1.5] + spacing[3],
-  },
-  empty: {
-    alignItems: "center",
-    gap: spacing[2],
-    paddingTop: spacing[16] + spacing[4],
-    paddingHorizontal: spacing[6],
-  },
-  emptyTitle: {
-    fontWeight: "700",
-    marginTop: spacing[2],
-  },
-  center: {
-    textAlign: "center",
-    marginBottom: spacing[4],
-  },
-  none: {
-    textAlign: "center",
-    paddingVertical: spacing[8],
   },
 });

@@ -66,6 +66,9 @@ function Shell({
     return (
       <GlassView
         isInteractive
+        tintColor={
+          scheme === "light" ? withAlpha(colors.card, 0.72) : undefined
+        }
         style={[
           shape,
           scheme === "light" && {

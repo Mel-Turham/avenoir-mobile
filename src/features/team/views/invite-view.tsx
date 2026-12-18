@@ -10,13 +10,16 @@ import { Button } from "@/shared/components/atoms/button";
 import { Divider } from "@/shared/components/atoms/divider";
 import { IconButton } from "@/shared/components/atoms/icon-button";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
-import {
-  FocusRing,
-  useFieldFocus,
-} from "@/shared/components/molecules/focus-ring";
 import { TextField } from "@/shared/components/molecules/text-field";
 import { useTheme } from "@/shared/hooks/use-theme";
-import { fieldRadius, radius, spacing, surfaces, type } from "@/shared/theme";
+import {
+  controlHeight,
+  fieldRadius,
+  radius,
+  spacing,
+  surfaces,
+  type,
+} from "@/shared/theme";
 import { withAlpha } from "@/shared/utils/color";
 import { fieldStyle } from "@/shared/utils/field-style";
 import { roleDescriptions, roleLabels } from "../helpers/members";
@@ -40,7 +43,6 @@ export function InviteView() {
   const [submitted, setSubmitted] = useState(false);
   const group = surfaces[scheme].group;
   const field = fieldStyle(colors, scheme, false);
-  const focus = useFieldFocus();
   const input = useRef<ComponentRef<typeof TextInput>>(null);
 
   const memberEmails = new Set(
@@ -146,7 +148,6 @@ export function InviteView() {
             },
           ]}
         >
-          <FocusRing focus={focus} radius={fieldRadius} />
           {recipients.map((recipient) => {
             const tint = recipient.error
               ? colors.destructive
@@ -163,7 +164,7 @@ export function InviteView() {
                   },
                 ]}
               >
-                <ThemedText variant="subheadline" style={{ color: tint }}>
+                <ThemedText variant="footnote" style={{ color: tint }}>
                   {recipient.email}
                 </ThemedText>
                 <Pressable
@@ -194,9 +195,7 @@ export function InviteView() {
             ref={input}
             accessibilityLabel="Adresses email"
             accessibilityHint="Séparez les adresses par une virgule, un espace ou Entrée"
-            onFocus={focus.onFocus}
             onBlur={() => {
-              focus.onBlur();
               commit(draft);
               setDraft("");
             }}
@@ -335,25 +334,29 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     flexWrap: "wrap",
     alignItems: "center",
-    gap: spacing[1.5],
-    padding: spacing[3],
+    gap: spacing[1],
+    paddingHorizontal: spacing[4],
+    paddingVertical: spacing[1.5],
     borderRadius: fieldRadius,
     borderCurve: "continuous",
-    minHeight: 56,
+    minHeight: controlHeight.md,
   },
   chip: {
     flexDirection: "row",
     alignItems: "center",
     gap: spacing[1.5],
     paddingHorizontal: spacing[2],
-    paddingVertical: 4,
+    paddingVertical: 2,
     borderRadius: radius.lg,
   },
   input: {
     flexGrow: 1,
     minWidth: 120,
+    height: controlHeight.md - spacing[1.5] * 2,
     fontSize: type.body.fontSize,
-    paddingVertical: 4,
+    paddingVertical: 0,
+    textAlignVertical: "center",
+    includeFontPadding: false,
   },
   errors: {
     gap: 2,

@@ -1,6 +1,6 @@
 import type { SystemColor } from "@/shared/theme";
+import type { Glyph } from "@/shared/types/glyph";
 
-export type { Kpi } from "@/shared/components/molecules/kpi-grid";
 export type { Person } from "@/shared/data/people";
 
 export type AgendaEvent = {
@@ -10,20 +10,10 @@ export type AgendaEvent = {
   end: string;
   place: string;
   color: SystemColor;
+  icon: Glyph;
   status: "past" | "live" | "upcoming";
   progress?: number;
   attendees?: string[];
-};
-
-export type Priority = "urgent" | "high" | "medium";
-
-export type PriorityTask = {
-  id: string;
-  title: string;
-  priority: Priority;
-  due: string;
-  overdue?: boolean;
-  owner: string;
 };
 
 export type Presence = "available" | "busy" | "away";

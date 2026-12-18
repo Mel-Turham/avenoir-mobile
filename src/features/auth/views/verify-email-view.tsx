@@ -31,7 +31,7 @@ export function VerifyEmailView() {
         title="Vérifiez votre email"
       >
         Nous avons envoyé un lien d’activation à{" "}
-        <ThemedText style={styles.strong}>lea.martin@exemple.com</ThemedText>
+        <ThemedText style={styles.strong}>mel.turham@exemple.com</ThemedText>
         {"\n"}Pensez à vérifier vos courriers indésirables.
       </StatusMessage>
     </AuthScreen>

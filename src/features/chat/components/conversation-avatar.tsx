@@ -4,6 +4,7 @@ import type { TeamMember } from "@/features/team";
 import { Avatar } from "@/shared/components/atoms/avatar";
 import { useTheme } from "@/shared/hooks/use-theme";
 
+import { usePersonAvatarVariant } from "../helpers/avatar-variant";
 import { onlineMemberIds } from "../helpers/mock-data";
 import type { Conversation } from "../types";
 
@@ -19,10 +20,16 @@ export function PresenceAvatar({
   const { colors } = useTheme();
   const dot = Math.max(11, Math.round(size * 0.28));
   const online = onlineMemberIds.has(member.id);
+  const variant = usePersonAvatarVariant();
 
   return (
     <View style={{ width: size, height: size }}>
-      <Avatar initials={member.initials} color={member.color} size={size} />
+      <Avatar
+        variant={variant}
+        initials={member.initials}
+        color={member.color}
+        size={size}
+      />
       {online ? (
         <View
           accessibilityLabel="En ligne"

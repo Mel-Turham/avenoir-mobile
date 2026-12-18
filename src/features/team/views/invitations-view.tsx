@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Platform, ScrollView, StyleSheet } from "react-native";
 
 import { ThemedText } from "@/shared/components/atoms/themed-text";
+import { EmptyState } from "@/shared/components/molecules/empty-state";
 import { useMaterialIcons } from "@/shared/hooks/use-material-icons";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { spacing } from "@/shared/theme";
@@ -92,9 +93,11 @@ export function InvitationsView() {
             note={filter === "pending" || filter === "expired"}
           />
         ) : (
-          <ThemedText variant="subheadline" tone="muted" style={styles.empty}>
-            {empty[filter]}
-          </ThemedText>
+          <EmptyState
+            illustration="envelope"
+            title="Aucune invitation"
+            message={empty[filter]}
+          />
         )}
       </ScrollView>
     </>
@@ -106,9 +109,5 @@ const styles = StyleSheet.create({
     gap: spacing[4],
     paddingHorizontal: spacing[4],
     paddingBottom: spacing[16],
-  },
-  empty: {
-    textAlign: "center",
-    paddingVertical: spacing[8],
   },
 });

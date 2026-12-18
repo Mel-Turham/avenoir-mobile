@@ -21,7 +21,7 @@ import type { TeamMember } from "@/features/team";
 import { Avatar } from "@/shared/components/atoms/avatar";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { withAlpha } from "@/shared/utils/color";
-
+import { usePersonAvatarVariant } from "../helpers/avatar-variant";
 import { activityLabel } from "../helpers/format";
 import { BubbleTail, useBubbleColors } from "./message-bubble";
 
@@ -125,6 +125,7 @@ export function TypingDots({
 }
 
 function Faces({ members, size }: { members: TeamMember[]; size: number }) {
+  const avatarVariant = usePersonAvatarVariant();
   const { colors } = useTheme();
   const shown = members.slice(0, 3);
   const extra = members.length - shown.length;
@@ -144,6 +145,7 @@ function Faces({ members, size }: { members: TeamMember[]; size: number }) {
           }}
         >
           <Avatar
+            variant={avatarVariant}
             initials={member.initials}
             color={member.color}
             size={small}

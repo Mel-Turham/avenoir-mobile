@@ -12,6 +12,7 @@ type HomeCardProps = {
   subtitle?: string;
   action?: string;
   onAction?: () => void;
+  accessory?: ReactNode;
   gap?: number;
   children: ReactNode;
 };
@@ -21,6 +22,7 @@ export function HomeCard({
   subtitle,
   action,
   onAction,
+  accessory,
   gap = spacing[1],
   children,
 }: HomeCardProps) {
@@ -61,6 +63,7 @@ export function HomeCard({
               />
             </Pressable>
           ) : null}
+          {accessory}
         </View>
       ) : null}
       {children}

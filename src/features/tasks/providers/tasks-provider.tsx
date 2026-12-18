@@ -48,7 +48,11 @@ export function TasksProvider({ children }: { children: ReactNode }) {
           }),
         update: (id, values) => patch(id, () => values),
         toggleDone: (id) =>
-          patch(id, (task) => ({ completed: !isTaskCompleted(task) })),
+          patch(id, (task) =>
+            isTaskCompleted(task)
+              ? { completed: false, completedAt: undefined }
+              : { completed: true, completedAt: new Date() },
+          ),
         move: (id, status, beforeId) =>
           setTasks((current) => moveInList(current, id, status, beforeId)),
         postpone: (id) =>

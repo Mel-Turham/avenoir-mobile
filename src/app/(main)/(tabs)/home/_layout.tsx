@@ -1,6 +1,7 @@
 import { Stack } from "expo-router";
 
 import { useTheme } from "@/shared/hooks/use-theme";
+import { tabSheets } from "@/shared/navigation/tab-sheets";
 import { TabStack } from "@/shared/navigation/tab-stack";
 import { surfaces } from "@/shared/theme";
 
@@ -8,16 +9,7 @@ export default function HomeLayout() {
   const { scheme } = useTheme();
 
   return (
-    <TabStack
-      name="home"
-      sheets={[
-        "create",
-        "category",
-        "workspaces",
-        "new-workspace",
-        "achievements",
-      ]}
-    >
+    <TabStack name="home" sheets={tabSheets.home}>
       <Stack.Screen name="index" />
       <Stack.Screen name="categories" />
       <Stack.Screen name="activity" />

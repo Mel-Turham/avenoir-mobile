@@ -47,7 +47,7 @@ export function ProfileView() {
         <InlineField
           title="Nom d’utilisateur"
           value={profile.username}
-          placeholder="ex. lea.martin"
+          placeholder="ex. mel.turham"
           keyboardType="email-address"
           onChange={(username) => updateProfile({ username })}
         />

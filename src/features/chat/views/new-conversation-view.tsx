@@ -21,10 +21,7 @@ import Animated, {
 import { Avatar } from "@/shared/components/atoms/avatar";
 import { Divider } from "@/shared/components/atoms/divider";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
-import {
-  FocusRing,
-  useFieldFocus,
-} from "@/shared/components/molecules/focus-ring";
+import { EmptyState } from "@/shared/components/molecules/empty-state";
 import { SearchField } from "@/shared/components/molecules/search-field";
 import { SheetHeader } from "@/shared/components/molecules/sheet-header";
 import { useTheme } from "@/shared/hooks/use-theme";
@@ -80,7 +77,6 @@ export function NewConversationView() {
   const [selected, setSelected] = useState<string[]>([]);
   const [name, setName] = useState("");
   const [query, setQuery] = useState("");
-  const focus = useFieldFocus();
   const chipsRef = useRef<ComponentRef<typeof Animated.ScrollView>>(null);
   const field = fieldStyle(colors, scheme, false);
   const others = members
@@ -163,6 +159,7 @@ export function NewConversationView() {
                   ]}
                 >
                   <Avatar
+                    variant="symbol"
                     initials={member.initials}
                     color={member.color}
                     size={20}
@@ -200,13 +197,10 @@ export function NewConversationView() {
               },
             ]}
           >
-            <FocusRing focus={focus} radius={fieldRadius} />
             <TextInput
               accessibilityLabel="Nom du groupe"
               value={name}
               onChangeText={setName}
-              onFocus={focus.onFocus}
-              onBlur={focus.onBlur}
               placeholder="Lancement v2"
               placeholderTextColor={colors.placeholder}
               selectionColor={colors.primary}
@@ -242,6 +236,7 @@ export function NewConversationView() {
                 ]}
               >
                 <Avatar
+                  variant="symbol"
                   initials={member.initials}
                   color={member.color}
                   size={32}
@@ -274,9 +269,11 @@ export function NewConversationView() {
           );
         })}
         {visible.length === 0 ? (
-          <ThemedText variant="subheadline" tone="muted" style={styles.none}>
-            Aucun membre ne correspond.
-          </ThemedText>
+          <EmptyState
+            illustration="search"
+            title="Aucun résultat"
+            message="Aucun membre ne correspond à votre recherche."
+          />
         ) : null}
       </View>
     </ScrollView>
@@ -354,9 +351,5 @@ const styles = StyleSheet.create({
   },
   divider: {
     marginLeft: spacing[4] + 32 + spacing[3],
-  },
-  none: {
-    textAlign: "center",
-    paddingVertical: spacing[6],
   },
 });

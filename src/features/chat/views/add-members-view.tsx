@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ScrollView, StyleSheet } from "react-native";
 
 import { ThemedText } from "@/shared/components/atoms/themed-text";
+import { EmptyState } from "@/shared/components/molecules/empty-state";
 import { SearchField } from "@/shared/components/molecules/search-field";
 import { SheetHeader } from "@/shared/components/molecules/sheet-header";
 import { useTheme } from "@/shared/hooks/use-theme";
@@ -77,9 +78,11 @@ export function AddMembersView() {
         onChangeText={setQuery}
       />
       {outside.length === 0 ? (
-        <ThemedText variant="subheadline" tone="muted" style={styles.center}>
-          Tous les membres de l’espace sont déjà dans le groupe.
-        </ThemedText>
+        <EmptyState
+          illustration="done"
+          title="Tout le monde est là"
+          message="Tous les membres de l’espace sont déjà dans le groupe."
+        />
       ) : (
         <>
           <ThemedText variant="footnote" tone="muted" style={styles.label}>

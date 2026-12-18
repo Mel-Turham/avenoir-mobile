@@ -5,6 +5,7 @@ import { GestureDetector } from "react-native-gesture-handler";
 import Animated, { FadeIn, type SharedValue } from "react-native-reanimated";
 
 import { ThemedText } from "@/shared/components/atoms/themed-text";
+import { EmptyState } from "@/shared/components/molecules/empty-state";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { radius, spacing } from "@/shared/theme";
 import { withAlpha } from "@/shared/utils/color";
@@ -185,14 +186,12 @@ export const BoardColumn = memo(function BoardColumn({
             onPress={() => onCreate(status)}
             style={[styles.empty, { borderColor: colors.border }]}
           >
-            <SymbolView
-              name={{ ios: "plus", android: "add" }}
-              size={15}
-              tintColor={colors.mutedForeground}
+            <EmptyState
+              illustration="inbox"
+              width={100}
+              message="Aucune tâche. Touchez pour en ajouter une."
+              style={styles.emptyArt}
             />
-            <ThemedText variant="footnote" tone="muted">
-              Aucune tâche
-            </ThemedText>
           </Pressable>
         ) : (
           <Pressable
@@ -254,10 +253,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing[2],
     paddingVertical: spacing[2],
   },
+  emptyArt: {
+    paddingVertical: 0,
+  },
   empty: {
     alignItems: "center",
     gap: spacing[1],
-    paddingVertical: spacing[8],
+    paddingVertical: spacing[4],
     borderWidth: 1,
     borderStyle: "dashed",
     borderRadius: radius.xl,

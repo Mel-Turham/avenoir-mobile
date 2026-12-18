@@ -18,8 +18,9 @@ import { ActivityIndicator } from "../components/activity-indicator";
 import { ChatBackdrop } from "../components/chat-backdrop";
 import { ChatTitle } from "../components/chat-title";
 import { Composer, type OutgoingMessage } from "../components/composer";
+import { EdgeBlur } from "../components/edge-blur";
 import { avatarSize, MessageThread } from "../components/message-thread";
-import { TopBlur } from "../components/top-blur";
+import { GroupChatContext } from "../helpers/avatar-variant";
 import { groupMessages } from "../helpers/format";
 import { useChat } from "../hooks/use-chat";
 import { useSendSound } from "../hooks/use-send-sound";
@@ -113,7 +114,7 @@ export function ConversationView() {
   }
 
   return (
-    <>
+    <GroupChatContext value={conversation.kind === "group"}>
       <Stack.Screen
         options={{
           title,
@@ -189,7 +190,7 @@ export function ConversationView() {
           ) : null}
         </KeyboardChatScrollView>
 
-        <TopBlur height={insets.top + 96} />
+        <EdgeBlur edge="top" height={insets.top + 96} />
 
         <KeyboardStickyView
           offset={{ closed: 0, opened: insets.bottom }}
@@ -238,15 +239,23 @@ export function ConversationView() {
             }
             style={{ paddingBottom: insets.bottom }}
           >
+            <EdgeBlur
+              edge="bottom"
+              visible={!atEnd}
+              style={styles.bottomBlur}
+            />
             <Composer onSend={send} />
           </View>
         </KeyboardStickyView>
       </View>
-    </>
+    </GroupChatContext>
   );
 }
 
 const styles = StyleSheet.create({
+  bottomBlur: {
+    top: -spacing[6],
+  },
   root: {
     flex: 1,
   },

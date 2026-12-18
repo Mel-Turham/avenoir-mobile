@@ -1,3 +1,4 @@
+import { SymbolView } from "expo-symbols";
 import { StyleSheet, Text, View, type ViewStyle } from "react-native";
 
 import { useTheme } from "@/shared/hooks/use-theme";
@@ -8,6 +9,7 @@ type AvatarProps = {
   color: SystemColor;
   size?: number;
   ring?: boolean;
+  variant?: "initials" | "symbol";
   style?: ViewStyle;
 };
 
@@ -16,6 +18,7 @@ export function Avatar({
   color,
   size = 26,
   ring = false,
+  variant = "initials",
   style,
 }: AvatarProps) {
   const { colors, scheme } = useTheme();
@@ -36,15 +39,23 @@ export function Avatar({
         style,
       ]}
     >
-      <Text
-        style={[
-          styles.initials,
-          glossText,
-          { color: colors.primaryForeground, fontSize: size * 0.42 },
-        ]}
-      >
-        {initials}
-      </Text>
+      {variant === "symbol" ? (
+        <SymbolView
+          name={{ ios: "person.fill", android: "person" }}
+          size={size * 0.52}
+          tintColor={colors.primaryForeground}
+        />
+      ) : (
+        <Text
+          style={[
+            styles.initials,
+            glossText,
+            { color: colors.primaryForeground, fontSize: size * 0.42 },
+          ]}
+        >
+          {initials}
+        </Text>
+      )}
     </View>
   );
 }

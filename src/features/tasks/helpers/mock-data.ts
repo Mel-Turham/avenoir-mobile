@@ -1,6 +1,57 @@
 import type { Task } from "../types";
 
+function daysAgo(days: number, hour: number) {
+  const date = new Date();
+  date.setDate(date.getDate() - days);
+  date.setHours(hour, 0, 0, 0);
+  return date;
+}
+
 export const initialTasks: Task[] = [
+  {
+    id: "relire-specs",
+    title: "Relire les specs de la synchro",
+    status: "done",
+    priority: "high",
+    categoryId: "cat-focus",
+    dueDate: daysAgo(0, 18),
+    completedAt: daysAgo(0, 10),
+  },
+  {
+    id: "notes-atelier",
+    title: "Partager les notes de l’atelier",
+    status: "done",
+    priority: "medium",
+    categoryId: "cat-meeting",
+    dueDate: daysAgo(2, 18),
+    completedAt: daysAgo(1, 16),
+  },
+  {
+    id: "icones-categories",
+    title: "Dessiner les icônes de catégories",
+    status: "done",
+    priority: "medium",
+    categoryId: "cat-focus",
+    dueDate: daysAgo(3, 18),
+    completedAt: daysAgo(2, 11),
+  },
+  {
+    id: "devis-client",
+    title: "Envoyer le devis au client",
+    status: "done",
+    priority: "high",
+    categoryId: "cat-client",
+    dueDate: daysAgo(4, 12),
+    completedAt: daysAgo(3, 15),
+  },
+  {
+    id: "trier-boite",
+    title: "Trier la boîte de réception",
+    status: "done",
+    priority: "low",
+    categoryId: "cat-meeting",
+    completedAt: daysAgo(4, 9),
+  },
   {
     id: "valider-maquettes",
     title: "Valider les maquettes mobile",

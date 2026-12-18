@@ -5,9 +5,9 @@ export const currentMemberId = "m-1";
 export const members: Member[] = [
   {
     id: "m-1",
-    name: "Léa Martin",
+    name: "Mel Turham",
     role: "Product Owner",
-    initials: "LM",
+    initials: "MT",
     color: "green",
   },
   {

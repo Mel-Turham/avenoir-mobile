@@ -10,10 +10,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "@/shared/components/atoms/button";
 import { IconButton } from "@/shared/components/atoms/icon-button";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
-import {
-  FocusRing,
-  useFieldFocus,
-} from "@/shared/components/molecules/focus-ring";
 import { useTheme } from "@/shared/hooks/use-theme";
 import { radius, type SystemColor, spacing, type } from "@/shared/theme";
 import { groupedFill } from "@/shared/utils/color";
@@ -38,7 +34,6 @@ export function NewBoardView() {
   const [color, setColor] = useState<SystemColor>("blue");
   const [icon, setIcon] = useState<ColumnIcon>("bookmark");
   const [error, setError] = useState<string | null>(null);
-  const focus = useFieldFocus();
   const tint = columnColor(colors, { id: "", label, color, icon });
 
   function save() {
@@ -99,7 +94,6 @@ export function NewBoardView() {
         <View
           style={[styles.field, { backgroundColor: surfaces[scheme].group }]}
         >
-          <FocusRing focus={focus} radius={radius.xl} />
           <SymbolView
             name={columnIcons[icon].glyph}
             size={18}
@@ -109,8 +103,6 @@ export function NewBoardView() {
             <Host matchContents={{ vertical: true }}>
               <TextInput
                 accessibilityLabel="Nom du board"
-                onFocus={focus.onFocus}
-                onBlur={focus.onBlur}
                 placeholder="Ex. : En revue"
                 placeholderTextColor={colors.placeholder}
                 selectionColor={colors.primary}

@@ -23,12 +23,13 @@ type CalendarControlsProps = {
 };
 
 function Capsule({ children }: { children: React.ReactNode }) {
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
   const glass = isLiquidGlassAvailable();
 
   return (
     <GlassView
       isInteractive
+      tintColor={scheme === "light" ? withAlpha(colors.card, 0.72) : undefined}
       style={[
         styles.capsule,
         !glass && {
@@ -103,7 +104,11 @@ export function CalendarControls({
             variant="subheadline"
             style={[
               styles.todayText,
-              { color: active ? colors.primary : colors.mutedForeground },
+              {
+                color: active
+                  ? colors.primary
+                  : withAlpha(colors.foreground, 0.45),
+              },
             ]}
           >
             Aujourd’hui

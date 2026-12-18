@@ -6,7 +6,8 @@ import { Platform, ScrollView, StyleSheet, View } from "react-native";
 import { Divider } from "@/shared/components/atoms/divider";
 import { ThemedText } from "@/shared/components/atoms/themed-text";
 import { ConfirmDialog } from "@/shared/components/molecules/confirm-dialog";
-import { KpiGrid } from "@/shared/components/molecules/kpi-grid";
+import { EmptyState } from "@/shared/components/molecules/empty-state";
+import { KpiStrip } from "@/shared/components/molecules/kpi-strip";
 import { SearchField } from "@/shared/components/molecules/search-field";
 import { SegmentedControl } from "@/shared/components/molecules/segmented-control";
 import { SelectMenu } from "@/shared/components/molecules/select-menu";
@@ -152,7 +153,7 @@ export function TeamView() {
           {available > 1 ? "s" : ""} maintenant
         </ThemedText>
 
-        <KpiGrid
+        <KpiStrip
           items={[
             {
               key: "members",
@@ -231,12 +232,11 @@ export function TeamView() {
         </View>
 
         {visible.length === 0 ? (
-          <View style={styles.empty}>
-            <ThemedText variant="headline">Aucun résultat</ThemedText>
-            <ThemedText variant="subheadline" tone="muted">
-              Aucun membre ne correspond à votre recherche.
-            </ThemedText>
-          </View>
+          <EmptyState
+            illustration="search"
+            title="Aucun résultat"
+            message="Aucun membre ne correspond à votre recherche."
+          />
         ) : layout === "cards" ? (
           <View style={styles.cards}>
             {visible.map((entry) => (
@@ -307,11 +307,6 @@ const styles = StyleSheet.create({
   },
   cards: {
     gap: spacing[3],
-  },
-  empty: {
-    alignItems: "center",
-    gap: spacing[1],
-    paddingVertical: spacing[10],
   },
   list: {
     paddingVertical: spacing[1],

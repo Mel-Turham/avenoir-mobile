@@ -1,4 +1,5 @@
 import { StyleSheet, View } from "react-native";
+import { EmptyState } from "@/shared/components/molecules/empty-state";
 
 import { Surface } from "@/shared/components/molecules/surface";
 import { SwipeActions } from "@/shared/components/molecules/swipe-actions";
@@ -27,6 +28,16 @@ export function ListView({
 }: ListViewProps) {
   const { colors } = useTheme();
   const { columns } = useTasks();
+
+  if (tasks.length === 0) {
+    return (
+      <EmptyState
+        illustration="done"
+        title="Aucune tâche"
+        message="Aucune tâche ne correspond à ces filtres."
+      />
+    );
+  }
 
   return (
     <View style={styles.list}>

@@ -21,9 +21,9 @@ export const defaultSettings: UserSettings = {
 };
 
 export const initialProfile: Profile = {
-  name: "Léa Martin",
-  username: "lea.martin",
-  email: "lea.martin@exemple.com",
+  name: "Mel Turham",
+  username: "mel.turham",
+  email: "mel.turham@exemple.com",
   phone: "+33 6 12 34 56 78",
   location: "Paris, France",
   status: "available",
@@ -68,7 +68,7 @@ export const initialProviders: CalendarProvider[] = [
     calendars: [
       {
         id: "primary",
-        name: "lea.martin@exemple.com",
+        name: "mel.turham@exemple.com",
         color: "#0A84FF",
         enabled: true,
       },
@@ -98,7 +98,7 @@ export const initialProviders: CalendarProvider[] = [
 export const initialMailAccounts: MailAccount[] = [
   {
     id: "gmail",
-    email: "lea.martin@gmail.com",
+    email: "mel.turham@gmail.com",
     label: "Gmail",
     brand: "gmail",
     realtime: "push",
